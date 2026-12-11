@@ -79,11 +79,7 @@ const platforms = [
 function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
     <Link href="/" aria-label="AxiTrades home" className="inline-flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex h-8 w-8 items-end justify-center gap-[3px] rounded-[9px] bg-[#e4002e] p-[7px]">
-        <i className="h-2 w-[3px] rounded-full bg-white" />
-        <i className="h-3.5 w-[3px] rounded-full bg-white" />
-        <i className="h-[18px] w-[3px] rounded-full bg-white" />
-      </span>
+      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#e4002e] text-[10px] font-black tracking-[-.08em] text-white">AT</span>
       <span className={`text-[22px] font-black tracking-[-.07em] ${inverse ? "text-white" : "text-[#171717]"}`}>AxiTrades</span>
     </Link>
   );
