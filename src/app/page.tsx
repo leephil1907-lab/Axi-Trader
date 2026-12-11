@@ -1,216 +1,191 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BarChart3, Menu, ShieldCheck, Sparkles, WalletCards, X } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
+import {
+  ArrowRight, ChevronDown, Menu, X, ShieldCheck, Globe2, ChartNoAxesCombined,
+  Smartphone, Copy, GraduationCap, Headphones, CircleHelp, WalletCards,
+  ArrowUpRight, Check, ChevronRight
+} from "lucide-react";
 import LiveChatBot from "@/components/LiveChatBot";
 
-const navigation = [
-  { label: "Markets", href: "/markets/" },
-  { label: "Trading", href: "/trading/" },
-  { label: "Copy Trading", href: "/copy-trading/" },
-  { label: "Help", href: "/helpcenter/" },
+const navGroups = [
+  { label: "Trading", items: [{ label: "Markets", href: "/markets/" }, { label: "Trading platform", href: "/trading/" }, { label: "Copy trading", href: "/copy-trading/" }] },
+  { label: "Markets", items: [{ label: "Forex & CFDs", href: "/markets/" }, { label: "Cryptocurrencies", href: "/markets/" }, { label: "Market overview", href: "/markets/" }] },
+  { label: "Learn", items: [{ label: "Trading education", href: "/helpcenter/" }, { label: "Market insights", href: "/help/" }, { label: "Help centre", href: "/helpcenter/" }] },
 ];
 
-function AxiMark() {
+const products = [
+  { eyebrow: "CFDs", title: "One account. Global markets.", copy: "Explore forex, indices, shares and commodities from a single trading account.", image: "/og-image.jpg", href: "/markets/", action: "Explore markets" },
+  { eyebrow: "CRYPTO", title: "Digital assets, in focus.", copy: "Follow major cryptocurrency markets and review available instruments.", image: "/images/promo-crypto.png", href: "/markets/", action: "Explore crypto" },
+  { eyebrow: "COPY TRADING", title: "Learn from other strategies.", copy: "Discover copy-trading tools and review how strategy following works.", image: "/images/promo-select.jpg", href: "/copy-trading/", action: "Discover copy trading" },
+];
+
+const platforms = [
+  { title: "AxiTrades platform", copy: "A clear workspace for your watchlist, portfolio and account activity.", icon: ChartNoAxesCombined, href: "/trading/" },
+  { title: "MetaTrader 4", copy: "Access the MT4 information and account workflow available on the platform.", icon: Smartphone, href: "/trading/" },
+  { title: "MetaTrader 5", copy: "Review multi-asset trading tools and supported account options.", icon: Copy, href: "/trading/" },
+  { title: "Copy trading", copy: "Explore strategy discovery and copy-trading features.", icon: Globe2, href: "/copy-trading/" },
+];
+
+function Brand() {
   return (
-    <span className="inline-flex items-center gap-2" aria-label="Axi">
+    <Link href="/" aria-label="AxiTrades home" className="inline-flex items-center gap-2.5">
       <span className="axi-mark" aria-hidden="true"><i /><i /><i /></span>
-      <span className="text-[28px] font-extrabold tracking-[-0.07em] text-[#e4002e]">axi</span>
-    </span>
+      <span className="text-[25px] font-black tracking-[-.075em] text-[#17191a]">axi<span className="font-semibold tracking-[-.055em] text-[#e4002e]">trades</span></span>
+    </Link>
   );
 }
 
-function MarketPreview() {
-  // Honest product visual: shows the workspace layout only.
-  // No simulated prices, quotes, or charts are rendered here.
-  const rows = [
-    { title: "Watchlist", desc: "Instruments you follow" },
-    { title: "Portfolio", desc: "Balances from your account" },
-    { title: "Positions", desc: "Open trades, when present" },
-  ];
-  const steps = [
-    ["01", "Select an instrument from Markets"],
-    ["02", "Set size, stop-loss and take-profit"],
-    ["03", "Send only on a live provider quote"],
-  ];
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#141415] shadow-[0_35px_90px_rgba(0,0,0,.5)]">
-      <div className="flex items-center justify-between border-b border-white/10 bg-white/[.04] px-5 py-4">
-        <div className="flex items-center gap-3">
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-[#e4002e] text-white"><BarChart3 size={17} /></div>
-          <div><p className="text-xs font-semibold text-white/45">Platform preview</p><p className="font-bold text-white">Your workspace</p></div>
-        </div>
-        <Link href="/markets/" className="rounded-full border border-white/15 px-4 py-2 text-[11px] font-bold text-white hover:border-[#e4002e] hover:text-white" aria-label="Open markets">Open markets</Link>
+    <>
+      <div className="bg-[#17191a] px-4 py-2 text-center text-[10px] leading-4 text-white/75 sm:text-[11px]">
+        Trading leveraged products involves significant risk. Understand the risks before opening an account.
       </div>
-      <div className="grid grid-cols-[1fr_1.25fr] gap-4 p-5">
-        <div className="space-y-3">
-          {rows.map((item) => (
-            <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[.05] p-4">
-              <div className="flex items-center justify-between"><span className="text-xs font-bold text-white">{item.title}</span><span className="h-2 w-2 rounded-full bg-white/20" /></div>
-              <p className="mt-2 text-[11px] leading-4 text-white/45">{item.desc}</p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/3 rounded-full bg-[#e4002e]" /></div>
-            </div>
-          ))}
-        </div>
-        <div className="min-h-[330px] rounded-2xl bg-white/[.05] p-5 text-white">
-          <div className="flex items-start justify-between"><div><p className="text-xs text-white/45">Order ticket</p><p className="mt-1 text-xl font-bold">How trading works</p></div><span className="rounded-full bg-white/10 px-3 py-1 text-[10px] uppercase tracking-[.14em]">3 steps</span></div>
-          <div className="mt-6 space-y-3">
-            {steps.map(([num, text]) => (
-              <div key={num} className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.04] p-4">
-                <span className="text-[10px] font-extrabold tracking-[.14em] text-[#e4002e]">{num}</span>
-                <p className="text-sm font-semibold leading-5">{text}</p>
+      <header className="sticky top-0 z-50 border-b border-[#e9e7e3] bg-white">
+        <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-5 lg:px-8">
+          <Brand />
+          <nav aria-label="Main navigation" className="hidden h-full items-center gap-1 lg:flex">
+            {navGroups.map((group) => (
+              <div key={group.label} className="relative flex h-full items-center">
+                <button type="button" onClick={() => setActive(active === group.label ? null : group.label)} aria-expanded={active === group.label} className={`flex items-center gap-2 px-4 py-3 text-[13px] font-semibold transition-colors hover:text-[#e4002e] ${active === group.label ? "text-[#e4002e]" : "text-[#343637]"}`}>
+                  {group.label}<ChevronDown size={14} className={`transition-transform ${active === group.label ? "rotate-180" : ""}`} />
+                </button>
+                {active === group.label && <div className="absolute left-0 top-[66px] w-64 rounded-b-lg border border-[#e8e6e2] bg-white p-2 shadow-xl">
+                  {group.items.map(item => <Link key={item.label} href={item.href} onClick={() => setActive(null)} className="flex items-center justify-between rounded-md px-4 py-3 text-sm font-medium text-[#343637] hover:bg-[#f7f5f2] hover:text-[#e4002e]">{item.label}<ChevronRight size={14} /></Link>)}
+                </div>}
               </div>
             ))}
+            <Link href="/helpcenter/" className="px-4 py-3 text-[13px] font-semibold text-[#343637] hover:text-[#e4002e]">Help</Link>
+          </nav>
+          <div className="hidden items-center gap-5 lg:flex">
+            <Link href="/login/" className="text-[13px] font-bold text-[#343637] hover:text-[#e4002e]">Log in</Link>
+            <Link href="/register/" className="inline-flex h-11 items-center justify-center rounded-[3px] bg-[#e4002e] px-6 text-[11px] font-extrabold uppercase tracking-[.11em] text-white transition-colors hover:bg-[#bd0026]">Open account</Link>
           </div>
-          <Link href="/register/" className="mt-5 flex items-center justify-center gap-2 rounded-md bg-[#e4002e] px-5 py-3.5 text-xs font-extrabold uppercase tracking-[.14em] text-white hover:bg-[#b20024]">Open account</Link>
+          <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="rounded-md p-2 text-[#17191a] hover:bg-[#f5f3ef] lg:hidden">{menuOpen ? <X /> : <Menu />}</button>
         </div>
+        {menuOpen && <div className="border-t border-[#e9e7e3] bg-white px-5 py-5 lg:hidden">
+          <div className="mx-auto grid max-w-[1320px] gap-5">
+            {navGroups.map(group => <div key={group.label}><p className="mb-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#e4002e]">{group.label}</p><div className="grid gap-1">{group.items.map(item => <Link key={item.label} href={item.href} onClick={() => setMenuOpen(false)} className="rounded-md py-2 text-sm font-semibold text-[#343637]">{item.label}</Link>)}</div></div>)}
+            <Link href="/helpcenter/" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-semibold">Help centre</Link>
+            <div className="grid grid-cols-2 gap-3 border-t border-[#e9e7e3] pt-4"><Link href="/login/" onClick={() => setMenuOpen(false)} className="flex h-11 items-center justify-center rounded-[3px] border border-[#d9d7d2] text-xs font-bold">Log in</Link><Link href="/register/" onClick={() => setMenuOpen(false)} className="flex h-11 items-center justify-center rounded-[3px] bg-[#e4002e] text-xs font-extrabold uppercase tracking-wider text-white">Open account</Link></div>
+          </div>
+        </div>}
+      </header>
+    </>
+  );
+}
+
+function MarketVisual() {
+  return (
+    <div className="relative mx-auto w-full max-w-[620px]">
+      <div className="absolute -right-6 -top-6 h-44 w-44 rounded-full bg-[#e4002e]/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-[5px] border border-[#dedbd5] bg-white shadow-[0_28px_80px_rgba(25,25,25,.13)]">
+        <div className="flex items-center justify-between border-b border-[#eeece8] px-5 py-4">
+          <div><p className="text-[9px] font-extrabold uppercase tracking-[.15em] text-[#858585]">Trading workspace</p><p className="mt-1 text-sm font-extrabold text-[#202223]">Markets at a glance</p></div>
+          <span className="rounded-full bg-[#f5f3ef] px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#666]">Preview</span>
+        </div>
+        <div className="grid grid-cols-[1fr_1fr] gap-3 p-4 sm:p-6">
+          <div className="rounded-[4px] bg-[#f7f6f3] p-4">
+            <p className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#898989]">Your watchlist</p>
+            {["Forex", "Indices", "Commodities", "Crypto"].map((label, i) => <div key={label} className="mt-3 flex items-center justify-between border-b border-[#e8e5df] pb-3 last:border-0 last:pb-0"><span className="text-xs font-bold text-[#343637]">{label}</span><span className="h-2 w-2 rounded-full bg-[#e4002e]" style={{ opacity: .35 + i * .16 }} /></div>)}
+          </div>
+          <div className="rounded-[4px] bg-[#17191a] p-4 text-white">
+            <p className="text-[9px] font-extrabold uppercase tracking-[.14em] text-white/45">Account overview</p>
+            <p className="mt-5 text-2xl font-black tracking-tight">Your portfolio</p>
+            <p className="mt-2 text-[11px] leading-5 text-white/55">Monitor balances, open positions and account activity in one place.</p>
+            <div className="mt-7 flex h-16 items-end gap-1.5" aria-hidden="true">{[28,42,35,58,48,66,54,78,62,88,72,96].map((h,i)=><span key={i} className="flex-1 rounded-t-[2px] bg-[#e4002e]" style={{height:`${h}%`,opacity:.45+i*.045}} />)}</div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eeece8] px-5 py-4"><span className="text-[10px] text-[#777]">Illustrative interface preview. Market data is displayed only when connected to a provider.</span><Link href="/trading/" className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#e4002e]">Explore platform <ArrowRight size={14} /></Link></div>
       </div>
     </div>
   );
 }
 
-const edgeBlocks = [
-  ["01", "Your edge in the markets", "Tight spreads, real prices and fast execution across forex, crypto, indices and commodities."],
-  ["02", "Copy trading", "Mirror the strategies of experienced traders in real time and grow with the community."],
-  ["03", "Axi app, MT4 and MT5", "Trade on the award-style Axi app experience, MetaTrader 4 or MetaTrader 5 — web and mobile."],
-  ["04", "Simple funding", "Cards via Stripe, PayPal, Skrill, crypto and bank transfer — reviewed and credited by our team."],
-];
-
-const stats = [
-  ["650+", "Instruments across forex, crypto, indices, shares and commodities"],
-  ["MT4 · MT5", "Full MetaTrader support plus the Axi trading app and copy trading"],
-  ["100+", "Countries served with localised funding options"],
-  ["24/7", "Account access, funding requests and support around the clock"],
-];
-
-const products = [
-  ["CFDs", "FX. Indices. Shares. Razor-sharp spreads.", "One account for every major market — forex, indices, shares, commodities and ETFs.", "/trading/"],
-  ["Crypto", "Spot and perpetual-style crypto markets.", "Trade Bitcoin, Ethereum and altcoins without leaving your AxiTrades account.", "/markets/"],
-  ["Copy trading", "Automate. Imitate. Copy trade.", "Follow experienced traders and mirror their strategies in real time.", "/copy-trading/"],
-];
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#e4002e]">/// {children}</p>;
+}
 
 export default function HomePage() {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div className="min-h-screen bg-white text-[#282424]">
-      <div className="bg-[#0b0b0c] px-5 py-2 text-center text-[10px] leading-4 text-white/50">Over-the-counter derivatives are leveraged products and carry a high level of risk to your capital. Trading may not be suitable for everyone.</div>
-      <header className="sticky top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-5 lg:px-8">
-          <Link href="/" className="shrink-0"><AxiMark /></Link>
-          <nav className="hidden items-center gap-8 lg:flex">
-            {navigation.map(item => <Link key={item.href} href={item.href} className="text-sm font-semibold text-black/70 transition hover:text-[#e4002e]">{item.label}</Link>)}
-            <Link href="/login/" className="text-sm font-bold">Login</Link>
-            <Link href="/register/" className="rounded-md bg-[#e4002e] px-5 py-3 text-xs font-extrabold uppercase tracking-[.12em] text-white transition hover:bg-[#b20024]">Open account</Link>
-          </nav>
-          <button className="rounded-lg p-2 lg:hidden" onClick={() => setOpen(v => !v)} aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <X /> : <Menu />}</button>
-        </div>
-        {open && <div className="border-t border-black/10 bg-white px-5 py-5 lg:hidden"><div className="mx-auto grid max-w-[1280px] gap-4">{navigation.map(item => <Link key={item.href} onClick={() => setOpen(false)} href={item.href} className="font-semibold">{item.label}</Link>)}<Link href="/login/" className="font-semibold">Login</Link><Link href="/register/" className="rounded-md bg-[#e4002e] px-5 py-3 text-center text-xs font-extrabold uppercase tracking-[.12em] text-white">Open account</Link></div></div>}
-      </header>
-
+    <div className="min-h-screen bg-white text-[#202223]">
+      <Header />
       <main>
-        <section className="relative overflow-hidden bg-[#0b0b0c] text-white">
-          <div className="absolute -right-32 top-0 h-[520px] w-[520px] rounded-full bg-[#e4002e]/20 blur-3xl" />
-          <div className="absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-white/[.04] blur-3xl" />
-          <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-16 lg:grid-cols-[.9fr_1.1fr] lg:px-8 lg:py-24">
-            <div className="relative z-10">
-              <p className="mb-7 text-[11px] font-extrabold uppercase tracking-[.22em] text-white/60">/// Your edge in the markets</p>
-              <h1 className="max-w-[650px] text-5xl font-extrabold leading-[.98] tracking-[-.045em] sm:text-6xl lg:text-[78px]">Tight spreads.<br />Real prices.<br /><span className="text-[#e4002e]">Unmatched execution.</span></h1>
-              <p className="mt-7 max-w-[560px] text-base leading-7 text-white/60 sm:text-lg">Trade forex, crypto, indices and commodities with a focused workspace — live markets, copy trading, MT4 and MT5, and funding reviewed by our team.</p>
-              <div className="mt-9 flex flex-wrap gap-3"><Link href="/register/" className="inline-flex items-center gap-2 rounded-md bg-[#e4002e] px-7 py-4 text-xs font-extrabold uppercase tracking-[.14em] text-white hover:bg-[#b20024]">Open account <ArrowRight size={16} /></Link><Link href="/markets/" className="rounded-md border border-white/20 px-7 py-4 text-xs font-extrabold uppercase tracking-[.14em] text-white hover:border-white/50">View all markets</Link></div>
-              <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-xs font-semibold text-white/50"><span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-[#e4002e]" /> Account controls</span><span className="inline-flex items-center gap-2"><WalletCards size={16} className="text-[#e4002e]" /> Funding tools</span><span className="inline-flex items-center gap-2"><Sparkles size={16} className="text-[#e4002e]" /> Advanced charts</span></div>
+        <section className="overflow-hidden bg-[#f4f2ee]">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[.92fr_1.08fr] lg:px-8 lg:py-24">
+            <div>
+              <SectionLabel>Your edge in the markets</SectionLabel>
+              <h1 className="mt-6 max-w-[650px] text-[clamp(2.8rem,6vw,5.7rem)] font-black leading-[.98] tracking-[-.065em] text-[#17191a]">Trade with clarity.<br /><span className="text-[#e4002e]">Move with purpose.</span></h1>
+              <p className="mt-7 max-w-[510px] text-[15px] leading-7 text-[#656869] sm:text-base">Explore global markets with a focused trading experience, clear account tools and access to the platforms and resources that support your strategy.</p>
+              <div className="mt-9 flex flex-wrap gap-3"><Link href="/register/" className="inline-flex h-13 items-center gap-3 rounded-[3px] bg-[#e4002e] px-7 py-4 text-[11px] font-extrabold uppercase tracking-[.13em] text-white transition-colors hover:bg-[#bd0026]">Open account <ArrowRight size={15} /></Link><Link href="/markets/" className="inline-flex h-13 items-center gap-3 rounded-[3px] border border-[#c9c6c0] bg-transparent px-7 py-4 text-[11px] font-extrabold uppercase tracking-[.13em] text-[#202223] transition-colors hover:border-[#17191a]">View markets <ArrowUpRight size={15} /></Link></div>
+              <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[11px] font-semibold text-[#737575]"><span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-[#e4002e]" /> Account security</span><span className="inline-flex items-center gap-2"><Globe2 size={15} className="text-[#e4002e]" /> Global markets</span><span className="inline-flex items-center gap-2"><Headphones size={15} className="text-[#e4002e]" /> Client support</span></div>
             </div>
-            <div className="relative z-10 lg:pl-4"><MarketPreview /></div>
+            <MarketVisual />
           </div>
         </section>
 
-        <section className="bg-white">
-          <div className="mx-auto grid max-w-[1280px] gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-            {edgeBlocks.map(([num, title, desc]) => <div key={num} className="border-l-2 border-[#e4002e] pl-5"><p className="text-[10px] font-extrabold tracking-[.18em] text-[#e4002e]">{num}</p><h2 className="mt-2 text-xl font-extrabold tracking-[-.02em]">{title}</h2><p className="mt-2 max-w-sm text-sm leading-6 text-black/50">{desc}</p></div>)}
+        <section className="border-b border-[#eceae6] bg-white">
+          <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-9 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+            {[["Global access","Explore multiple asset classes"],["One workspace","Manage your trading activity"],["Platform choice","Web and desktop workflows"],["Client support","Help when you need it"]].map(([title,copy])=><div key={title} className="flex items-start gap-3"><span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f7e6e9] text-[#e4002e]"><Check size={15}/></span><div><p className="text-sm font-extrabold">{title}</p><p className="mt-1 text-xs leading-5 text-[#777]">{copy}</p></div></div>)}
           </div>
         </section>
 
-        <section className="bg-[#0b0b0c] text-white">
-          <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-            {stats.map(([value, label]) => <div key={label}><p className="text-4xl font-extrabold tracking-[-.03em] lg:text-5xl">{value}</p><p className="mt-3 max-w-[240px] text-sm leading-6 text-white/50">{label}</p></div>)}
-          </div>
-        </section>
-
-        <section className="bg-white">
-          <div className="mx-auto max-w-[1280px] px-5 pt-16 lg:px-8 lg:pt-20">
-            <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-black/40">/// Featured</p>
-            <h2 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-[-.035em] sm:text-5xl">Built for every kind of trader.</h2>
-          </div>
-          <div className="mx-auto max-w-[1280px] px-5 py-10 lg:px-8">
-            <Link href="/markets/" className="group relative block overflow-hidden rounded-[28px] border border-black/10">
-              <img src="/images/promo-crypto.png" alt="Buy crypto — BTC, ETH and XRP on the Axi app" className="h-auto w-full object-cover" loading="lazy" />
-              <span className="absolute left-8 top-1/2 hidden max-w-[320px] -translate-y-1/2 lg:block">
-                <span className="block text-3xl font-extrabold leading-tight tracking-[-.03em] text-[#282424]">Buy crypto in minutes.</span>
-                <span className="mt-3 block text-sm leading-6 text-black/55">BTC, ETH, XRP and more — fund with card, PayPal, Skrill or bank transfer.</span>
-                <span className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#e4002e] px-6 py-3.5 text-xs font-extrabold uppercase tracking-[.14em] text-white transition group-hover:bg-[#b20024]">Start trading <ArrowRight size={15} /></span>
-              </span>
-            </Link>
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
-              <Link href="/register/" className="group overflow-hidden rounded-[28px] border border-black/10 bg-white transition hover:border-[#e4002e]/50 hover:shadow-[0_20px_60px_rgba(228,0,46,.12)]">
-                <img src="/images/promo-select.jpg" alt="Trade with Axi funds up to 1 million USD" className="aspect-[1080/551] w-full object-cover" loading="lazy" />
-                <span className="flex items-center justify-between p-5"><span className="text-sm font-extrabold">Axi Select — capital allocation</span><ArrowRight size={17} className="text-[#e4002e] transition group-hover:translate-x-1" /></span>
-              </Link>
-              <Link href="/trading/" className="group overflow-hidden rounded-[28px] border border-black/10 bg-white transition hover:border-[#e4002e]/50 hover:shadow-[0_20px_60px_rgba(228,0,46,.12)]">
-                <img src="/images/promo-ai.jpg" alt="Power up your trading strategy with AI" className="aspect-[1080/551] w-full object-cover" loading="lazy" />
-                <span className="flex items-center justify-between p-5"><span className="text-sm font-extrabold">AI trading analyst</span><ArrowRight size={17} className="text-[#e4002e] transition group-hover:translate-x-1" /></span>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white px-5 pb-14 lg:px-8"><div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[28px] bg-[#0b0b0c] p-8 text-white sm:p-12"><div className="absolute -right-24 -top-24 h-[380px] w-[380px] rounded-full bg-[#e4002e]/25 blur-3xl" /><div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-[#e4002e]">/// Limited offer</p><h2 className="mt-3 text-4xl font-extrabold tracking-[-.03em] sm:text-5xl">100% deposit bonus — up to $5,000.</h2><p className="mt-4 max-w-xl leading-7 text-white/60">Double your first deposit with a 100% trading credit. Deposit $200 or more, enter the code below, and the bonus is credited automatically once your payment is approved.</p><div className="mt-5 flex flex-wrap items-center gap-3"><span className="rounded-lg border border-dashed border-white/30 bg-white/[.06] px-5 py-3 text-lg font-extrabold tracking-[.2em]">BONUS100</span><Link href="/deposit/" className="rounded-md bg-[#e4002e] px-7 py-3.5 text-xs font-extrabold uppercase tracking-[.14em] text-white hover:bg-[#b20024]">Claim bonus</Link></div><p className="mt-5 max-w-xl text-[11px] leading-5 text-white/35">First deposit only · minimum $200 · maximum $5,000 credit · one per client · credit supports margin and cannot be withdrawn · abuse voids the bonus · terms apply.</p></div><div className="hidden justify-self-end text-right lg:block"><p className="text-[120px] font-extrabold leading-none tracking-[-.05em] text-white/[.07]">100%</p></div></div></div></section>
-
-        <section className="bg-[#fafafa]">
-          <div className="mx-auto max-w-[1280px] px-5 py-16 lg:px-8 lg:py-20">
-            <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-black/40">/// Trading products</p>
-            <h2 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-[-.035em] sm:text-5xl">CFDs, crypto and copy trading. All in one account.</h2>
+        <section className="bg-white py-20 sm:py-24">
+          <div className="mx-auto max-w-[1320px] px-5 lg:px-8">
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionLabel>Trading products</SectionLabel><h2 className="mt-4 max-w-[650px] text-4xl font-black leading-[1.03] tracking-[-.055em] sm:text-5xl">More ways to access the markets.</h2></div><Link href="/markets/" className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#e4002e]">All markets <ArrowRight size={15}/></Link></div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {products.map(([kicker, title, desc, href]) => (
-                <Link key={kicker} href={href} className="group rounded-[24px] border border-black/10 bg-white p-7 transition hover:border-[#e4002e]/50 hover:shadow-[0_20px_60px_rgba(228,0,46,.12)]">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#e4002e]">{kicker}</p>
-                  <h3 className="mt-3 text-2xl font-extrabold tracking-[-.02em]">{title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-black/55">{desc}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em] text-black">Start trading <ArrowRight size={15} className="text-[#e4002e] transition group-hover:translate-x-1" /></span>
-                </Link>
-              ))}
+              {products.map(product=><article key={product.title} className="group overflow-hidden border border-[#e8e6e1] bg-white transition-shadow hover:shadow-[0_18px_45px_rgba(0,0,0,.08)]">
+                <div className="relative h-[210px] overflow-hidden bg-[#f3f1ed]"><Image src={product.image} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"/></div>
+                <div className="p-6"><p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#e4002e]">{product.eyebrow}</p><h3 className="mt-3 text-[22px] font-black leading-tight tracking-[-.035em]">{product.title}</h3><p className="mt-3 min-h-[52px] text-sm leading-6 text-[#737575]">{product.copy}</p><Link href={product.href} className="mt-6 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.13em] text-[#202223] group-hover:text-[#e4002e]">{product.action}<ArrowRight size={14}/></Link></div>
+              </article>)}
             </div>
           </div>
         </section>
 
-        <section className="bg-white">
-          <div className="mx-auto max-w-[1280px] px-5 py-16 lg:px-8 lg:py-20">
-            <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-black/40">/// Trading platforms</p>
-            <h2 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-[-.035em] sm:text-5xl">Choose your platform.</h2>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[["Axi app", "Live analysis, portfolio view and mobile trading in one place.", "/dashboard/"], ["MetaTrader 4", "The classic, reliable terminal with WebTrader in your browser.", "/mt4-webtrader/"], ["MetaTrader 5", "Advanced multi-asset charting and algorithmic trading.", "/mt5-webtrader/"], ["Copy trading", "Mirror experienced traders automatically.", "/copy-trading/"]].map(([title, desc, href]) => (
-                <Link key={title} href={href} className="group rounded-[24px] bg-[#0b0b0c] p-7 text-white transition hover:bg-[#1a1a1c]">
-                  <h3 className="text-xl font-extrabold tracking-[-.02em]">{title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-white/50">{desc}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em]">Open <ArrowRight size={15} className="text-[#e4002e] transition group-hover:translate-x-1" /></span>
-                </Link>
-              ))}
+        <section className="bg-[#17191a] py-20 text-white sm:py-24">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 lg:grid-cols-[.85fr_1.15fr] lg:px-8">
+            <div><SectionLabel>Trading platforms</SectionLabel><h2 className="mt-4 max-w-[530px] text-4xl font-black leading-[1.04] tracking-[-.055em] sm:text-5xl">The tools you need. The flexibility you expect.</h2><p className="mt-6 max-w-[460px] text-sm leading-7 text-white/55">Choose the trading workflow that suits you. Review platform information and access the services enabled for your account.</p><Link href="/trading/" className="mt-8 inline-flex items-center gap-3 rounded-[3px] bg-[#e4002e] px-6 py-4 text-[10px] font-extrabold uppercase tracking-[.13em] text-white hover:bg-[#bd0026]">Explore platforms <ArrowRight size={15}/></Link></div>
+            <div className="grid gap-3 sm:grid-cols-2">{platforms.map(({title,copy,icon:Icon,href})=><Link key={title} href={href} className="group border border-white/10 bg-white/[.045] p-6 transition-colors hover:border-[#e4002e]/70 hover:bg-white/[.075]"><Icon size={22} className="text-[#e4002e]"/><h3 className="mt-7 text-lg font-extrabold">{title}</h3><p className="mt-2 min-h-[48px] text-xs leading-6 text-white/50">{copy}</p><span className="mt-5 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-white/80 group-hover:text-white">Learn more <ArrowUpRight size={13}/></span></Link>)}</div>
+          </div>
+        </section>
+
+        <section className="bg-[#f4f2ee] py-20 sm:py-24">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 lg:grid-cols-[1fr_1fr] lg:px-8">
+            <div className="relative min-h-[320px] overflow-hidden rounded-[4px] bg-[#e9e5de] sm:min-h-[420px]"><Image src="/images/promo-select.jpg" alt="AxiTrades Select programme visual" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover"/></div>
+            <div><SectionLabel>Trader development</SectionLabel><h2 className="mt-4 text-4xl font-black leading-[1.04] tracking-[-.055em] sm:text-5xl">Build consistency. Develop your edge.</h2><p className="mt-6 text-sm leading-7 text-[#666a6b]">Explore the Axi Select programme information, understand its progression framework and review the eligibility requirements before applying.</p><ul className="mt-7 grid gap-3 text-sm font-semibold text-[#454849]"><li className="flex items-center gap-3"><Check size={16} className="text-[#e4002e]"/> Programme information and eligibility</li><li className="flex items-center gap-3"><Check size={16} className="text-[#e4002e]"/> Progression and performance framework</li><li className="flex items-center gap-3"><Check size={16} className="text-[#e4002e]"/> Account support and guidance</li></ul><Link href="/copy-trading/" className="mt-8 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#e4002e]">Explore trader programmes <ArrowRight size={15}/></Link></div>
+          </div>
+        </section>
+
+        <section className="bg-white py-20 sm:py-24">
+          <div className="mx-auto max-w-[1320px] px-5 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]"><div><SectionLabel>Support and education</SectionLabel><h2 className="mt-4 text-4xl font-black leading-[1.04] tracking-[-.055em] sm:text-5xl">Make informed decisions.</h2><p className="mt-5 max-w-sm text-sm leading-7 text-[#737575]">Find account guidance, platform help and educational resources to help you understand the tools available.</p></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[{title:"Help centre",copy:"Answers to common account and platform questions.",href:"/helpcenter/",icon:CircleHelp},{title:"Market insights",copy:"Explore market-related resources and analysis.",href:"/help/",icon:ChartNoAxesCombined},{title:"Account and funding",copy:"Review account access and funding workflows.",href:"/deposit/",icon:WalletCards},{title:"Contact support",copy:"Find the available support channels.",href:"/helpcenter/",icon:Headphones}].map(({title,copy,href,icon:Icon})=><Link key={title} href={href} className="flex gap-4 border border-[#e8e6e1] p-5 transition-colors hover:border-[#e4002e]"><span className="grid h-10 w-10 shrink-0 place-items-center bg-[#f8e9ec] text-[#e4002e]"><Icon size={19}/></span><span><span className="block text-sm font-extrabold">{title}</span><span className="mt-1 block text-xs leading-5 text-[#777]">{copy}</span><span className="mt-3 inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider text-[#e4002e]">Explore <ArrowRight size={12}/></span></span></Link>)}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="bg-white px-5 pb-14 lg:px-8"><div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-7 rounded-[28px] bg-[#e4002e] p-8 text-white sm:p-12 lg:flex-row lg:items-center"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/65">Ready when you are</p><h2 className="mt-2 text-3xl font-extrabold tracking-[-.03em] sm:text-4xl">Build your trading workspace.</h2></div><Link href="/register/" className="rounded-md bg-white px-7 py-4 text-xs font-extrabold uppercase tracking-[.14em] text-[#e4002e]">Open account</Link></div></section>
+        <section className="bg-[#e4002e] py-14 text-white sm:py-16">
+          <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-7 px-5 sm:flex-row sm:items-center lg:px-8"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-white/75">Get started</p><h2 className="mt-3 max-w-[650px] text-3xl font-black leading-tight tracking-[-.045em] sm:text-4xl">Take the next step in your trading journey.</h2></div><Link href="/register/" className="inline-flex shrink-0 items-center gap-3 rounded-[3px] bg-white px-7 py-4 text-[10px] font-extrabold uppercase tracking-[.13em] text-[#202223] transition-colors hover:bg-[#f4f2ee]">Open an account <ArrowRight size={15}/></Link></div>
+        </section>
       </main>
 
-      <section className="border-t border-black/10 bg-white"><div className="mx-auto max-w-[1280px] px-5 py-10 lg:px-8"><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-black/50">Risk warning</h2><p className="mt-3 max-w-4xl text-xs leading-5 text-black/45">Trading leveraged products carries a high level of risk and may not be suitable for all investors. The value of your investments can go down as well as up, and you may get back less than you put in. Past performance is not a reliable indicator of future results. Nothing on this platform is intended as investment advice. Demo or illustrative content, where shown, operates in a simulated environment and may differ from live trading conditions.</p></div></section>
-      <footer className="bg-[#0b0b0c] text-white">
-        <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-          <div><AxiMark /><p className="mt-4 max-w-[240px] text-sm leading-6 text-white/50">Trade your edge — with confidence.</p></div>
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/40">Trade</p><div className="mt-4 grid gap-3 text-sm font-semibold text-white/70"><Link href="/markets/" className="hover:text-white">Markets</Link><Link href="/trading/" className="hover:text-white">Trading</Link><Link href="/copy-trading/" className="hover:text-white">Copy trading</Link><Link href="/watchlist/" className="hover:text-white">Watchlist</Link></div></div>
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/40">Platforms</p><div className="mt-4 grid gap-3 text-sm font-semibold text-white/70"><Link href="/mt4-webtrader/" className="hover:text-white">MT4 WebTrader</Link><Link href="/mt5-webtrader/" className="hover:text-white">MT5 WebTrader</Link><Link href="/dashboard/" className="hover:text-white">Dashboard</Link><Link href="/wallet/" className="hover:text-white">Wallet</Link></div></div>
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/40">Support</p><div className="mt-4 grid gap-3 text-sm font-semibold text-white/70"><Link href="/helpcenter/" className="hover:text-white">Help center</Link><Link href="/help/" className="hover:text-white">Help</Link><Link href="/login/" className="hover:text-white">Login</Link><Link href="/register/" className="hover:text-white">Open account</Link></div></div>
+      <footer className="bg-[#17191a] text-white">
+        <div className="mx-auto max-w-[1320px] px-5 py-14 lg:px-8">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            <div><Brand/><p className="mt-5 max-w-[300px] text-xs leading-6 text-white/45">AxiTrades provides account tools and market access through the services configured for this platform.</p></div>
+            <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-white/45">Trading</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/75"><Link href="/markets/" className="hover:text-white">Markets</Link><Link href="/trading/" className="hover:text-white">Trading platform</Link><Link href="/copy-trading/" className="hover:text-white">Copy trading</Link></div></div>
+            <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-white/45">Your account</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/75"><Link href="/register/" className="hover:text-white">Open account</Link><Link href="/login/" className="hover:text-white">Log in</Link><Link href="/deposit/" className="hover:text-white">Funding</Link></div></div>
+            <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-white/45">Support</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/75"><Link href="/helpcenter/" className="hover:text-white">Help centre</Link><Link href="/help/" className="hover:text-white">Insights</Link><Link href="/helpcenter/" className="hover:text-white">Contact</Link></div></div>
+          </div>
+          <div className="mt-12 border-t border-white/10 pt-7"><p className="max-w-[1000px] text-[10px] leading-5 text-white/40">Risk disclosure: Contracts for difference and other leveraged products are complex instruments and carry a high risk of losing money rapidly due to leverage. They may not be suitable for all investors. Consider whether you understand how these products work and whether you can afford the risk of losing your capital. This website must display the legal entity, licence and jurisdiction details applicable to the actual service provider before accepting clients.</p><div className="mt-6 flex flex-col justify-between gap-3 text-[10px] text-white/35 sm:flex-row"><span>© {new Date().getFullYear()} AxiTrades. All rights reserved.</span><span>Risk disclosure · Privacy · Terms</span></div></div>
         </div>
-        <div className="border-t border-white/10"><div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-5 py-6 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between lg:px-8"><span>© AxiTrades. All rights reserved.</span><span>www.axitrades.com</span></div></div>
       </footer>
       <LiveChatBot />
     </div>
