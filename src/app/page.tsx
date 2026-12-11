@@ -329,7 +329,7 @@ export default function HomePage() {
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Account</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/register/" className="hover:text-white">Open account</Link><Link href="/login/" className="hover:text-white">Log in</Link><Link href="/wallet/" className="hover:text-white">Wallet</Link></div></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Support</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/helpcenter/" className="hover:text-white">Help centre</Link><Link href="/help/" className="hover:text-white">Contact</Link></div></div>
         </div>
-        <div className="border-t border-white/10"><div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-5 py-5 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between lg:px-8"><span>© {new Date().getFullYear()} AxiTrades. All rights reserved.</span><span>Independent platform · Risk disclosures apply</span></div></div>
+        <div className="border-t border-white/10"><div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-5 py-5 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between lg:px-8"><span>© 2026 AxiTrades. All rights reserved.</span><span>Independent platform · Risk disclosures apply</span></div></div>
       </footer>
       <LiveChatBot />
     </div>
