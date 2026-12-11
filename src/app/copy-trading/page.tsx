@@ -8,9 +8,9 @@ import LiveChatBot from "@/components/LiveChatBot";
 
 function AxiMark() {
   return (
-    <span className="inline-flex items-center gap-2" aria-label="Axi">
-      <span className="axi-mark" aria-hidden="true"><i /><i /><i /></span>
-      <span className="text-[28px] font-extrabold tracking-[-0.07em] text-[#e4002e]">axi</span>
+    <span className="inline-flex items-center gap-2.5" aria-label="AxiTrades">
+      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#e4002e] text-[10px] font-black tracking-[-.08em] text-white">AT</span>
+      <span className="text-[21px] font-black tracking-[-0.06em] text-[#171717]">AxiTrades</span>
     </span>
   );
 }
