@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
             <h1 className="mt-4 max-w-md text-4xl font-extrabold leading-tight tracking-[-.03em] text-white xl:text-5xl">Locked out? Get back in within minutes.</h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-white/50">We email you a 6-digit code. It expires in 15 minutes and works only once.</p>
           </div>
-          <p className="relative text-[11px] text-white/30">© AxiTrades · www.axitrades.com</p>
+          <p className="relative text-[11px] text-white/30">© AxiTrades</p>
         </section>
         <section className="flex min-h-screen flex-col bg-white">
           <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-6 py-12">

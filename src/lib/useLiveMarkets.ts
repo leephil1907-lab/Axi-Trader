@@ -59,7 +59,12 @@ export function useLiveMarkets(pollMs = 15_000) {
       const payload = await res.json();
       if (!mounted.current) return;
       if (!res.ok || payload.live !== true) {
-        setState((prev) => ({ ...prev, loading: false, live: false, error: payload.error || "Live market data is unavailable.", quotes: [] }));
+        // `stale` means the provider answered but its timestamps are old (weekend
+        // close, frozen feed). Say so instead of implying nothing is reachable.
+        const reason = payload.stale
+          ? `Prices have not updated since ${payload.latestQuoteAt ? new Date(payload.latestQuoteAt).toUTCString() : "an unknown time"}.`
+          : payload.error || "Live market data is unavailable.";
+        setState((prev) => ({ ...prev, loading: false, live: false, error: reason, quotes: [] }));
         return;
       }
       const data = payload.data as Record<string, Record<string, unknown>>;
@@ -78,7 +83,7 @@ export function useLiveMarkets(pollMs = 15_000) {
         loading: false,
         error: quotes.length ? "" : "No instruments were returned by the market provider.",
         source: String(payload.source ?? ""),
-        updatedAt: new Date().toISOString(),
+        updatedAt: String(payload.latestQuoteAt ?? new Date().toISOString()),
       });
     } catch {
       if (mounted.current) setState((prev) => ({ ...prev, loading: false, live: false, error: "Could not reach the market data service." }));

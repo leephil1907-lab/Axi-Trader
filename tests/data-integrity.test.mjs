@@ -119,3 +119,74 @@ test("same-origin and preview-host preflights are allowed while hostile origins 
   assert.match(middleware, /parsed\.host === host/);
   assert.match(middleware, /APP_ALLOWED_ORIGINS/);
 });
+
+// ---------------------------------------------------------------------------
+// Regressions imported from the audit of leephil1907-lab/axitradescomplete.
+// Each assertion encodes a failure that actually shipped in that app.
+// ---------------------------------------------------------------------------
+
+test("email links never fall back to a domain this deployment does not own", () => {
+  const email = read("src/lib/email.ts");
+  // The legacy app defaulted appUrl() to https://www.axitrades.com, so a
+  // password-reset mail could point at a domain served by someone else.
+  assert.doesNotMatch(email, /process\.env\.NEXT_PUBLIC_APP_URL\s*\|\|\s*["']https?:/);
+  assert.doesNotMatch(email, /axitrades\.com/);
+  assert.match(email, /function optionalLink\(/, "links must be omitted when no base URL is configured");
+});
+
+test("no production domain is hard-coded into page metadata or footers", () => {
+  for (const file of ["src/app/layout.tsx", "src/app/forgot-password/page.tsx", "src/app/reset-password/page.tsx"]) {
+    assert.doesNotMatch(read(file), /axitrades\.com/, `${file} must not pin a production domain`);
+  }
+});
+
+test("the public assistant endpoint is rate limited", () => {
+  const route = read("src/app/api/assistant/route.ts");
+  assert.match(route, /rateLimit\(/, "an unthrottled public LLM proxy burns third-party credits");
+});
+
+test("money state is never persisted client-side", () => {
+  for (const { path: file, text } of allSource) {
+    assert.doesNotMatch(text, /localStorage\.setItem\(\s*["'`][^"'`]*(balance|deposit|order|trade|pnl)/i, `${file} writes money state to localStorage`);
+  }
+});
+
+test("schema changes live in migrations, never in runtime query strings", () => {
+  for (const { path: file, text } of allSource) {
+    assert.doesNotMatch(text, /\bCREATE TABLE\b|\bALTER TABLE\b/i, `${file} mutates schema at runtime`);
+  }
+});
+
+test("no plaintext trading password or P&L override can be set by an admin", () => {
+  for (const { path: file, text } of allSource) {
+    assert.doesNotMatch(text, /tradingPassword/, `${file} stores a plaintext trading password`);
+    assert.doesNotMatch(text, /pnlOverride/, `${file} fabricates P&L`);
+  }
+});
+
+test("no hard-coded payout addresses ship in source", () => {
+  for (const { path: file, text } of allSource) {
+    assert.doesNotMatch(text, /0x[0-9a-fA-F]{40}/, `${file} contains a hard-coded wallet address`);
+    assert.doesNotMatch(text, /\bbc1q[0-9a-z]{25,}/, `${file} contains a hard-coded Bitcoin address`);
+  }
+});
+
+test("instrument badges are served locally and degrade gracefully", () => {
+  const icon = read("src/components/AssetIcon.tsx");
+  assert.match(icon, /\/images\/symbols\//, "official symbol artwork must be served from the app");
+  assert.doesNotMatch(icon, /https?:\/\//, "badges must not depend on a third-party host");
+  assert.ok(exists("public/images/symbols/EURUSD.svg"));
+  assert.ok(exists("public/images/symbols/XAUUSD.svg"));
+  assert.ok(exists("public/images/symbols/BTCUSD.svg"));
+});
+
+test("stale provider prices are never labelled live", () => {
+  const provider = read("src/lib/market-provider.ts");
+  assert.match(provider, /MAX_QUOTE_AGE_MS/, "a staleness bound is required");
+  assert.match(provider, /export function isQuoteFresh/);
+  const route = read("src/app/api/markets/route.ts");
+  assert.match(route, /isQuoteFresh/, "the markets route must derive `live` from quote age");
+  assert.match(route, /stale: fresh\.length === 0/);
+  const hook = read("src/lib/useLiveMarkets.ts");
+  assert.match(hook, /payload\.stale/, "the UI must explain a suspended feed");
+});

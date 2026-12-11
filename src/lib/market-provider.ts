@@ -59,6 +59,13 @@ const INSTRUMENTS: Instrument[] = [
 ];
 
 const CACHE_TTL_MS = 30_000;
+/**
+ * A quote older than this is not "live". Weekend FX closes and provider freezes
+ * both land here: the price is still shown, but the UI must not call it live.
+ * (The legacy build had a 30s staleness window and an in-process refresh loop,
+ * so a frozen feed looked live indefinitely.)
+ */
+const MAX_QUOTE_AGE_MS = 15 * 60_000;
 const UPSTREAM_TIMEOUT_MS = 8_000;
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
@@ -137,6 +144,15 @@ export async function getLiveQuotes(): Promise<{ quotes: LiveQuote[]; cached: bo
   // liveness from whether any quotes came back.
   if (quotes.length > 0) cache = { at: Date.now(), quotes };
   return { quotes, cached: false };
+}
+
+/** True when the provider timestamp is recent enough to present as live. */
+export function isQuoteFresh(updatedAt: string, now = Date.now()): boolean {
+  const stamp = Date.parse(updatedAt);
+  if (!Number.isFinite(stamp)) return false;
+  const age = now - stamp;
+  // A small negative tolerance absorbs clock skew between us and the provider.
+  return age <= MAX_QUOTE_AGE_MS && age > -60_000;
 }
 
 export function quoteRecord(quote: LiveQuote): Record<string, unknown> {

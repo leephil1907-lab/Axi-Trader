@@ -87,8 +87,8 @@ const PRODUCTS = [
     title: "Forex, indices, shares and commodities in one account.",
     body: "Go long or short on global markets from a single trading account, with pricing streamed from a live market data provider.",
     href: "/markets/",
-    image: "/images/promo-select.jpg",
-    alt: "Multi-asset CFD trading",
+    image: "/images/promo-cfds.jpg",
+    alt: "Trader reviewing markets on a mobile device",
   },
   {
     kicker: "Copy trading",
@@ -103,8 +103,8 @@ const PRODUCTS = [
     title: "Your platform, your interface.",
     body: "Use the Axi web workspace, or connect MetaTrader 4 and MetaTrader 5 accounts when a broker gateway is configured for the deployment.",
     href: "/platforms/",
-    image: "/images/promo-ai.jpg",
-    alt: "Trading platforms",
+    image: "/images/promo-platforms.jpg",
+    alt: "Trader on the Axi trading platform",
   },
 ];
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Groq from "groq-sdk";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,21 @@ export const dynamic = "force-dynamic";
 // login token. Keep it that way unless the widget is restricted to logged-in-only pages.
 export async function POST(req: NextRequest) {
   try {
+    // This endpoint spends third-party LLM credits with no login required, so it is
+    // throttled per IP — an unthrottled public proxy is how key-burn happens.
+    const forwarded = req.headers.get("x-forwarded-for");
+    const ip = forwarded?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const rl = await rateLimit("assistant-chat", ip, 20, 10 * 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many messages. Please wait a moment before sending another." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(Math.max(1, Math.ceil((rl.resetAt.getTime() - Date.now()) / 1000))) },
+        },
+      );
+    }
+
     const { message } = await req.json();
     if (!message || typeof message !== "string") {
       return NextResponse.json({ error: "Missing 'message' string in body" }, { status: 400 });

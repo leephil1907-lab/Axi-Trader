@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, RefreshCw, Search, Star, TrendingDown, TrendingUp } from "lucide-react";
+import AssetIcon from "@/components/AssetIcon";
 import { Kicker, PublicPage } from "@/components/SiteChrome";
 import { apiFetch } from "@/lib/client-auth";
 import { CATEGORY_LABELS, categoryOf, useLiveMarkets, type MarketCategory } from "@/lib/useLiveMarkets";
@@ -181,6 +182,7 @@ function MarketsInner() {
                   <button type="button" onClick={() => void toggleWatch(quote.symbol)} aria-label={`${saved ? "Remove" : "Add"} ${quote.symbol} ${saved ? "from" : "to"} watchlist`} className={saved ? "text-[#e4002e]" : "text-[#c3c5c5] hover:text-[#e4002e]"}>
                     <Star className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
                   </button>
+                  <AssetIcon symbol={quote.symbol} size={28} />
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-extrabold">{quote.symbol}</p>
                     <p className="truncate text-[10px] text-[#8a8d8e]">{quote.name} · {CATEGORY_LABELS[categoryOf(quote.symbol)]}</p>

@@ -96,7 +96,7 @@ export default function ResetPasswordPage() {
             <h1 className="mt-4 max-w-md text-4xl font-extrabold leading-tight tracking-[-.03em] text-white xl:text-5xl">One code. One new password. Done.</h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-white/50">Codes expire after 15 minutes and stop working the moment your password changes.</p>
           </div>
-          <p className="relative text-[11px] text-white/30">© AxiTrades · www.axitrades.com</p>
+          <p className="relative text-[11px] text-white/30">© AxiTrades</p>
         </section>
         <section className="flex min-h-screen flex-col bg-white">
           <Suspense><ResetForm /></Suspense>
