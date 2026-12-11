@@ -1,11 +1,12 @@
-import { NextRequest } from "next/server";
-import { getUserFromToken } from "./auth";
+import type { NextRequest } from "next/server";
+import { getAdminUser } from "./session-user";
 
+/**
+ * Admin authorization is decided from the database on every request (role +
+ * active status + live session). A stale JWT with role "admin" is not enough.
+ */
 export async function requireAdmin(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || request.cookies.get("axi_token")?.value;
-  if (!token) return null;
-  const user = await getUserFromToken(token);
-  return user?.role === "admin" ? user : null;
+  return getAdminUser(request);
 }
 
 export function requestAuditContext(request: NextRequest) {

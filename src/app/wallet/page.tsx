@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, ArrowDownRight, Eye, EyeOff, RefreshCw } from "lucide-react";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 import { formatMoney } from "@/lib/backend";
 import LiveChatBot from "@/components/LiveChatBot";
 
@@ -20,11 +20,9 @@ export default function WalletPage() {
   const [error, setError] = useState("");
 
   const load = async () => {
-    const token = getAuthToken();
-    if (!token) { window.location.href = "/login/?redirect=/wallet/"; return; }
     setLoading(true); setError("");
     try {
-      const res = await fetch("/api/user/portfolio/", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const res = await apiFetch("/api/user/portfolio/", { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Unable to load wallet");
       setPortfolio(data);

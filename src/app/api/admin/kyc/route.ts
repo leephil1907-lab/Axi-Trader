@@ -6,6 +6,8 @@ import { requireAdmin, requestAuditContext } from "@/lib/admin-auth";
 import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const admin = await requireAdmin(req);
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

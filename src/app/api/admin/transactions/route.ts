@@ -6,6 +6,8 @@ import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import type { Prisma } from "@prisma/client";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   try {
     const admin = await requireAdmin(req);

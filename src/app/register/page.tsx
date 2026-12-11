@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Globe2, LockKeyhole, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { COUNTRIES } from "@/lib/countries";
-import { setAuthToken, setClientUser } from "@/lib/client-auth";
+import { setClientUser } from "@/lib/client-auth";
 
 const TOTAL_STEPS = 5;
 
@@ -88,7 +88,6 @@ export default function RegisterPage() {
         setError(data.error || "We couldn't create your account. Please check your details and try again.");
         return;
       }
-      setAuthToken(data.token);
       setClientUser(data.user);
       router.replace("/dashboard/");
     } catch {

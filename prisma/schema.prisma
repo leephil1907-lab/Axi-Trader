@@ -42,6 +42,8 @@ model User {
   bonusLedger  BonusLedger[]
   auditLogs    AuditLog[]
   passwordResets PasswordResetToken[]
+  sessions     Session[]
+  watchlist    WatchlistItem[]
 }
 
 model PasswordResetToken {
@@ -97,16 +99,54 @@ model Trade {
 }
 
 model KycDocument {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   userId          String
-  user            User     @relation(fields: [userId], references: [id])
+  user            User      @relation(fields: [userId], references: [id])
   type            String
-  status          String   @default("pending")
-  fileUrl         String
+  status          String    @default("pending")
   fileName        String
+  mimeType        String?
+  fileSize        Int?
+  // Document bytes are stored in PostgreSQL and served only to the owner or an
+  // admin through an authenticated route. Documents expire after retentionEndsAt.
+  fileData        Bytes?
+  submittedAt     DateTime  @default(now())
+  retentionEndsAt DateTime?
   reviewedAt      DateTime?
   reviewedBy      String?
   rejectionReason String?
+
+  @@index([userId, submittedAt])
+  @@index([status, submittedAt])
+}
+
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  symbol    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, symbol])
+  @@index([userId])
+}
+
+// Server-side, revocable bearer sessions. The JWT is the session token; this
+// record lets logout actually invalidate it (JWT verification alone cannot).
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
 }
 
 model Promotion {

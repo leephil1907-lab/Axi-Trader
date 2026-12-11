@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Save, Trash2, RefreshCw } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 
 type Method = any;
 const empty = { key:"",name:"",type:"crypto",enabled:false,countries:"",currencies:"USD",minAmount:"",maxAmount:"",instructions:"",asset:"",network:"",walletAddress:"",bankName:"",bankAccountName:"",bankAccount:"",bankRouting:"",bankSwift:"",payeeName:"",payeeAccount:"",stripeEnabled:false,stripePublicKey:"",logoUrl:"",sortOrder:"0" };
 
 export default function AdminFundingPage(){
  const [methods,setMethods]=useState<Method[]>([]),[form,setForm]=useState<any>(empty),[editing,setEditing]=useState<string|null>(null),[error,setError]=useState(""),[saving,setSaving]=useState(false),[loading,setLoading]=useState(true);
- const api=async(path:string,options:RequestInit={})=>{const token=getAuthToken();if(!token)throw new Error("Admin authentication required");const r=await fetch(path,{...options,headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`,...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d;};
+ const api=async(path:string,options:RequestInit={})=>{const r=await apiFetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d;};
  const load=async()=>{setLoading(true);try{const d=await api("/api/admin/funding-methods/");setMethods(d.methods||[])}catch(e:any){setError(e.message)}finally{setLoading(false)}};
  useEffect(()=>{load()},[]);
  const save=async()=>{setSaving(true);setError("");try{const body={...form,minAmount:form.minAmount===""?null:Number(form.minAmount),maxAmount:form.maxAmount===""?null:Number(form.maxAmount),sortOrder:Number(form.sortOrder||0)};if(editing)await api("/api/admin/funding-methods/",{method:"PATCH",body:JSON.stringify({id:editing,...body})});else await api("/api/admin/funding-methods/",{method:"POST",body:JSON.stringify(body)});setForm(empty);setEditing(null);await load()}catch(e:any){setError(e.message)}finally{setSaving(false)}};

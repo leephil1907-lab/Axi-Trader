@@ -4,6 +4,8 @@ import { requireAdmin, requestAuditContext } from "@/lib/admin-auth";
 import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 
+export const dynamic = "force-dynamic";
+
 async function adminWithLimit(req: NextRequest) {
   const admin = await requireAdmin(req);
   if (!admin) return null;

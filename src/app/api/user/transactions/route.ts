@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { verifyToken } from "@/lib/auth";
+import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
 import { sendTransactionEmail, sendAdminNotification } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
 
-function auth(req: NextRequest) {
-  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || req.cookies.get("axi_token")?.value;
-  return token ? verifyToken(token) : null;
+export const dynamic = "force-dynamic";
+
+async function auth(req: NextRequest) {
+  const user = await getAccountUser(req);
+  return user ? { userId: user.id, role: user.role } : null;
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const decoded = auth(req);
+    const decoded = await auth(req);
     if (!decoded) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const rl = await rateLimit("user-transactions", decoded.userId, 20, 60 * 60_000);
     if (!rl.allowed) return NextResponse.json({ error: "Too many funding requests. Try again later." }, { status: 429, headers: { "Retry-After": String(Math.max(1, Math.ceil((rl.resetAt.getTime() - Date.now()) / 1000))) } });
@@ -44,6 +46,23 @@ export async function POST(req: NextRequest) {
       // by the user is recorded verbatim (capped) for the reviewer.
       const destination = typeof body.details === "string" ? body.details.trim().slice(0, 500) : "";
       if (!destination) return NextResponse.json({ error: "Destination details are required" }, { status: 400 });
+
+      // Reject over-withdrawals at submission time. Pending withdrawals are
+      // already committed to future payouts, so they reduce what is available
+      // (otherwise a user could queue unlimited requests against one balance).
+      const withdrawer = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { balance: true } });
+      const pending = await prisma.transaction.aggregate({
+        where: { userId: decoded.userId, type: "withdrawal", status: { in: ["pending", "paid"] } },
+        _sum: { amount: true },
+      });
+      const committed = Number(pending._sum.amount || 0);
+      const available = Math.max(0, Number(withdrawer?.balance || 0) - committed);
+      if (numericAmount > available + 1e-9) {
+        return NextResponse.json(
+          { error: `Withdrawal exceeds your available balance of ${available.toFixed(2)} ${normalizedCurrency}.` },
+          { status: 409 },
+        );
+      }
       paymentDetails = JSON.stringify({ fundingMethodId: fundingMethod.id, name: fundingMethod.name, type: fundingMethod.type, destination });
     }
 
@@ -110,7 +129,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const decoded = auth(req);
+    const decoded = await auth(req);
     if (!decoded) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const transactions = await prisma.transaction.findMany({ where: { userId: decoded.userId }, orderBy: { createdAt: "desc" } });
     return NextResponse.json({ transactions });

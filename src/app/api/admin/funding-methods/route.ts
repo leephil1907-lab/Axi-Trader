@@ -4,6 +4,8 @@ import { requireAdmin, requestAuditContext } from "@/lib/admin-auth";
 import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 
+export const dynamic = "force-dynamic";
+
 const text = (v: unknown) => v === null || v === undefined ? null : String(v).trim().slice(0, 5000);
 const num = (v: unknown) => v === null || v === undefined || v === "" ? null : Number(v);
 

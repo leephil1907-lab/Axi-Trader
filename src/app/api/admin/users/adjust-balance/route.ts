@@ -5,6 +5,8 @@ import { requireAdmin, requestAuditContext } from "@/lib/admin-auth";
 import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Manual admin balance adjustment. Creates a completed "adjustment" ledger
  * transaction (visible in the user's wallet history) and an audit record.

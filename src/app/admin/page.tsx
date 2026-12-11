@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Users, Wallet, Clock, Shield, Check, X, Search, RefreshCw, Gift, Activity, CreditCard, Eye } from "lucide-react";
 import LiveChatBot from "@/components/LiveChatBot";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 
 type Tab = "overview" | "users" | "transactions" | "kyc" | "funding" | "promotions" | "activity";
 
@@ -18,14 +18,28 @@ function parseDetails(raw: any): any {
 }
 
 function DocPreview({ doc }: { doc: any }) {
-  const url: string = doc.fileUrl || "";
-  if (url.startsWith("data:image/")) {
-    return <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={doc.fileName || "KYC document"} className="mt-3 max-h-56 rounded-xl border border-axi-border object-contain" /></a>;
+  // Documents are stored in PostgreSQL and streamed by an authenticated route
+  // that permits the owner and admins only. There is no public file URL.
+  if (!doc.fileName || doc.fileSize == null) {
+    return <p className="mt-3 text-xs text-axi-text-muted">No file attached.</p>;
   }
-  if (url) {
-    return <a href={url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#e4002e]"><Eye size={14} /> Open document ({doc.fileName || doc.type})</a>;
-  }
-  return <p className="mt-3 text-xs text-axi-text-muted">No file attached.</p>;
+  const url = `/api/user/kyc/${doc.id}/`;
+  const size = `${(Number(doc.fileSize) / 1024).toFixed(0)} KB`;
+  const isImage = String(doc.mimeType || "").startsWith("image/");
+  const isPdf = String(doc.mimeType || "") === "application/pdf";
+  return (
+    <div className="mt-3">
+      {isImage && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <a href={url} target="_blank" rel="noreferrer">
+          <img src={url} alt={doc.fileName} className="max-h-56 rounded-xl border border-axi-border object-contain" />
+        </a>
+      )}
+      <a href={url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#e4002e]">
+        <Eye size={14} /> Open {isPdf ? "PDF" : "document"} · {doc.fileName} ({size})
+      </a>
+    </div>
+  );
 }
 
 export default function AdminPage() {
@@ -51,8 +65,7 @@ export default function AdminPage() {
   const [adjusting, setAdjusting] = useState(false);
 
   const api = async (path: string, options: RequestInit = {}) => {
-    const token = getAuthToken(); if (!token) throw new Error("Admin authentication required");
-    const res = await fetch(path, { ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(options.headers || {}) } });
+    const res = await apiFetch(path, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
     const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`); return data;
   };
 
@@ -248,7 +261,7 @@ export default function AdminPage() {
                   {(detail.documents || []).map((d: any) => (
                     <div key={d.id} className="py-3 border-t border-axi-border first:border-0">
                       <div className="flex justify-between text-xs"><p className="font-bold">{d.type} · {d.fileName}</p><span className="font-bold uppercase">{d.status}</span></div>
-                      <p className="text-[10px] text-axi-text-muted">{fmtDate(d.createdAt)}{d.rejectionReason ? ` · Reason: ${d.rejectionReason}` : ""}</p>
+                      <p className="text-[10px] text-axi-text-muted">{fmtDate(d.submittedAt)}{d.rejectionReason ? ` · Reason: ${d.rejectionReason}` : ""}</p>
                       <DocPreview doc={d} />
                     </div>
                   ))}
@@ -342,7 +355,7 @@ export default function AdminPage() {
               <div key={d.id} className="p-4 bg-white rounded-xl border border-axi-border">
                 <div className="flex justify-between gap-3">
                   <div><button onClick={() => d.userId && jumpToUser(d.userId)} className="text-sm font-bold text-left hover:underline">{d.user?.name || d.user?.email || d.userId}</button>
-                    <p className="text-[10px] text-axi-text-muted">{d.type} · {d.fileName} · {fmtDate(d.createdAt || d.id)}</p></div>
+                    <p className="text-[10px] text-axi-text-muted">{d.type} · {d.fileName} · {fmtDate(d.submittedAt)}</p></div>
                   <span className="text-[9px] font-bold uppercase h-fit">{d.status}</span>
                 </div>
                 {d.rejectionReason && <p className="mt-1 text-xs text-red-700">Reason: {d.rejectionReason}</p>}

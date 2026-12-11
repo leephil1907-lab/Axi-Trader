@@ -4,17 +4,16 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, FileText, ShieldCheck, UploadCloud, AlertTriangle } from "lucide-react";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 import LiveChatBot from "@/components/LiveChatBot";
 
-type KycDoc = { id: string; type: string; status: string; fileName: string; createdAt: string; rejectionReason?: string | null };
+type KycDoc = { id: string; type: string; status: string; fileName: string; mimeType?: string | null; fileSize?: number | null; submittedAt: string; reviewedAt?: string | null; rejectionReason?: string | null };
 
 const DOC_TYPES = [
   { value: "passport", label: "Passport" },
   { value: "national_id", label: "National ID card" },
   { value: "driver_license", label: "Driver's license" },
-  { value: "utility_bill", label: "Utility bill (proof of address)" },
-  { value: "bank_statement", label: "Bank statement (proof of address)" },
+  { value: "proof_of_address", label: "Proof of address (utility bill, bank statement)" },
   { value: "selfie", label: "Selfie holding your ID" },
 ];
 
@@ -32,11 +31,9 @@ export default function VerifyPage() {
   const [done, setDone] = useState(false);
 
   const load = useCallback(async () => {
-    const token = getAuthToken();
-    if (!token) { router.replace("/login/?redirect=/verify/"); return; }
     setLoading(true);
     try {
-      const res = await fetch("/api/user/kyc/", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const res = await apiFetch("/api/user/kyc/", { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Unable to load verification status");
       setStatus(data.kycStatus || "not_started");
@@ -50,28 +47,17 @@ export default function VerifyPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const readAsDataUrl = (f: File) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Could not read file"));
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.readAsDataURL(f);
-    });
-
   const submit = async () => {
     setError("");
-    const token = getAuthToken();
-    if (!token) { router.replace("/login/?redirect=/verify/"); return; }
     if (!file) return setError("Choose a document file to upload.");
     if (file.size > MAX_BYTES) return setError("File is too large. Maximum size is 5 MB.");
     setUploading(true);
     try {
-      const fileUrl = await readAsDataUrl(file);
-      const res = await fetch("/api/user/kyc/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ type: docType, fileUrl, fileName: file.name.slice(0, 120) }),
-      });
+      // The real file is uploaded; the server stores the bytes in PostgreSQL.
+      const form = new FormData();
+      form.append("type", docType);
+      form.append("file", file);
+      const res = await fetch("/api/user/kyc/", { method: "POST", body: form, credentials: "include" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
       setFile(null);
@@ -144,7 +130,7 @@ export default function VerifyPage() {
                       <FileText size={18} className="text-[#6B6560] shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold truncate">{d.fileName}</p>
-                        <p className="text-[10px] text-[#9B9590]">{DOC_TYPES.find((t) => t.value === d.type)?.label || d.type} · {new Date(d.createdAt).toLocaleString()}</p>
+                        <p className="text-[10px] text-[#9B9590]">{DOC_TYPES.find((t) => t.value === d.type)?.label || d.type} · {new Date(d.submittedAt).toLocaleString()}</p>
                         {d.status === "rejected" && d.rejectionReason && <p className="text-[11px] text-red-700 mt-1">{d.rejectionReason}</p>}
                       </div>
                       <span className="text-[9px] px-2 py-1 rounded font-bold uppercase bg-white">{d.status}</span>

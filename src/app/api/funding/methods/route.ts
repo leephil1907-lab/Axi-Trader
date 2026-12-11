@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken } from "@/lib/auth";
+import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
 
-function getUser(req: NextRequest) {
-  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  return token ? verifyToken(token) : null;
+export const dynamic = "force-dynamic";
+
+async function getUser(req: NextRequest) {
+  const user = await getAccountUser(req);
+  return user ? { userId: user.id, role: user.role } : null;
 }
 
 const split = (value?: string | null) => (value || "").split(",").map(v => v.trim().toUpperCase()).filter(Boolean);
@@ -13,7 +15,7 @@ type FundingMethodRecord = Awaited<ReturnType<typeof prisma.fundingMethod.findMa
 
 export async function GET(req: NextRequest) {
   try {
-    const decoded = getUser(req);
+    const decoded = await getUser(req);
     if (!decoded) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const user = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { country: true, currency: true } });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });

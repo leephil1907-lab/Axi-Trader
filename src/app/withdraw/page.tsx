@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, AlertTriangle } from "lucide-react";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 import { formatMoney } from "@/lib/backend";
 import { BrandMark } from "@/components/BrandMark";
 import LiveChatBot from "@/components/LiveChatBot";
@@ -22,13 +22,11 @@ export default function WithdrawPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) return;
-    fetch("/api/user/portfolio/", { headers: { Authorization: `Bearer ${token}` } })
+    apiFetch("/api/user/portfolio/", { cache: "no-store" })
       .then(r => r.json())
       .then(d => { if (d.user) { setBalance(Number(d.user.balance || 0)); setCurrency(d.user.currency || "USD"); } })
       .catch(() => undefined);
-    fetch("/api/funding/methods/", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
+    apiFetch("/api/funding/methods/", { cache: "no-store" })
       .then(async r => {
         const d = await r.json();
         if (r.ok && Array.isArray(d.methods)) {
@@ -41,16 +39,14 @@ export default function WithdrawPage() {
   }, []);
 
   const submit = async () => {
-    setError(""); const value = Number(amount), token = getAuthToken();
-    if (!token) return setError("Please sign in again.");
+    setError(""); const value = Number(amount);
     if (!method) return setError("No withdrawal method is available for your account right now.");
     if (!Number.isFinite(value) || value <= 0) return setError("Enter a valid amount.");
     if (value > balance) return setError("Withdrawal exceeds your available balance.");
     if (!details.trim()) return setError("Enter the destination details.");
     try {
-      const res = await fetch("/api/user/transactions/", {
+      const res = await apiFetch("/api/user/transactions/", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ type: "withdrawal", amount: value, currency, method, details: details.trim().slice(0, 500) })
       });
       const d = await res.json();

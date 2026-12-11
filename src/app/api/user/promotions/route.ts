@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken } from "@/lib/auth";
+import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
 import { getActivePromotionsForUser, isPromotionEligible } from "@/lib/promotions";
 
-function getUserId(req: NextRequest) {
-  const token = req.headers.get("authorization")?.replace("Bearer ", "");
-  const decoded = token ? verifyToken(token) : null;
-  return decoded?.userId || null;
+export const dynamic = "force-dynamic";
+
+async function getUserId(req: NextRequest) {
+  const user = await getAccountUser(req);
+  return user ? user.id : null;
 }
 
 export async function GET(req: NextRequest) {
   try {
-    const userId = getUserId(req);
+    const userId = await getUserId(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, country: true, accountType: true, currency: true } });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const userId = getUserId(req);
+    const userId = await getUserId(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const { code } = await req.json();
     const normalizedCode = String(code || "").trim().toUpperCase();

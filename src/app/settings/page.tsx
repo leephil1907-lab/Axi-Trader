@@ -9,7 +9,7 @@ import {
   CreditCard, FileText, HelpCircle, ShieldCheck,
 } from "lucide-react";
 import { LANGUAGES } from "@/lib/countries";
-import { clearClientAuth, getAuthToken, removeAuthToken } from "@/lib/client-auth";
+import { apiFetch, signOut as signOutSession } from "@/lib/client-auth";
 import LiveChatBot from "@/components/LiveChatBot";
 
 type Profile = {
@@ -38,9 +38,7 @@ export default function SettingsPage() {
       const savedNotif = localStorage.getItem("axi-notifications");
       if (savedNotif) setNotifications((prev) => ({ ...prev, ...JSON.parse(savedNotif) }));
     } catch { /* device preferences unavailable */ }
-    const token = getAuthToken();
-    if (!token) { router.replace("/login/?redirect=/settings/"); return; }
-    fetch("/api/user/portfolio/", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
+    apiFetch("/api/user/portfolio/", { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error();
         const data = await res.json();
@@ -63,10 +61,10 @@ export default function SettingsPage() {
     try { localStorage.setItem("axi-language", code); } catch { /* ignore */ }
   };
 
-  const signOut = () => {
-    clearClientAuth();
-    removeAuthToken();
-    router.replace("/login/");
+  const [signingOut, setSigningOut] = useState(false);
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try { await signOutSession(); } finally { router.replace("/login/"); }
   };
 
   const selectedLang = LANGUAGES.find((l) => l.code === language);
@@ -95,7 +93,7 @@ export default function SettingsPage() {
             <p className="text-xs text-white/50 truncate">{loading ? " " : profile?.email || ""}</p>
             <span className={`inline-block mt-1 px-2 py-0.5 text-[9px] font-bold rounded uppercase ${kyc.classes}`}>{kyc.text}</span>
           </div>
-          <button onClick={signOut} className="ml-auto p-2 rounded-xl bg-[#333] text-white/60 hover:text-white transition-colors" aria-label="Sign out">
+          <button onClick={handleSignOut} className="ml-auto p-2 rounded-xl bg-[#333] text-white/60 hover:text-white transition-colors" aria-label="Sign out">
             <LogOut size={16} />
           </button>
         </div>
@@ -193,7 +191,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Logout */}
-        <motion.button whileTap={{ scale: 0.97 }} onClick={signOut} className="w-full py-4 rounded-xl bg-[#D31C2B] text-white font-bold text-sm flex items-center justify-center gap-2">
+        <motion.button whileTap={{ scale: 0.97 }} onClick={handleSignOut} className="w-full py-4 rounded-xl bg-[#D31C2B] text-white font-bold text-sm flex items-center justify-center gap-2">
           <LogOut size={16} /> Sign Out
         </motion.button>
       </div>

@@ -1,48 +1,119 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Search, Star } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, RefreshCw, Search, Star, TrendingDown, TrendingUp } from "lucide-react";
 import { AxiAppShell } from "@/components/AxiAppShell";
-
-type RecordValue = Record<string, unknown>;
-
-function records(value: unknown): RecordValue[] {
-  if (Array.isArray(value)) return value.filter((item) => item && typeof item === "object") as RecordValue[];
-  if (value && typeof value === "object") return Object.entries(value as RecordValue).filter(([, item]) => item && typeof item === "object").map(([symbol, item]) => ({ symbol, ...(item as RecordValue) }));
-  return [];
-}
+import { apiFetch } from "@/lib/client-auth";
+import { fetchQuotes, formatQuotePrice, type NormalizedQuote } from "@/lib/quotes";
 
 export default function WatchlistPage() {
-  const [markets, setMarkets] = useState<RecordValue[]>([]);
-  const [saved, setSaved] = useState<string[]>([]);
+  const [symbols, setSymbols] = useState<string[]>([]);
+  const [quotes, setQuotes] = useState<NormalizedQuote[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    try { setSaved(JSON.parse(localStorage.getItem("axi-watchlist") || "[]")); } catch { setSaved([]); }
-    fetch("/api/markets/", { cache: "no-store" }).then(async (response) => {
-      const data = await response.json();
-      if (response.ok) setMarkets(records(data.data));
-    }).catch(() => undefined).finally(() => setLoading(false));
+  const loadQuotes = useCallback(async () => {
+    setQuotes(await fetchQuotes());
   }, []);
 
-  const selected = useMemo(() => markets.filter((item) => {
-    const text = JSON.stringify(item).toLowerCase();
-    const symbol = String(item.symbol || item.ticker || item.instrument || item.name || "");
-    return saved.includes(symbol) && text.includes(query.toLowerCase());
-  }), [markets, query, saved]);
+  const loadSaved = useCallback(async () => {
+    try {
+      const res = await apiFetch("/api/watchlist/");
+      if (res.status === 401) { window.location.assign("/login/?redirect=/watchlist/"); return; }
+      const data = await res.json();
+      setSymbols(data.symbols || []);
+    } catch {
+      setError("Could not load your watchlist.");
+    }
+  }, []);
 
-  function toggle(symbol: string) {
-    const next = saved.includes(symbol) ? saved.filter((value) => value !== symbol) : [...saved, symbol];
-    setSaved(next);
-    localStorage.setItem("axi-watchlist", JSON.stringify(next));
+  useEffect(() => {
+    void Promise.all([loadSaved(), loadQuotes()]).finally(() => setLoading(false));
+    const timer = window.setInterval(() => void loadQuotes(), 10_000);
+    return () => window.clearInterval(timer);
+  }, [loadSaved, loadQuotes]);
+
+  const rows = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return quotes
+      .filter((quote) => symbols.includes(quote.symbol))
+      .filter((quote) => !term || quote.symbol.toLowerCase().includes(term) || quote.name.toLowerCase().includes(term))
+      .sort((a, b) => a.symbol.localeCompare(b.symbol));
+  }, [quotes, symbols, query]);
+
+  const missing = symbols.filter((symbol) => !quotes.some((quote) => quote.symbol === symbol));
+
+  async function remove(symbol: string) {
+    setSymbols((prev) => prev.filter((item) => item !== symbol));
+    await apiFetch(`/api/watchlist/?symbol=${encodeURIComponent(symbol)}`, { method: "DELETE" }).catch(() => undefined);
+    void loadSaved();
   }
 
-  return <AxiAppShell active="Watchlist">
-    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#e4002e]">Watchlist</p><h1 className="mt-2 text-4xl font-black tracking-[-.045em]">Markets you follow</h1><p className="mt-2 text-sm text-[#6c6f70]">Your selected instruments are stored locally on this device until account-level watchlist storage is connected.</p></div><div className="relative w-full sm:w-[270px]"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8d8e]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search watchlist" className="h-11 w-full rounded-md border border-[#d4d3d0] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#e4002e]" /></div></div>
-      <div className="mt-7 overflow-hidden rounded-md border border-[#dedbd5] bg-white"><div className="grid grid-cols-[1.3fr_1fr_1fr_50px] border-b border-[#e5e3df] bg-[#f6f4f0] px-5 py-3 text-[10px] font-extrabold uppercase tracking-wider text-[#777a7b]"><span>Instrument</span><span>Bid</span><span>Ask / value</span><span /></div>{loading ? <div className="p-12 text-center text-sm text-[#777a7b]">Loading market data…</div> : selected.length === 0 ? <div className="p-14 text-center"><Star className="mx-auto h-8 w-8 text-[#c1c2c2]" /><h2 className="mt-4 font-black">Your watchlist is empty</h2><p className="mt-2 text-sm text-[#777a7b]">Add instruments from the Markets page when live provider data is available.</p><Link href="/markets/" className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#17191a] px-5 py-3 text-[10px] font-extrabold uppercase tracking-wider text-white">Explore markets <ArrowRight className="h-4 w-4" /></Link></div> : selected.map((record, index) => { const symbol = String(record.symbol || record.ticker || record.instrument || record.name || `Instrument ${index + 1}`); const values = Object.entries(record).filter(([key]) => key !== "symbol" && key !== "ticker" && key !== "instrument" && key !== "name").map(([, value]) => value); return <div key={`${symbol}-${index}`} className="grid grid-cols-[1.3fr_1fr_1fr_50px] items-center border-b border-[#e5e3df] px-5 py-4 last:border-0"><div className="flex items-center gap-3"><button type="button" onClick={() => toggle(symbol)} aria-label={`Remove ${symbol} from watchlist`} className="text-[#e4002e]"><Star className="h-4 w-4 fill-current" /></button><div><p className="text-sm font-bold">{symbol}</p><p className="text-[10px] text-[#777a7b]">Live instrument</p></div></div><span className="font-mono text-sm">{values[0] == null ? "—" : String(values[0])}</span><span className="font-mono text-sm">{values[1] == null ? "—" : String(values[1])}</span><BarChart3 className="h-4 w-4 text-[#777a7b]" /></div>})}</div>
-    </div>
-  </AxiAppShell>;
+  return (
+    <AxiAppShell active="Watchlist">
+      <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#e4002e]">Watchlist</p>
+            <h1 className="mt-2 text-[32px] font-extrabold tracking-[-.04em]">Markets you follow</h1>
+            <p className="mt-2 text-[13px] text-[#54585a]">Saved to your account, so it follows you across devices.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="relative w-full sm:w-[260px]">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8d8e]" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search watchlist" className="h-11 w-full rounded-[3px] border border-[#d8d5cf] bg-white pl-9 pr-3 text-[13px] outline-none focus:border-[#e4002e]" />
+            </div>
+            <button type="button" onClick={() => void loadQuotes()} aria-label="Refresh prices" className="rounded-[3px] border border-[#d8d5cf] p-3 hover:border-[#17191a]"><RefreshCw className="h-4 w-4" /></button>
+          </div>
+        </div>
+
+        {error && <p className="mt-4 text-[12px] font-semibold text-[#d31c2b]">{error}</p>}
+
+        <div className="mt-7 overflow-hidden rounded-[3px] border border-[#e5e3df] bg-white">
+          <div className="grid grid-cols-[1.6fr_repeat(3,1fr)_44px] gap-2 border-b border-[#e5e3df] bg-[#faf9f7] px-4 py-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#54585a]">
+            <span>Instrument</span><span className="text-right">Price</span><span className="text-right">Change</span><span className="text-right">% Change</span><span />
+          </div>
+
+          {loading ? (
+            <p className="px-5 py-12 text-center text-[13px] text-[#54585a]">Loading your watchlist…</p>
+          ) : rows.length === 0 ? (
+            <div className="px-6 py-14 text-center">
+              <Star className="mx-auto h-8 w-8 text-[#c3c5c5]" />
+              <h2 className="mt-4 text-[16px] font-extrabold">{symbols.length === 0 ? "Your watchlist is empty" : "No matches"}</h2>
+              <p className="mx-auto mt-2 max-w-sm text-[12px] leading-5 text-[#54585a]">
+                {symbols.length === 0 ? "Add instruments from the Markets page — they are stored against your account." : "No saved instrument matches that search."}
+              </p>
+              <Link href="/markets/" className="mt-5 inline-flex items-center gap-2 rounded-[3px] bg-[#17191a] px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] text-white">Explore markets <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
+          ) : (
+            rows.map((quote) => {
+              const up = quote.changePercent >= 0;
+              return (
+                <div key={quote.symbol} className="grid grid-cols-[1.6fr_repeat(3,1fr)_44px] items-center gap-2 border-b border-[#eeeae4] px-4 py-3.5 last:border-0 hover:bg-[#faf9f7]">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <button type="button" onClick={() => void remove(quote.symbol)} aria-label={`Remove ${quote.symbol} from watchlist`} className="text-[#e4002e]"><Star className="h-4 w-4 fill-current" /></button>
+                    <div className="min-w-0"><p className="truncate text-[13px] font-extrabold">{quote.symbol}</p><p className="truncate text-[10px] text-[#8a8d8e]">{quote.name}</p></div>
+                  </div>
+                  <span className="text-right font-mono text-[13px] font-semibold tabular-nums">{formatQuotePrice(quote.price)}</span>
+                  <span className={`text-right font-mono text-[12px] tabular-nums ${up ? "text-[#0f9d58]" : "text-[#d31c2b]"}`}>{up ? "+" : ""}{quote.change.toFixed(quote.price < 10 ? 5 : 2)}</span>
+                  <span className={`flex items-center justify-end gap-1 font-mono text-[12px] font-bold tabular-nums ${up ? "text-[#0f9d58]" : "text-[#d31c2b]"}`}>
+                    {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}{up ? "+" : ""}{quote.changePercent.toFixed(2)}%
+                  </span>
+                  <Link href={`/trading/?symbol=${encodeURIComponent(quote.symbol)}`} aria-label={`Trade ${quote.symbol}`} className="grid place-items-center rounded-[3px] p-2 text-[#8a8d8e] hover:bg-[#f0ede7] hover:text-[#e4002e]"><ArrowRight className="h-4 w-4" /></Link>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {missing.length > 0 && (
+          <p className="mt-3 text-[11px] text-[#8a8d8e]">
+            {missing.length} saved instrument{missing.length === 1 ? " is" : "s are"} not currently priced by the provider: {missing.join(", ")}.
+          </p>
+        )}
+      </div>
+    </AxiAppShell>
+  );
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, RefreshCw } from "lucide-react";
 import { AxiAppShell } from "@/components/AxiAppShell";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 import { formatMoney } from "@/lib/backend";
 
 export default function PositionsPage() {
@@ -16,10 +16,8 @@ export default function PositionsPage() {
   useEffect(() => {
     let mounted = true;
     async function load() {
-      const token = getAuthToken();
-      if (!token) { window.location.assign("/login/"); return; }
       try {
-        const response = await fetch("/api/user/portfolio/", { headers: { Authorization: `Bearer ${token}` } });
+        const response = await apiFetch("/api/user/portfolio/", { });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Unable to load positions");
         if (mounted) { setTrades(data.trades || []); setCurrency(data.user?.currency || "USD"); }

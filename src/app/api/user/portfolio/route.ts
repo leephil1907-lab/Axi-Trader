@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken } from "@/lib/auth";
+import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
 import { getActivePromotionsForUser } from "@/lib/promotions";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   try {
-    const token = req.headers.get("authorization")?.replace("Bearer ", "");
-    const decoded = token ? verifyToken(token) : null;
-    if (!decoded) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const account = await getAccountUser(req);
+    if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
+      where: { id: account.id },
       select: {
         id: true, email: true, name: true, firstName: true, lastName: true,
         role: true, status: true, kycStatus: true, currency: true, country: true, accountType: true,

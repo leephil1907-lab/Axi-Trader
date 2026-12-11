@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
-import { setAuthToken, setClientUser } from "@/lib/client-auth";
+import { setClientUser } from "@/lib/client-auth";
 
 function AxiLogo() {
   return (
@@ -38,7 +38,6 @@ export default function LoginPage() {
         setError(data.error || "Unable to sign in. Check your details and try again.");
         return;
       }
-      setAuthToken(data.token);
       setClientUser(data.user);
       // Honor the ?redirect= target set by middleware for protected pages.
       // Only same-origin relative paths are accepted.

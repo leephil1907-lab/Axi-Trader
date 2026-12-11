@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, KeyRound, Monitor, Smartphone, WalletCards } from "lucide-react";
-import { getAuthToken } from "@/lib/client-auth";
+import { apiFetch } from "@/lib/client-auth";
 import { AxiAppShell } from "@/components/AxiAppShell";
 
 type Portfolio = { user?: { email?: string; name?: string; currency?: string; balance?: number; equity?: number; platform?: string; accountType?: string } };
@@ -19,9 +19,7 @@ export default function AccountsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) { window.location.href = "/login/?redirect=/accounts/"; return; }
-    fetch("/api/user/portfolio/", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
+    apiFetch("/api/user/portfolio/", { cache: "no-store" })
       .then((response) => response.json())
       .then((payload) => setData(payload))
       .finally(() => setLoading(false));

@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyPassword, generateToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { SESSION_COOKIE, hashToken } from "@/lib/session";
 import { writeAuditLog } from "@/lib/audit";
+
+const SESSION_TTL_MS = 7 * 24 * 60 * 60_000;
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,6 +27,16 @@ export async function POST(req: NextRequest) {
     if (!valid) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
     const token = generateToken(user.id, user.role);
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+    await prisma.session.create({
+      data: {
+        userId: user.id,
+        tokenHash: hashToken(token),
+        userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
+        ipAddress: ip.slice(0, 60),
+        expiresAt,
+      },
+    });
     await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } });
     await writeAuditLog({ actorUserId: user.id, action: "auth.login", resource: "user", resourceId: user.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id") });
 
@@ -38,7 +51,7 @@ export async function POST(req: NextRequest) {
         accountType: user.accountType, platform: user.platform, kycStatus: user.kycStatus,
       }
     });
-    response.cookies.set("axi_token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24 * 7, path: "/" });
+    response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: Math.floor(SESSION_TTL_MS / 1000), path: "/" });
     return response;
   } catch (err: any) {
     console.error("Login error:", err);

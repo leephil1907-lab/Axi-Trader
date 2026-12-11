@@ -4,6 +4,8 @@ import { requireAdmin, requestAuditContext } from "@/lib/admin-auth";
 import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 
+export const dynamic = "force-dynamic";
+
 const SAFE_USER_SELECT = {
   id: true, email: true, name: true, firstName: true, lastName: true,
   phone: true, country: true, language: true, currency: true,

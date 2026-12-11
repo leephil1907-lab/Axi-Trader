@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
-import { Bell, ChevronDown, CircleHelp, LayoutDashboard, LineChart, LogOut, Menu, Settings, Star, WalletCards, Layers3 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronDown, CircleHelp, LayoutDashboard, LineChart, LogOut, Menu, Settings, Star, TrendingUp, Wallet, WalletCards, Layers3 } from "lucide-react";
 
 const primary = [
-  { label: "Dashboard", href: "/dashboard/", icon: LayoutDashboard },
-  { label: "Watchlist", href: "/watchlist/", icon: Star },
+  { label: "Home", href: "/dashboard/", icon: LayoutDashboard },
   { label: "Markets", href: "/markets/", icon: LineChart },
+  { label: "Trade", href: "/trading/", icon: TrendingUp },
   { label: "Positions", href: "/positions/", icon: WalletCards },
+  { label: "Wallet", href: "/wallet/", icon: Wallet },
 ];
 
 export function AxiWordmark({ dark = false }: { dark?: boolean }) {
@@ -17,7 +21,14 @@ export function AxiWordmark({ dark = false }: { dark?: boolean }) {
   );
 }
 
-export function AxiAppShell({ children, active = "Dashboard" }: { children: React.ReactNode; active?: string }) {
+export function AxiAppShell({ children, active = "Home" }: { children: React.ReactNode; active?: string }) {
+  const router = useRouter();
+  async function handleLogout() {
+    // Revokes the server-side session, then clears the cookie.
+    try { await fetch("/api/auth/logout/", { method: "POST", credentials: "include" }); } catch { /* offline */ }
+    try { localStorage.removeItem("axi_user"); } catch { /* storage blocked */ }
+    router.replace("/login/");
+  }
   return (
     <div className="min-h-screen bg-[#f0ede7] pb-16 text-[#17191a] lg:pb-0">
       <header className="sticky top-0 z-50 border-b border-[#dedbd5] bg-white/95 backdrop-blur">
@@ -30,6 +41,9 @@ export function AxiAppShell({ children, active = "Dashboard" }: { children: Reac
               </Link>
             ))}
           </nav>
+          <Link href="/watchlist/" className={`hidden items-center gap-2 rounded-md px-3.5 py-2.5 text-xs font-bold xl:flex ${active === "Watchlist" ? "bg-[#f6f4f0] text-[#e4002e]" : "text-[#66696a] hover:bg-[#f6f4f0] hover:text-[#17191a]"}`}>
+            <Star className="h-4 w-4" />Watchlist
+          </Link>
           <div className="ml-auto flex items-center gap-2">
             <Link href="/deposit/" className="hidden rounded-md bg-[#e4002e] px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-white xl:inline-flex">Add funds</Link>
             <Link href="/helpcenter/" aria-label="Help" className="hidden rounded-full p-2.5 text-[#6c6f70] hover:bg-[#f6f4f0] sm:block"><CircleHelp className="h-5 w-5" /></Link>
@@ -40,7 +54,7 @@ export function AxiAppShell({ children, active = "Dashboard" }: { children: Reac
                 <Link href="/deposit/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><WalletCards className="h-4 w-4" />Funding & history</Link>
                 <Link href="/settings/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><Settings className="h-4 w-4" />Settings</Link>
                 <Link href="/helpcenter/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><CircleHelp className="h-4 w-4" />Customer Support</Link>
-                <Link href="/login/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold text-[#e4002e] hover:bg-[#fff5f5]"><LogOut className="h-4 w-4" />Logout</Link>
+                <button type="button" onClick={() => void handleLogout()} className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold text-[#e4002e] hover:bg-[#fff5f5]"><LogOut className="h-4 w-4" />Log out</button>
               </div>
             </details>
             <Link href="/accounts/" className="rounded-md p-2.5 text-[#17191a] xl:hidden" aria-label="Open account navigation"><Menu className="h-5 w-5" /></Link>
@@ -48,7 +62,7 @@ export function AxiAppShell({ children, active = "Dashboard" }: { children: Reac
         </div>
       </header>
       <main>{children}</main>
-      <nav aria-label="Primary mobile navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-[#dedbd5] bg-white/98 px-2 py-2 backdrop-blur lg:hidden">
+      <nav aria-label="Primary mobile navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-[#dedbd5] bg-white/98 px-1 py-2 backdrop-blur lg:hidden">
         {primary.map(({ label, href, icon: Icon }) => (
           <Link key={label} href={href} className={`flex flex-col items-center gap-1 rounded-md py-2 text-[9px] font-extrabold uppercase tracking-wide ${active === label ? "text-[#e4002e]" : "text-[#777a7b]"}`}><Icon className="h-4 w-4" />{label}</Link>
         ))}

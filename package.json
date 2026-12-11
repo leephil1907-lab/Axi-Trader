@@ -8,13 +8,14 @@
     "postbuild": "node scripts/postbuild-sync.mjs",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/**/*.test.mjs",
+    "test": "node --test tests/",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:deploy": "prisma migrate deploy",
     "db:validate": "prisma validate",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test:smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.16.0",

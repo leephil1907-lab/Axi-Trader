@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const root = new URL("../", import.meta.url);
+const read = (p) => fs.readFileSync(new URL(p, root), "utf8");
+const exists = (p) => fs.existsSync(new URL(p, root));
+
+/** Recursively collect every source file under src/. */
+function sources(dir = new URL("src/", root), acc = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const next = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
+    if (entry.isDirectory()) sources(next, acc);
+    else acc.push(next);
+  }
+  return acc;
+}
+
+const allSource = sources().map((url) => ({ path: url.pathname, text: fs.readFileSync(url, "utf8") }));
+
+test("no fabricated copy-trading performance data is rendered", () => {
+  const page = read("src/app/copy-trading/page.tsx");
+  // The old page shipped invented names and returns (e.g. "Liam Sterling", 78.45%).
+  assert.doesNotMatch(page, /Liam Sterling|Ava Goldsmith|Noah Silver|Mia Bronson|Sophia Chalice/i);
+  assert.doesNotMatch(page, /78\.45|79\.67|77\.89|80\.12|75\.12|74\.36/);
+});
+
+test("no hard-coded promotion codes are advertised on the public site", () => {
+  const page = read("src/app/page.tsx");
+  assert.doesNotMatch(page, /BONUS100/);
+  assert.doesNotMatch(page, /up to \$5,000/);
+});
+
+test("marketing claims are not hard-coded", () => {
+  const page = read("src/app/page.tsx");
+  // These numbers were previously asserted without any backing source.
+  assert.doesNotMatch(page, /650\+|450\+ instruments|24\/7|29 ?ms|20\+ liquidity/i);
+  // Instrument/asset counts must come from the stats endpoint.
+  assert.match(page, /\/api\/stats\//);
+});
+
+test("an unreachable market provider must fail closed, never fall back to samples", () => {
+  const provider = read("src/lib/market-provider.ts");
+  assert.doesNotMatch(provider, /mock|sample|fallbackPrice|synthetic|randomPrice/i);
+  const route = read("src/app/api/markets/route.ts");
+  assert.match(route, /status: 503/);
+  assert.match(route, /live: false/);
+});
+
+test("trading requires verification and a configured execution gateway", () => {
+  const route = read("src/app/api/trades/route.ts");
+  assert.match(route, /kycStatus !== "verified"/);
+  assert.match(route, /EXECUTION_GATEWAY_NOT_CONFIGURED/);
+  // A position may only be written from a confirmed broker fill.
+  assert.match(route, /submitOrder/);
+  assert.match(route, /outcome\.fill\.filledPrice/);
+});
+
+test("broker gateway fails closed and signs its requests", () => {
+  const broker = read("src/lib/broker.ts");
+  assert.match(broker, /EXECUTION_GATEWAY_NOT_CONFIGURED/);
+  assert.match(broker, /createHmac\("sha256"/);
+  assert.match(broker, /status: "filled"|String\(json\?\.status/);
+});
+
+test("sessions are server-side and revocable", () => {
+  const session = read("src/lib/session.ts");
+  assert.match(session, /hashToken/);
+  assert.match(session, /revokedAt/);
+  assert.match(session, /expiresAt/);
+  const logout = read("src/app/api/auth/logout/route.ts");
+  assert.match(logout, /revokedAt: new Date\(\)/);
+  // Tokens must not be stored in localStorage by the client.
+  const client = read("src/lib/client-auth.ts");
+  assert.doesNotMatch(client, /localStorage\.setItem\("axi_token"/);
+});
+
+test("every authenticated route authorises from the database", () => {
+  const guarded = [
+    "src/app/api/user/portfolio/route.ts",
+    "src/app/api/user/transactions/route.ts",
+    "src/app/api/user/kyc/route.ts",
+    "src/app/api/trades/route.ts",
+    "src/app/api/watchlist/route.ts",
+    "src/app/api/funding/methods/route.ts",
+  ];
+  for (const file of guarded) {
+    const text = read(file);
+    assert.match(text, /getAccountUser|requireAdmin/, `${file} must use the server-side guard`);
+    assert.doesNotMatch(text, /verifyToken\(/, `${file} must not trust a bare JWT`);
+  }
+});
+
+test("withdrawals are validated against the available balance", () => {
+  const route = read("src/app/api/user/transactions/route.ts");
+  assert.match(route, /type: "withdrawal", status: \{ in: \["pending", "paid"\] \}/);
+  assert.match(route, /Withdrawal exceeds your available balance/);
+});
+
+test("KYC uploads store bytes in the database, not caller-supplied URLs", () => {
+  const route = read("src/app/api/user/kyc/route.ts");
+  assert.match(route, /req\.formData\(\)/);
+  assert.match(route, /fileData: bytes/);
+  assert.doesNotMatch(route, /fileUrl: fileUrl/);
+  assert.ok(exists("src/app/api/user/kyc/[id]/route.ts"), "document streaming route is required");
+});
+
+test("migrations can be applied to an empty database", () => {
+  const baseline = read("prisma/migrations/20260101000000_baseline/migration.sql");
+  assert.match(baseline, /CREATE TABLE "User"/);
+  const sessionMigration = read("prisma/migrations/20261211000000_real_sessions_kyc_watchlist/migration.sql");
+  assert.match(sessionMigration, /CREATE TABLE IF NOT EXISTS "Session"/);
+  assert.match(sessionMigration, /CREATE TABLE IF NOT EXISTS "WatchlistItem"/);
+});
+
+test("same-origin and preview-host preflights are allowed while hostile origins are not", () => {
+  const middleware = read("src/middleware.ts");
+  assert.match(middleware, /parsed\.host === host/);
+  assert.match(middleware, /APP_ALLOWED_ORIGINS/);
+});
