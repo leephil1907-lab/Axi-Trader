@@ -76,7 +76,7 @@ const platforms = [
   },
 ];
 
-function Brand() {
+function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
     <Link href="/" aria-label="AxiTrades home" className="inline-flex items-center gap-2.5">
       <span aria-hidden="true" className="flex h-8 w-8 items-end justify-center gap-[3px] rounded-[9px] bg-[#e4002e] p-[7px]">
@@ -84,7 +84,7 @@ function Brand() {
         <i className="h-3.5 w-[3px] rounded-full bg-white" />
         <i className="h-[18px] w-[3px] rounded-full bg-white" />
       </span>
-      <span className="text-[22px] font-black tracking-[-.07em] text-[#171717]">AxiTrades</span>
+      <span className="text-[22px] font-black tracking-[-.07em] ${inverse ? "text-white" : "text-[#171717]"}">AxiTrades</span>
     </Link>
   );
 }
@@ -328,7 +328,7 @@ export default function HomePage() {
 
       <footer className="bg-[#171719] text-white">
         <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
-          <div><Brand /><p className="mt-5 max-w-[260px] text-xs leading-6 text-white/45">A focused trading workspace for market access and account management.</p></div>
+          <div><Brand inverse /><p className="mt-5 max-w-[260px] text-xs leading-6 text-white/45">A focused trading workspace for market access and account management.</p></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Explore</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/markets/" className="hover:text-white">Markets</Link><Link href="/trading/" className="hover:text-white">Trading</Link><Link href="/copy-trading/" className="hover:text-white">Copy trading</Link></div></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Account</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/register/" className="hover:text-white">Open account</Link><Link href="/login/" className="hover:text-white">Log in</Link><Link href="/wallet/" className="hover:text-white">Wallet</Link></div></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Support</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/helpcenter/" className="hover:text-white">Help centre</Link><Link href="/help/" className="hover:text-white">Contact</Link></div></div>
