@@ -55,24 +55,24 @@ const products = [
 const platforms = [
   {
     title: "AxiTrades web platform",
-    description: "A browser-based workspace for reviewing markets, monitoring positions and managing your account.",
+    description: "Review markets, monitor positions and manage trading activity in your browser.",
     label: "WEB PLATFORM",
     href: "/trading/",
     icon: BarChart3,
   },
   {
-    title: "MetaTrader 4",
-    description: "Access the MT4 web terminal and its familiar trading workflow.",
-    label: "MT4",
-    href: "/mt4-webtrader/",
-    icon: LineChart,
+    title: "Client portal",
+    description: "Manage your profile, account details and verification workflow.",
+    label: "ACCOUNT",
+    href: "/dashboard/",
+    icon: Smartphone,
   },
   {
-    title: "MetaTrader 5",
-    description: "Explore the MT5 web terminal and its multi-asset trading tools.",
-    label: "MT5",
-    href: "/mt5-webtrader/",
-    icon: Smartphone,
+    title: "Copy trading",
+    description: "Explore the copy-trading experience and manage your participation.",
+    label: "COPY TRADING",
+    href: "/copy-trading/",
+    icon: Globe2,
   },
 ];
 
@@ -328,7 +328,7 @@ export default function HomePage() {
 
       <footer className="bg-[#171719] text-white">
         <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
-          <div><div className="[&_*]:text-white"><Brand /></div><p className="mt-5 max-w-[260px] text-xs leading-6 text-white/45">A focused trading workspace for market access and account management.</p></div>
+          <div><Brand /><p className="mt-5 max-w-[260px] text-xs leading-6 text-white/45">A focused trading workspace for market access and account management.</p></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Explore</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/markets/" className="hover:text-white">Markets</Link><Link href="/trading/" className="hover:text-white">Trading</Link><Link href="/copy-trading/" className="hover:text-white">Copy trading</Link></div></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Account</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/register/" className="hover:text-white">Open account</Link><Link href="/login/" className="hover:text-white">Log in</Link><Link href="/wallet/" className="hover:text-white">Wallet</Link></div></div>
           <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">Support</p><div className="mt-5 grid gap-3 text-xs font-semibold text-white/65"><Link href="/helpcenter/" className="hover:text-white">Help centre</Link><Link href="/help/" className="hover:text-white">Contact</Link></div></div>
