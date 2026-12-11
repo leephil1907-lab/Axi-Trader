@@ -11,9 +11,9 @@ const TOTAL_STEPS = 5;
 
 function AxiLogo() {
   return (
-    <Link href="/" aria-label="Axi home" className="inline-flex items-center gap-2.5">
-      <span className="axi-mark" aria-hidden="true"><i /><i /><i /></span>
-      <span className="text-[28px] font-black tracking-[-0.08em] text-[#17191a]">axi</span>
+    <Link href="/" aria-label="AxiTrades home" className="inline-flex items-center gap-2.5">
+      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#e4002e] text-[10px] font-black tracking-[-.08em] text-white">AT</span>
+      <span className="text-[21px] font-black tracking-[-0.06em] text-[#17191a]">AxiTrades</span>
     </Link>
   );
 }
