@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   BarChart3,
   Bitcoin,
-  ChevronDown,
   CircleHelp,
   Globe2,
   LineChart,
