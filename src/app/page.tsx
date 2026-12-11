@@ -84,7 +84,7 @@ function Brand({ inverse = false }: { inverse?: boolean }) {
         <i className="h-3.5 w-[3px] rounded-full bg-white" />
         <i className="h-[18px] w-[3px] rounded-full bg-white" />
       </span>
-      <span className="text-[22px] font-black tracking-[-.07em] ${inverse ? "text-white" : "text-[#171717]"}">AxiTrades</span>
+      <span className={`text-[22px] font-black tracking-[-.07em] ${inverse ? "text-white" : "text-[#171717]"}`}>AxiTrades</span>
     </Link>
   );
 }
