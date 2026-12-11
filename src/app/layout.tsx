@@ -9,26 +9,20 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.axitrades.com"),
-  title: "Axi - Online Trading Broker | Forex, Crypto, CFDs",
-  description: "Trade Forex, Crypto, Commodities & Indices with competitive spreads, fast execution, and professional trading tools.",
-  keywords: ["forex trading", "crypto trading", "CFD trading", "MT4", "MT5", "online trading", "financial markets", "AXI"],
-  authors: [{ name: "AXI Trading" }],
+  title: "AxiTrades | Trading Platform & Market Access",
+  description: "Explore available markets, manage your trading activity and access your account through the AxiTrades web platform.",
+  keywords: ["AxiTrades", "markets", "trading platform", "forex", "CFDs", "market access", "account management"],
+  authors: [{ name: "AxiTrades" }],
   robots: "index, follow",
   openGraph: {
     type: "website",
-    siteName: "AXI Trading",
-    title: "Axi - Online Trading Broker",
-    description: "Trade Forex, Crypto, Commodities & Indices with competitive spreads and fast execution.",
-    images: [{
-      url: "/og-image.jpg",
-      width: 1200,
-      height: 630,
-    }],
+    siteName: "AxiTrades",
+    title: "AxiTrades | Trading Platform & Market Access",
+    description: "Explore available markets and manage your trading activity through the AxiTrades web platform.",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    site: "@axi_trading",
-    creator: "@axi_trading",
   },
   icons: {
     icon: "/favicon.svg",
