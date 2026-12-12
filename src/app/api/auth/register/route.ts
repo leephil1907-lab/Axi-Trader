@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { hashPassword, generateToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendWelcomeEmail } from "@/lib/email";
@@ -31,26 +32,45 @@ export async function POST(req: NextRequest) {
     if (existing) return NextResponse.json({ error: "Email already registered" }, { status: 400 });
 
     const hashed = await hashPassword(password);
-    const user = await prisma.user.create({ data: {
-      email, password: hashed, firstName, lastName, name: `${firstName} ${lastName}`,
-      phone, country, language: "en", currency: "USD", accountType: "standard", platform: "mt5",
-      role: "user", status: "active", kycStatus: "not_started", balance: 0, equity: 0,
-      margin: 0, freeMargin: 0, marginLevel: 0, totalProfit: 0, totalLoss: 0,
-    }});
+    // The account and its first session are created in one transaction: a
+    // signup either fully succeeds (user + audit row + session, so the cookie
+    // we hand back is valid) or leaves nothing behind. Creating the user first
+    // and the session afterwards let a session failure strand an account with
+    // no way to sign in.
+    let user;
+    let token: string;
+    try {
+      const created = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+        const newUser = await tx.user.create({ data: {
+          email, password: hashed, firstName, lastName, name: `${firstName} ${lastName}`,
+          phone, country, language: "en", currency: "USD", accountType: "standard", platform: "mt5",
+          role: "user", status: "active", kycStatus: "not_started", balance: 0, equity: 0,
+          margin: 0, freeMargin: 0, marginLevel: 0, totalProfit: 0, totalLoss: 0,
+        }});
+        const newToken = generateToken(newUser.id, newUser.role);
+        await tx.session.create({
+          data: {
+            userId: newUser.id,
+            tokenHash: hashToken(newToken),
+            userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
+            ipAddress: ip.slice(0, 60),
+            expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+          },
+        });
+        await writeAuditLog({ actorUserId: newUser.id, action: "auth.register", resource: "user", resourceId: newUser.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id") }, tx);
+        return { newUser, newToken };
+      });
+      user = created.newUser;
+      token = created.newToken;
+    } catch (txError) {
+      if (txError instanceof Prisma.PrismaClientKnownRequestError && txError.code === "P2002") {
+        return NextResponse.json({ error: "Email already registered" }, { status: 400 });
+      }
+      throw txError;
+    }
 
-    await writeAuditLog({ actorUserId: user.id, action: "auth.register", resource: "user", resourceId: user.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id") });
     try { await sendWelcomeEmail({ email: user.email, firstName: user.firstName }); } catch (emailError) { console.error("Welcome email delivery failed:", emailError); }
 
-    const token = generateToken(user.id, user.role);
-    await prisma.session.create({
-      data: {
-        userId: user.id,
-        tokenHash: hashToken(token),
-        userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
-        ipAddress: ip.slice(0, 60),
-        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-      },
-    });
     const response = NextResponse.json({ token, user: {
       id: user.id, email: user.email, name: user.name, firstName: user.firstName, lastName: user.lastName,
       role: user.role, status: user.status, balance: user.balance, currency: user.currency, country: user.country,

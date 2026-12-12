@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyPassword, generateToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { Prisma } from "@prisma/client";
 import { SESSION_COOKIE, hashToken } from "@/lib/session";
 import { writeAuditLog } from "@/lib/audit";
 import { sendSignInEmail } from "@/lib/email";
@@ -29,16 +30,25 @@ export async function POST(req: NextRequest) {
 
     const token = generateToken(user.id, user.role);
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-    await prisma.session.create({
-      data: {
-        userId: user.id,
-        tokenHash: hashToken(token),
-        userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
-        ipAddress: ip.slice(0, 60),
-        expiresAt,
-      },
-    });
-    await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } });
+    // Session row and the lastLogin stamp belong together: a sign-in that
+    // cannot record its own session must not claim to have succeeded.
+    try {
+      await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+        await tx.session.create({
+          data: {
+            userId: user.id,
+            tokenHash: hashToken(token),
+            userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
+            ipAddress: ip.slice(0, 60),
+            expiresAt,
+          },
+        });
+        await tx.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } });
+      });
+    } catch (sessionError) {
+      console.error("Login session creation failed:", sessionError);
+      return NextResponse.json({ error: "Sign-in failed. Please try again." }, { status: 500 });
+    }
     // Security notification on every new session. Fire-and-forget: a mail
     // outage must never block a legitimate sign-in.
     try {
