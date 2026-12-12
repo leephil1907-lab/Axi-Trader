@@ -37,6 +37,22 @@ export async function POST(req: NextRequest) {
     // method. Arbitrary method strings are never accepted.
     fundingMethod = await prisma.fundingMethod.findFirst({ where: { key: normalizedMethod, enabled: true } });
     if (!fundingMethod) return NextResponse.json({ error: "This funding method is currently unavailable" }, { status: 409 });
+    // A deposit is only acceptable when the deployment can actually give the
+    // client somewhere to send money: crypto needs a configured receiving
+    // address, bank needs an account number, card needs Stripe. "Enabled" on
+    // its own is not enough, and a placeholder is not an address.
+    if (type === "deposit" && !fundingMethod.detailsOnRequest) {
+      const hasReceivingAccount =
+        fundingMethod.type === "crypto" ? Boolean(fundingMethod.walletAddress && fundingMethod.walletAddress.trim()) :
+        fundingMethod.type === "bank" ? Boolean((fundingMethod.bankAccount || fundingMethod.payeeAccount || "").trim()) :
+        fundingMethod.type === "card" ? Boolean(fundingMethod.stripeEnabled) :
+        false;
+      if (!hasReceivingAccount) {
+        return NextResponse.json({
+          error: "This funding method has no receiving account configured. Contact support — do not send funds to any address shown elsewhere.",
+        }, { status: 409 });
+      }
+    }
     if (type === "deposit") {
       if (fundingMethod.minAmount !== null && numericAmount < fundingMethod.minAmount) return NextResponse.json({ error: `Minimum amount is ${fundingMethod.minAmount} ${normalizedCurrency}` }, { status: 400 });
       if (fundingMethod.maxAmount !== null && numericAmount > fundingMethod.maxAmount) return NextResponse.json({ error: `Maximum amount is ${fundingMethod.maxAmount} ${normalizedCurrency}` }, { status: 400 });
@@ -87,8 +103,51 @@ export async function POST(req: NextRequest) {
       promotionEnrollmentId = enrollment.id;
     }
 
-    const tx = await prisma.transaction.create({ data: { userId: decoded.userId, type, amount: numericAmount, currency: normalizedCurrency, method: normalizedMethod, status: "pending", promotionEnrollmentId, paymentDetails } });
-    await writeAuditLog({ actorUserId: decoded.userId, action: `transaction.${type}.submitted`, resource: "transaction", resourceId: tx.id, ipAddress: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip"), userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id"), metadata: { amount: numericAmount, currency: normalizedCurrency, method: normalizedMethod } });
+    // --- Crypto deposits -------------------------------------------------
+    // A crypto deposit is a client declaration, not a confirmation. We record the
+    // sending wallet and transaction hash so a reviewer has something to verify
+    // against the wallet/explorer. Nothing is credited from these fields, and a
+    // hash already attached to another funding record is refused so one transfer
+    // cannot be claimed twice.
+    let senderAddress: string | null = null;
+    let txHash: string | null = null;
+    let instructionsExpireAt: Date | null = null;
+
+    if (type === "deposit" && fundingMethod.type === "crypto") {
+      const rawHash = typeof body.txHash === "string" ? body.txHash.trim() : "";
+      const rawSender = typeof body.senderAddress === "string" ? body.senderAddress.trim() : "";
+
+      if (rawHash) {
+        // Shape only — we cannot verify settlement without a configured provider.
+        if (!/^(0x[0-9a-fA-F]{64}|[0-9a-fA-F]{64}|[1-9A-HJ-NP-Za-km-z]{43,88})$/.test(rawHash)) {
+          return NextResponse.json({ error: "That transaction hash does not look valid for any supported network." }, { status: 400 });
+        }
+        const claimed = await prisma.transaction.findFirst({
+          where: { txHash: rawHash },
+          select: { id: true, userId: true },
+        });
+        if (claimed) {
+          return NextResponse.json(
+            { error: "This transaction hash has already been submitted for a funding request." },
+            { status: 409 },
+          );
+        }
+        txHash = rawHash;
+      }
+      if (rawSender) {
+        if (rawSender.length < 26 || rawSender.length > 128 || /\s/.test(rawSender)) {
+          return NextResponse.json({ error: "The sending wallet address is not a valid address format." }, { status: 400 });
+        }
+        senderAddress = rawSender;
+      }
+      // Issued deposit details stay valid for a bounded window so a stale address
+      // is never presented as current.
+      const ttlHours = Number(process.env.DEPOSIT_INSTRUCTIONS_TTL_HOURS || 24);
+      instructionsExpireAt = new Date(Date.now() + (Number.isFinite(ttlHours) && ttlHours > 0 ? ttlHours : 24) * 3600_000);
+    }
+
+    const tx = await prisma.transaction.create({ data: { userId: decoded.userId, type, amount: numericAmount, currency: normalizedCurrency, method: normalizedMethod, status: "pending", promotionEnrollmentId, paymentDetails, senderAddress, txHash, instructionsExpireAt } });
+    await writeAuditLog({ actorUserId: decoded.userId, action: `transaction.${type}.submitted`, resource: "transaction", resourceId: tx.id, ipAddress: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip"), userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id"), metadata: { amount: numericAmount, currency: normalizedCurrency, method: normalizedMethod, cryptoDeclared: Boolean(txHash), senderProvided: Boolean(senderAddress) } });
     const accountUser = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { email: true, firstName: true, name: true } });
     if (accountUser) void sendTransactionEmail(accountUser, type, "pending", numericAmount.toFixed(2), normalizedCurrency);
     // Every funding/withdrawal request lands in the admin's inbox with the

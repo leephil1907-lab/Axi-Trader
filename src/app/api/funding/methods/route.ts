@@ -27,7 +27,29 @@ export async function GET(req: NextRequest) {
       const currencies = split(m.currencies);
       const global = countries.includes("*") || countries.includes("ALL");
       return (global || !countries.length || countries.includes(country)) && (!currencies.length || currencies.includes("*") || currencies.includes("ALL") || currencies.includes(currency));
-    }).map((m: FundingMethodRecord) => ({ id: m.id, key: m.key, name: m.name, type: m.type, minAmount: m.minAmount, maxAmount: m.maxAmount, instructions: m.instructions, asset: m.asset, network: m.network, walletAddress: m.walletAddress, bankName: m.bankName, bankAccountName: m.bankAccountName, bankAccount: m.bankAccount, bankRouting: m.bankRouting, bankSwift: m.bankSwift, payeeName: m.payeeName, payeeAccount: m.payeeAccount, stripeEnabled: m.stripeEnabled, stripePublicKey: m.stripePublicKey, logoUrl: m.logoUrl }));
+    }).map((m: FundingMethodRecord) => {
+      // Request-issued methods must not ship their receiving account to the
+      // browser. The account is only revealed after an admin issues it for a
+      // specific request, and it expires.
+      const requestBased = Boolean(m.detailsOnRequest);
+      return {
+        id: m.id, key: m.key, name: m.name, type: m.type,
+        minAmount: m.minAmount, maxAmount: m.maxAmount,
+        instructions: m.instructions,
+        asset: m.asset, network: m.network,
+        // Published receiving details only for methods that are not request-based.
+        walletAddress: requestBased ? null : m.walletAddress,
+        bankName: requestBased ? null : m.bankName,
+        bankAccountName: requestBased ? null : m.bankAccountName,
+        bankAccount: requestBased ? null : m.bankAccount,
+        bankRouting: requestBased ? null : m.bankRouting,
+        bankSwift: requestBased ? null : m.bankSwift,
+        payeeName: requestBased ? null : m.payeeName,
+        payeeAccount: requestBased ? null : m.payeeAccount,
+        stripeEnabled: m.stripeEnabled, stripePublicKey: m.stripePublicKey, logoUrl: m.logoUrl,
+        detailsOnRequest: requestBased,
+      };
+    });
     return NextResponse.json({ country, currency, methods: available });
   } catch (error) {
     console.error("Funding methods error", error);

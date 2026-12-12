@@ -255,3 +255,50 @@ test("nothing auto-approves a funding, withdrawal or KYC action", () => {
   const kyc = read("src/app/api/user/kyc/route.ts");
   assert.doesNotMatch(kyc, /kycStatus:\s*"verified"/, "KYC submission must not self-verify");
 });
+
+// ---------------------------------------------------------------------------
+// Crypto deposits and request-issued deposit details.
+// ---------------------------------------------------------------------------
+
+test("a declared crypto transaction hash cannot be reused", () => {
+  const route = read("src/app/api/user/transactions/route.ts");
+  assert.match(route, /txHash/, "crypto deposits must accept a declared hash");
+  assert.match(route, /has already been submitted/, "a reused hash must be refused");
+  assert.match(route, /senderAddress/, "the sending wallet must be recorded");
+  // The declared hash is evidence for a reviewer, never a trigger for crediting.
+  assert.doesNotMatch(route, /status:\s*"completed"[^}]*txHash/, "a declared hash must not complete a transaction");
+});
+
+test("request-based methods never ship their receiving account to the browser", () => {
+  const authed = read("src/app/api/funding/methods/route.ts");
+  assert.match(authed, /detailsOnRequest/, "the method payload must carry the request flag");
+  assert.match(authed, /requestBased \? null : m\.walletAddress/, "wallet address must be withheld");
+  assert.match(authed, /requestBased \? null : m\.payeeAccount/, "payee account must be withheld");
+  const pub = read("src/app/api/funding/methods/public/route.ts");
+  assert.doesNotMatch(pub, /walletAddress|payeeAccount|bankAccount/, "the public endpoint must expose no account details");
+});
+
+test("issued deposit details expire and are only issued by an admin", () => {
+  const admin = read("src/app/api/admin/deposit-details/route.ts");
+  assert.match(admin, /requireAdmin/, "issuing must be admin-only");
+  assert.match(admin, /expiresAt/, "issued details must expire");
+  assert.match(admin, /DEPOSIT_INSTRUCTIONS_TTL_HOURS/, "the TTL must be configurable");
+  const client = read("src/app/api/user/deposit-details/route.ts");
+  assert.match(client, /issued && !expired \? row\.details : null/, "expired details must not be revealed");
+});
+
+test("crypto deposit declarations are recorded, not trusted", () => {
+  const schema = read("prisma/schema.prisma");
+  assert.match(schema, /senderAddress\s+String\?/);
+  assert.match(schema, /txHash\s+String\?/);
+  const migration = read("prisma/migrations/20261212000000_crypto_deposit_details/migration.sql");
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS "txHash"/);
+  assert.match(migration, /Transaction_txHash_idx/);
+});
+
+test("an enabled method with no receiving account cannot accept a deposit", () => {
+  const route = read("src/app/api/user/transactions/route.ts");
+  assert.match(route, /hasReceivingAccount/, "deposits must require a configured receiving account");
+  assert.match(route, /no receiving account configured/, "the refusal must say what is missing");
+  assert.match(route, /!fundingMethod\.detailsOnRequest/, "request-based methods are exempt until details are issued");
+});

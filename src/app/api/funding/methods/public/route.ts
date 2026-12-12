@@ -14,7 +14,10 @@ export async function GET() {
     const methods = await prisma.fundingMethod.findMany({
       where: { enabled: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, type: true, minAmount: true, maxAmount: true, countries: true, currencies: true },
+      // `detailsOnRequest` is the only addition: it tells the client whether the
+      // receiving details are published at checkout or must be requested and
+      // issued. No account numbers, wallet addresses or payee details appear here.
+      select: { id: true, name: true, type: true, minAmount: true, maxAmount: true, countries: true, currencies: true, detailsOnRequest: true },
     });
     return NextResponse.json({ methods });
   } catch {

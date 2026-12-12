@@ -36,6 +36,7 @@ model User {
   lastLogin   DateTime?
 
   transactions Transaction[]
+  depositDetailRequests DepositDetailRequest[]
   trades       Trade[]
   kycDocs      KycDocument[]
   promotions   PromotionEnrollment[]
@@ -75,6 +76,13 @@ model Transaction {
   createdAt             DateTime               @default(now())
   reviewedAt            DateTime?
   reviewedBy            String?
+  /// Set when the client declares a crypto transfer: the sending wallet and the
+  /// on-chain transaction hash. Recorded verbatim for the reviewer; never trusted
+  /// as proof of payment on its own.
+  senderAddress         String?
+  txHash                String?
+  /// For request-issued deposit details: when the issued details stop being valid.
+  instructionsExpireAt  DateTime?
   rejectionReason       String?
   bonusLedger           BonusLedger?
 
@@ -236,6 +244,11 @@ model FundingMethod {
   payeeName       String?
   payeeAccount    String?
   stripeEnabled   Boolean  @default(false)
+  /// When true, deposit instructions are NOT published publicly or in the funding
+  /// API. The client must request them, an admin issues them per request, and the
+  /// issued details expire. Used for instant-transfer wallets (Skrill, Neteller…)
+  /// where the receiving account is rotated.
+  detailsOnRequest Boolean @default(false)
   stripePublicKey String?
   logoUrl         String?
   sortOrder       Int      @default(0)
@@ -243,6 +256,31 @@ model FundingMethod {
   updatedAt       DateTime @updatedAt
 
   @@index([enabled, sortOrder])
+}
+
+/// A client request for deposit details on a method that does not publish a
+/// static receiving account (instant-transfer wallets). An operator issues the
+/// details, and they expire so a stale account is never presented as current.
+model DepositDetailRequest {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  methodKey     String
+  amount        Float     @default(0)
+  currency      String    @default("USD")
+  amountRequested Boolean @default(false)
+  status        String    @default("pending") // pending | issued | declined | used
+  /// Issued receiving details (account/handle), stored as JSON text.
+  details       String?
+  issuedAt      DateTime?
+  issuedBy      String?
+  expiresAt     DateTime?
+  declineReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId, status])
+  @@index([status, createdAt])
 }
 
 model AuditLog {
