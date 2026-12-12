@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
 import { sendTransactionEmail, sendAdminNotification } from "@/lib/email";
+import { alertOperators } from "@/lib/alerts";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
 
@@ -152,6 +153,12 @@ export async function POST(req: NextRequest) {
     if (accountUser) void sendTransactionEmail(accountUser, type, "pending", numericAmount.toFixed(2), normalizedCurrency);
     // Every funding/withdrawal request lands in the admin's inbox with the
     // user's details so nothing waits silently for review.
+    void alertOperators(type === "deposit" ? "New funding request" : "New withdrawal request", [
+      ["Client", `${accountUser?.email || decoded.userId}`],
+      ["Amount", `${numericAmount.toFixed(2)} ${normalizedCurrency}`],
+      ["Method", fundingMethod.name],
+      ["Transaction", tx.id],
+    ]);
     void sendAdminNotification(
       type === "deposit" ? `New funding request — ${numericAmount.toFixed(2)} ${normalizedCurrency}` : `New withdrawal request — ${numericAmount.toFixed(2)} ${normalizedCurrency}`,
       type === "deposit" ? "A customer submitted a funding request." : "A customer requested a withdrawal.",

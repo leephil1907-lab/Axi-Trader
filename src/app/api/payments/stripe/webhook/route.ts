@@ -22,11 +22,17 @@ export async function POST(req: NextRequest) {
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.payment_status !== "paid") return NextResponse.json({ received: true });
-      const transactionId = session.metadata?.transactionId;
-      if (!transactionId) return NextResponse.json({ error: "Missing transaction metadata" }, { status: 400 });
+      // Match on the server-generated reference written into the session metadata at
+      // creation time. Serialising a reference instead of trusting a caller-supplied
+      // id means the event must correspond to a deposit this server recorded.
+      const reference = session.metadata?.transactionRef;
+      if (!reference) return NextResponse.json({ error: "Missing transaction reference" }, { status: 400 });
 
-      const transaction = await prisma.transaction.findUnique({ where: { id: transactionId }, include: { user: { select: { id: true, email: true, firstName: true, name: true } } } });
+      const transaction = await prisma.transaction.findFirst({ where: { paymentReference: reference, method: "card", type: "deposit" }, include: { user: { select: { id: true, email: true, firstName: true, name: true } } } });
       if (!transaction) return NextResponse.json({ error: "Transaction not found" }, { status: 404 });
+      if (session.metadata?.userId && session.metadata.userId !== transaction.userId) {
+        return NextResponse.json({ error: "Session does not belong to this transaction" }, { status: 400 });
+      }
 
       if (transaction.status === "pending") {
         const paymentIntent = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id || null;
@@ -49,15 +55,17 @@ export async function POST(req: NextRequest) {
             ["Stripe payment", paymentIntent || "—"],
           ]
         );
-      } else if (transaction.paymentReference !== session.id) {
-        console.warn("Stripe session reference differs from transaction reference", transactionId);
+      } else if (transaction.status === "paid") {
+        // A duplicate delivery of the same event: nothing to do, nothing to log twice.
+        console.info("Stripe event already applied", reference);
       }
     }
 
     if (event.type === "checkout.session.expired") {
       const session = event.data.object as Stripe.Checkout.Session;
-      const transactionId = session.metadata?.transactionId;
-      if (transactionId) await writeAuditLog({ actorUserId: null, action: "transaction.deposit.stripe_expired", resource: "transaction", resourceId: transactionId, outcome: "success", metadata: { stripeSessionId: session.id } });
+      const expiredRef = session.metadata?.transactionRef;
+      const expired = expiredRef ? await prisma.transaction.findFirst({ where: { paymentReference: expiredRef } }) : null;
+      if (expired) await writeAuditLog({ actorUserId: null, action: "transaction.deposit.stripe_expired", resource: "transaction", resourceId: expired.id, outcome: "success", metadata: { stripeSessionId: session.id } });
     }
 
     return NextResponse.json({ received: true });

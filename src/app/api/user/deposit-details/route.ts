@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
 import { sendAdminNotification } from "@/lib/email";
+import { alertOperators } from "@/lib/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,12 @@ export async function POST(req: NextRequest) {
       ["Request", request.id],
     ],
   );
+
+  void alertOperators("Deposit details requested", [
+    ["Client", `${account?.email || decoded.userId}`],
+    ["Method", `${fundingMethod.name} (${methodKey})`],
+    ["Amount", amount > 0 ? `${amount.toFixed(2)} ${currency}` : "Not specified"],
+  ]);
 
   return NextResponse.json({ request, reused: false }, { status: 201 });
 }

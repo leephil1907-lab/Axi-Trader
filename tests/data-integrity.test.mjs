@@ -302,3 +302,33 @@ test("an enabled method with no receiving account cannot accept a deposit", () =
   assert.match(route, /no receiving account configured/, "the refusal must say what is missing");
   assert.match(route, /!fundingMethod\.detailsOnRequest/, "request-based methods are exempt until details are issued");
 });
+
+test("a failed card checkout records nothing", () => {
+  const route = read("src/app/api/payments/stripe/checkout/route.ts");
+  const createIdx = route.indexOf("stripe.checkout.sessions.create");
+  const txIdx = route.indexOf("prisma.transaction.create");
+  assert.ok(createIdx > -1 && txIdx > -1, "both the session and the record must exist in the route");
+  assert.ok(createIdx < txIdx, "the Stripe session must be created before a pending deposit is recorded");
+  assert.match(route, /No payment was taken and nothing was recorded/, "a provider failure must say nothing was charged");
+});
+
+test("the Stripe webhook matches a server-issued reference, not a caller id", () => {
+  const route = read("src/app/api/payments/stripe/webhook/route.ts");
+  assert.match(route, /metadata\?\.transactionRef/, "matching must use the server-generated reference");
+  assert.match(route, /paymentReference: reference/, "the transaction lookup must be by reference");
+  assert.doesNotMatch(route, /metadata\?\.transactionId/, "a caller-supplied transaction id must not be trusted");
+});
+
+test("operator alerts never fabricate delivery", () => {
+  const alerts = read("src/lib/alerts.ts");
+  assert.match(alerts, /TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured/, "an unconfigured channel must report itself");
+  assert.match(alerts, /401 Unauthorized/, "a rejected token must be reported, not swallowed");
+});
+
+test("the support number never appears in rendered markup", () => {
+  const contact = read("src/app/contact/page.tsx");
+  assert.doesNotMatch(contact, /wa\.me/, "the page must not link directly to wa.me");
+  assert.match(contact, /\/api\/support\/whatsapp\//, "WhatsApp must route through our own redirect");
+  const route = read("src/app/api/support/whatsapp/route.ts");
+  assert.match(route, /NextResponse\.redirect/, "the redirect resolves the number server-side");
+});

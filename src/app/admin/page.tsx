@@ -379,7 +379,11 @@ export default function AdminPage() {
             <div className="p-5 bg-white rounded-2xl border border-axi-border">
               <div className="flex items-center gap-2"><CreditCard size={18} className="text-axi-red" /><h2 className="font-bold">Payment methods</h2></div>
               <p className="mt-2 text-xs text-axi-text-muted leading-5">{enabledMethods.length} of {methods.length} methods enabled. Add methods, edit wallet addresses, bank details, limits and regions on the funding page.</p>
-              <Link href="/admin/funding/" className="inline-block mt-4 px-5 py-3 rounded-xl bg-axi-red text-white text-xs font-bold">Manage payment methods →</Link>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href="/admin/funding/" className="inline-block px-5 py-3 rounded-xl bg-axi-red text-white text-xs font-bold">Manage payment methods →</Link>
+                <Link href="/admin/integrations/" className="inline-block px-5 py-3 rounded-xl border border-axi-border text-xs font-bold">Integration health →</Link>
+                <Link href="/admin/deposit-details/" className="inline-block px-5 py-3 rounded-xl border border-axi-border text-xs font-bold">Deposit detail requests →</Link>
+              </div>
             </div>
             {methods.map((m) => (
               <div key={m.id} className="p-4 bg-white rounded-xl border border-axi-border flex justify-between gap-3">

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAccountUser } from "@/lib/session-user";
 import { sendKycSubmittedEmail } from "@/lib/email";
+import { alertOperators } from "@/lib/alerts";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
 
@@ -124,6 +125,10 @@ export async function POST(req: NextRequest) {
   });
 
   void sendKycSubmittedEmail({ email: account.email, firstName: account.firstName });
+  void alertOperators("KYC documents submitted", [
+    ["Client", account.email],
+    ["Review", "Verification queue in the admin dashboard"],
+  ]);
 
   return NextResponse.json({ document, kycStatus: "pending" }, { status: 201 });
 }
