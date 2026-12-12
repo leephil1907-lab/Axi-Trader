@@ -422,7 +422,7 @@ export default function HomePage() {
               Outside the session, not outside the account.
             </h2>
             <p className="mt-4 max-w-[520px] text-[14px] leading-7 text-white/60">
-              Crypto streams around the clock; forex, indices and commodities follow their own trading sessions. When the provider's prices stop moving, this site says so instead of showing a frozen quote as if it were live — so you always know which markets are actually open.
+              Crypto streams around the clock; forex, indices and commodities follow their own trading sessions. When the provider&apos;s prices stop moving, this site says so instead of showing a frozen quote as if it were live — so you always know which markets are actually open.
             </p>
             <Link href="/markets/" className="mt-7 inline-flex items-center gap-2 rounded-[3px] border border-white/30 px-6 py-3.5 text-[14px] font-medium transition hover:border-white/70">
               View all markets <ArrowRight className="h-3.5 w-3.5" />

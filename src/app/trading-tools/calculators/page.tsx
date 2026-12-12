@@ -46,7 +46,7 @@ export default function CalculatorsPage() {
           <Kicker>Trading tools</Kicker>
           <h1 className="mt-4 text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Calculators.</h1>
           <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
-            Plain arithmetic on values you enter. These are estimates for planning; your platform's own margin requirement is the one that decides whether an order is accepted.
+            Plain arithmetic on values you enter. These are estimates for planning; your platform&apos;s own margin requirement is the one that decides whether an order is accepted.
           </p>
         </div>
       </section>
@@ -76,7 +76,7 @@ export default function CalculatorsPage() {
         <section id="position-size" className="scroll-mt-24 rounded-[5px] border border-[#eef0f1] bg-white p-6">
           <h2 className="text-[20px] font-extrabold tracking-[-.02em]">Position size calculator</h2>
           <p className="mt-1.5 text-[12px] leading-6 text-[#54595e]">
-            Size = risk amount ÷ stop distance, expressed in units of price movement. Converting that to lots needs the instrument's tick value.
+            Size = risk amount ÷ stop distance, expressed in units of price movement. Converting that to lots needs the instrument&apos;s tick value.
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
@@ -102,7 +102,7 @@ export default function CalculatorsPage() {
             <div className="text-[12.5px] leading-6 text-[#8a6d00]">
               <p className="font-extrabold">Lot conversion and pip value are not shown.</p>
               <p className="mt-1">
-                Converting a size into lots requires each instrument's contract size and tick value. No contract specification feed is configured for this deployment, so those numbers are not available — and inventing them would produce a position size that is wrong in a way you could not see. Once a broker specification feed is connected they will appear here.
+                Converting a size into lots requires each instrument&apos;s contract size and tick value. No contract specification feed is configured for this deployment, so those numbers are not available — and inventing them would produce a position size that is wrong in a way you could not see. Once a broker specification feed is connected they will appear here.
               </p>
             </div>
           </div>

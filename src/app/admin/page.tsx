@@ -330,7 +330,7 @@ export default function AdminPage() {
                       {t.rejectionReason && <p className="text-red-700"><b>Rejection reason:</b> {t.rejectionReason}</p>}
                       {t.reviewedAt && <p className="text-axi-text-muted">Reviewed {fmtDate(t.reviewedAt)}{t.reviewedBy ? ` by ${String(t.reviewedBy).slice(0, 8)}…` : ""}</p>}
                       {t.user?.email && <button onClick={() => jumpToUser(t.userId)} className="text-[#e4002e] font-bold">Open user profile →</button>}
-                      {t.status === "paid" && <p className="bg-green-50 border border-green-200 text-green-800 rounded-lg px-3 py-2">Stripe confirmed this card payment — the money is in your Stripe balance. Approve to credit the user's platform balance, or reject if the payment is not genuine.</p>}
+                      {t.status === "paid" && <p className="bg-green-50 border border-green-200 text-green-800 rounded-lg px-3 py-2">Stripe confirmed this card payment — the money is in your Stripe balance. Approve to credit the user&apos;s platform balance, or reject if the payment is not genuine.</p>}
                       {(t.status === "pending" || t.status === "paid") && (
                         <div className="pt-2 space-y-2">
                           <input value={rejectReason[t.id] || ""} onChange={(e) => setRejectReason((p) => ({ ...p, [t.id]: e.target.value }))} placeholder="Rejection reason (required to reject)" className="w-full px-3 py-2.5 rounded-lg border border-axi-border text-xs" />

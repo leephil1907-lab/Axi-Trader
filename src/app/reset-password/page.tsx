@@ -92,7 +92,7 @@ export default function ResetPasswordPage() {
           <div className="absolute -right-32 top-1/4 h-[420px] w-[420px] rounded-full bg-[#e4002e]/15 blur-3xl" />
           <AxiLogo />
           <div className="relative">
-            <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-white/40">/// Account recovery</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-white/40">{"///"} Account recovery</p>
             <h1 className="mt-4 max-w-md text-4xl font-extrabold leading-tight tracking-[-.03em] text-white xl:text-5xl">One code. One new password. Done.</h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-white/50">Codes expire after 15 minutes and stop working the moment your password changes.</p>
           </div>

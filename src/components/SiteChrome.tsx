@@ -281,5 +281,5 @@ export function PublicPage({ active, children }: { active?: string; children: Re
 
 /** Shared eyebrow/kicker used across sections. */
 export function Kicker({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-extrabold uppercase tracking-[.22em] text-[#e4002e]">/// {children}</p>;
+  return <p className="text-[10px] font-extrabold uppercase tracking-[.22em] text-[#e4002e]">{"///"} {children}</p>;
 }

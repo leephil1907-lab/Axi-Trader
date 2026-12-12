@@ -87,7 +87,7 @@ export default function PricingPage() {
           <Kicker>Deposit methods</Kicker>
           <h2 className="mt-3 text-[28px] font-normal tracking-[-.03em] sm:text-[34px]">Funded methods and their limits</h2>
           <p className="mt-3 max-w-[680px] text-[13px] leading-6 text-[#54595e]">
-            These rows come straight from the operator's enabled funding configuration. Availability depends on your country and account currency.
+            These rows come straight from the operator&apos;s enabled funding configuration. Availability depends on your country and account currency.
           </p>
 
           <div className="mt-7 overflow-hidden rounded-[5px] border border-[#eef0f1] bg-white">

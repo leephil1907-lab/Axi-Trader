@@ -59,7 +59,7 @@ export default function HolidaysPage() {
           <Kicker>Trading tools</Kicker>
           <h1 className="mt-4 text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Trading hours and holidays.</h1>
           <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
-            These are the same schedules the order gate reads. Times are quoted in the exchange's own timezone, which means a session shown as 17:00 New York moves by an hour on the clock when the United States changes to or from daylight saving.
+            These are the same schedules the order gate reads. Times are quoted in the exchange&apos;s own timezone, which means a session shown as 17:00 New York moves by an hour on the clock when the United States changes to or from daylight saving.
           </p>
         </div>
       </section>
@@ -96,7 +96,7 @@ export default function HolidaysPage() {
           </table>
         </div>
         <p className="mt-3 text-[11px] text-[#939699]">
-          Sessions describe when an instrument's market trades. An instrument can be closed for a holiday, or the price feed can be stale, while the weekly session would otherwise be open.
+          Sessions describe when an instrument&apos;s market trades. An instrument can be closed for a holiday, or the price feed can be stale, while the weekly session would otherwise be open.
         </p>
       </section>
 
@@ -110,7 +110,7 @@ export default function HolidaysPage() {
             <div className="mt-6 flex items-start gap-3 rounded-[5px] border border-[#f0dfb5] bg-[#fff9ed] p-5">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b97b12]" />
               <p className="text-[12.5px] leading-6 text-[#8a6d00]">
-                No holiday closure falls inside the next twelve months in the configured list. If you are checking a specific exchange holiday, confirm it against the venue's own calendar — an unlisted date is treated as a normal trading day.
+                No holiday closure falls inside the next twelve months in the configured list. If you are checking a specific exchange holiday, confirm it against the venue&apos;s own calendar — an unlisted date is treated as a normal trading day.
               </p>
             </div>
           ) : (

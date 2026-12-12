@@ -11,6 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: "postgresql://ci:ci@localhost:5432/axi_trader?schema=public"
+      # prisma/schema.prisma declares directUrl = env("DIRECT_URL"); the schema
+      # will not validate without it, even for a lint-only CI run.
+      DIRECT_URL: "postgresql://ci:ci@localhost:5432/axi_trader?schema=public"
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
