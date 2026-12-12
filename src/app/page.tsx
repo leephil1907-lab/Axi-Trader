@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { AxiMark, Kicker, PublicPage } from "@/components/SiteChrome";
+import HeroVideo from "@/components/HeroVideo";
 import { CATEGORY_LABELS, categoryOf, useLiveMarkets } from "@/lib/useLiveMarkets";
 
 type PlatformStats = {
@@ -81,30 +82,70 @@ function MarketStrip() {
   );
 }
 
+/**
+ * Product categories, matching the reference site's CFDs > Forex / Indices /
+ * Shares / ETFs / Commodities / Crypto grouping, plus the perpetuals and spot
+ * split the reference also uses.
+ *
+ * Descriptions deliberately avoid performance or spread figures: those belong to
+ * `MARKET_DATA_URL` and `/pricing/`, not a marketing card.
+ */
 const PRODUCTS = [
   {
-    kicker: "CFDs",
-    title: "Forex, indices, shares and commodities in one account.",
-    body: "Go long or short on global markets from a single trading account, with pricing streamed from a live market data provider.",
+    kicker: "Forex",
+    title: "Forex",
+    body: "Major, minor and exotic currency pairs, priced from a connected market data provider.",
+    href: "/markets/?category=forex",
+    image: "/media/axi/products/forex.jpg",
+    alt: "Forex currency pairs",
+  },
+  {
+    kicker: "Indices",
+    title: "Indices",
+    body: "Benchmark equity indices, tradable long or short.",
+    href: "/markets/?category=indices",
+    image: "/media/axi/products/indices.jpg",
+    alt: "Stock indices",
+  },
+  {
+    kicker: "Shares",
+    title: "Shares",
+    body: "Leading global companies as CFDs, subject to instrument availability.",
+    href: "/markets/?category=shares",
+    image: "/media/axi/products/shares.jpg",
+    alt: "Share CFDs",
+  },
+  {
+    kicker: "ETFs",
+    title: "ETFs",
+    body: "Exchange-traded funds tracking indices, sectors and themes.",
+    href: "/markets/?category=shares",
+    image: "/media/axi/products/etf.jpg",
+    alt: "Exchange-traded funds",
+  },
+  {
+    kicker: "Commodities",
+    title: "Commodities",
+    body: "Precious metals, base metals and energy markets.",
+    href: "/markets/?category=metals",
+    image: "/media/axi/products/commodities.jpg",
+    alt: "Commodity markets",
+  },
+  {
+    kicker: "Crypto",
+    title: "Crypto",
+    body: "Digital assets, traded around the clock, with spot and perpetual exposure.",
+    href: "/markets/?category=crypto",
+    image: "/media/axi/products/crypto.jpg",
+    alt: "Cryptocurrency markets",
+  },
+  {
+    kicker: "Perpetuals",
+    title: "Perpetuals",
+    body: "Perpetual contracts with no expiry date or rollover.",
     href: "/markets/",
-    image: "/images/promo-cfds.jpg",
-    alt: "Trader reviewing markets on a mobile device",
-  },
-  {
-    kicker: "Copy trading",
-    title: "Follow real strategies — not marketing numbers.",
-    body: "Copy trading connects your account to a strategy provider through the platform integration. No invented performance tables: you see what the connected provider reports.",
-    href: "/copy-trading/",
-    image: "/images/promo-crypto.png",
-    alt: "Copy trading",
-  },
-  {
-    kicker: "Platforms",
-    title: "Your platform, your interface.",
-    body: "Use the Axi web workspace, or connect MetaTrader 4 and MetaTrader 5 accounts when a broker gateway is configured for the deployment.",
-    href: "/platforms/",
-    image: "/images/promo-platforms.jpg",
-    alt: "Trader on the Axi trading platform",
+    image: "/media/axi/products/perpetuals.jpg",
+    alt: "Perpetual contracts",
   },
 ];
 
@@ -124,27 +165,39 @@ export default function HomePage() {
 
   return (
     <PublicPage>
-      {/* ---------- Hero (Axi Trading Platform) ---------- */}
-      <section className="relative overflow-hidden bg-[#0b0b0c] text-white">
-        <div className="absolute -right-40 top-0 h-[560px] w-[560px] rounded-full bg-[#e4002e]/20 blur-[120px]" />
-        <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-20">
-          <div>
-            <Kicker>Your edge in the markets</Kicker>
-            <h1 className="mt-5 max-w-[620px] text-[40px] font-extrabold leading-[1.02] tracking-[-.04em] sm:text-[56px] lg:text-[64px]">
-              Tight spreads.<br />Real prices.<br /><span className="text-[#e4002e]">Transparent execution.</span>
-            </h1>
-            <p className="mt-6 max-w-[520px] text-[15px] leading-7 text-white/60">
-              One account for forex, indices, commodities, shares and crypto. Live pricing from a connected market data provider, funding reviewed by a real team, and a client portal where nothing is faked.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register/" className="inline-flex items-center gap-2 rounded-[3px] bg-[#e4002e] px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white transition hover:bg-[#c00026]">
-                Open account <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link href="/markets/" className="inline-flex items-center gap-2 rounded-[3px] border border-white/25 px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white transition hover:border-white/60">
-                View markets
-              </Link>
+      {/* ---------- Hero: full-bleed media hero, as on the reference site ---------- */}
+      <section className="bg-[#0b0b0c] text-white">
+        <HeroVideo
+          base="/media/axi/hero/climber"
+          poster="/media/axi/hero/climber-poster.jpg"
+          className="min-h-[560px] lg:min-h-[660px]"
+          overlayClassName="bg-gradient-to-r from-[#0b0b0c] via-[#0b0b0c]/85 to-[#0b0b0c]/20"
+        >
+          <div className="mx-auto flex min-h-[560px] max-w-[1320px] items-center px-4 py-16 sm:px-6 lg:min-h-[660px] lg:px-8 lg:py-24">
+            <div className="max-w-[760px]">
+              <Kicker>Your edge in the markets</Kicker>
+              <h1 className="mt-5 text-[38px] font-extrabold leading-[1.04] tracking-[-.04em] sm:text-[52px] lg:text-[60px]">
+                Tight spreads.<br />Real prices.<br /><span className="text-[#e4002e]">Transparent execution.</span>
+              </h1>
+              <p className="mt-6 max-w-[520px] text-[15px] leading-7 text-white/65">
+                One account for forex, indices, commodities, shares and crypto. Live pricing from a connected market data provider, funding reviewed by a real team, and a client portal where nothing is faked.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/register/" className="inline-flex items-center gap-2 rounded-[3px] bg-[#e4002e] px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white transition hover:bg-[#c00026]">
+                  Open account <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link href="/markets/" className="inline-flex items-center gap-2 rounded-[3px] border border-white/30 px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white transition hover:border-white/70">
+                  View markets
+                </Link>
+              </div>
             </div>
-            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-white/10 pt-7">
+          </div>
+        </HeroVideo>
+
+        {/* Live counts sit under the hero, from the real stats endpoint. */}
+        <div className="border-t border-white/10">
+          <div className="mx-auto max-w-[1320px] px-4 py-7 sm:px-6 lg:px-8">
+            <dl className="flex flex-wrap gap-x-12 gap-y-5">
               {[
                 { label: "Instruments priced live", value: stats ? (instrumentCount > 0 ? String(instrumentCount) : "—") : "…" },
                 { label: "Asset classes", value: stats ? (categoryCount > 0 ? String(categoryCount) : "—") : "…" },
@@ -156,49 +209,76 @@ export default function HomePage() {
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-[10px] leading-4 text-white/30">
-              Counts reflect what this deployment is actually serving now{stats?.markets.latestQuoteAt ? ` (latest quote ${new Date(stats.markets.latestQuoteAt).toUTCString()})` : ""}.
+            <p className="mt-3 text-[10px] leading-4 text-white/30">
+              Counts reflect what this deployment is actually serving now{stats?.markets.latestQuoteAt ? ` (latest quote ${new Date(stats.markets.latestQuoteAt).toUTCString()})` : ""}. They are not marketing figures.
             </p>
           </div>
+        </div>
+      </section>
 
-          <div className="relative">
-            <div className="overflow-hidden rounded-[6px] border border-white/12 bg-[#141416] shadow-[0_40px_100px_rgba(0,0,0,.55)]">
-              <div className="flex items-center justify-between border-b border-white/10 bg-white/[.04] px-5 py-3.5">
-                <div className="flex items-center gap-2.5">
-                  <AxiMark tone="white" />
-                </div>
-                <span className="rounded-full border border-white/15 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.14em] text-white/60">Web workspace</span>
+      {/* ---------- Workspace preview (the order ticket the hero used to carry) ---------- */}
+      <section className="border-t border-[#e5e3df] bg-white">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[.95fr_1.05fr] lg:px-8 lg:py-20">
+          <div>
+            <Kicker>The workspace</Kicker>
+            <h2 className="mt-4 max-w-[520px] text-[32px] font-extrabold leading-[1.06] tracking-[-.035em] sm:text-[42px]">
+              An order ticket that tells you when it cannot execute.
+            </h2>
+            <p className="mt-4 max-w-[520px] text-[14px] leading-7 text-[#54585a]">
+              Balance, equity and free margin come from your account. The ticket checks your session, your verification status and whether a broker gateway is configured — before it accepts anything. When execution is unavailable, it says so instead of filling the order.
+            </p>
+            <ul className="mt-7 grid gap-3">
+              {[
+                "Live watchlist and prices from the connected provider",
+                "Positions and trade history only from confirmed fills",
+                "Funding reviewed by a person, with a full audit trail",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 text-[13px] font-semibold text-[#26282a]">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#e4002e]/10 text-[#e4002e]"><Check className="h-3 w-3" /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register/" className="rounded-[3px] bg-[#e4002e] px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white hover:bg-[#c00026]">Open account</Link>
+              <Link href="/platforms/" className="rounded-[3px] border border-[#d8d5cf] px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#17191a] hover:border-[#17191a]">See platforms</Link>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-[6px] border border-[#e5e3df] bg-[#0b0b0c] shadow-[0_30px_80px_rgba(0,0,0,.18)]">
+            <div className="flex items-center justify-between border-b border-white/10 bg-white/[.04] px-5 py-3.5">
+              <AxiMark tone="white" />
+              <span className="rounded-full border border-white/15 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.14em] text-white/60">Web workspace</span>
+            </div>
+            <div className="grid grid-cols-[1.2fr_1fr] gap-3 p-4">
+              <div className="space-y-2.5">
+                {[
+                  ["Balance", "Read from your account"],
+                  ["Equity", "Including open positions"],
+                  ["Free margin", "Available to trade"],
+                ].map(([label, note]) => (
+                  <div key={label} className="rounded-[4px] border border-white/10 bg-white/[.04] p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/45">{label}</p>
+                    <p className="mt-1.5 text-[12px] font-semibold text-white/85">{note}</p>
+                    <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/3 rounded-full bg-[#e4002e]" /></div>
+                  </div>
+                ))}
               </div>
-              <div className="grid grid-cols-[1.2fr_1fr] gap-3 p-4">
-                <div className="space-y-2.5">
-                  {[
-                    ["Balance", "Read from your account"],
-                    ["Equity", "Including open positions"],
-                    ["Free margin", "Available to trade"],
-                  ].map(([label, note]) => (
-                    <div key={label} className="rounded-[4px] border border-white/10 bg-white/[.04] p-3.5">
-                      <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/45">{label}</p>
-                      <p className="mt-1.5 text-[12px] font-semibold text-white/85">{note}</p>
-                      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/3 rounded-full bg-[#e4002e]" /></div>
+              <div className="rounded-[4px] border border-white/10 bg-white/[.04] p-4">
+                <p className="text-[10px] font-bold uppercase tracking-[.14em] text-white/45">Order ticket</p>
+                <div className="mt-3 grid grid-cols-2 gap-1 rounded-[3px] bg-white/10 p-1 text-center text-[10px] font-extrabold uppercase tracking-wider">
+                  <span className="rounded-[2px] bg-[#e4002e] py-2 text-white">Buy</span>
+                  <span className="py-2 text-white/50">Sell</span>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {["Instrument", "Size", "Stop loss", "Take profit"].map((field) => (
+                    <div key={field} className="rounded-[3px] border border-white/10 px-2.5 py-2">
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-white/35">{field}</p>
+                      <div className="mt-1.5 h-1 w-2/3 rounded bg-white/15" />
                     </div>
                   ))}
                 </div>
-                <div className="rounded-[4px] border border-white/10 bg-white/[.04] p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-[.14em] text-white/45">Order ticket</p>
-                  <div className="mt-3 grid grid-cols-2 gap-1 rounded-[3px] bg-white/10 p-1 text-center text-[10px] font-extrabold uppercase tracking-wider">
-                    <span className="rounded-[2px] bg-[#e4002e] py-2 text-white">Buy</span>
-                    <span className="py-2 text-white/50">Sell</span>
-                  </div>
-                  <div className="mt-3 space-y-2">
-                    {["Instrument", "Size", "Stop loss", "Take profit"].map((field) => (
-                      <div key={field} className="rounded-[3px] border border-white/10 px-2.5 py-2">
-                        <p className="text-[9px] font-bold uppercase tracking-wide text-white/35">{field}</p>
-                        <div className="mt-1.5 h-1 w-2/3 rounded bg-white/15" />
-                      </div>
-                    ))}
-                  </div>
-                  <p className="mt-3 text-[9px] leading-4 text-white/35">Orders execute only through a configured broker gateway.</p>
-                </div>
+                <p className="mt-3 text-[9px] leading-4 text-white/35">Orders execute only through a configured broker gateway.</p>
               </div>
             </div>
           </div>
@@ -212,21 +292,27 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <Kicker>Trading products</Kicker>
+              <Kicker>Trading edge</Kicker>
               <h2 className="mt-4 max-w-[640px] text-[32px] font-extrabold leading-[1.06] tracking-[-.035em] sm:text-[42px]">
-                CFDs, copy trading and platform choice. All in one account.
+                Giving you more to trade your edge.
               </h2>
             </div>
             <Link href="/pricing/" className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">
               See pricing <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {PRODUCTS.map((product) => (
-              <Link key={product.kicker} href={product.href} className="group flex flex-col overflow-hidden rounded-[5px] border border-[#e5e3df] bg-white transition hover:border-[#e4002e]/60 hover:shadow-[0_18px_50px_rgba(0,0,0,.08)]">
-                <div className="aspect-[16/9] overflow-hidden bg-[#f0ede7]">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PRODUCTS.map((product, index) => (
+              <Link
+                key={product.kicker}
+                href={product.href}
+                className={`group flex flex-col overflow-hidden rounded-[5px] border border-[#e5e3df] bg-white transition hover:border-[#e4002e]/60 hover:shadow-[0_18px_50px_rgba(0,0,0,.08)] ${
+                  index === PRODUCTS.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""
+                }`}
+              >
+                <div className="aspect-[4/5] overflow-hidden bg-[#0b0b0c]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={product.image} alt={product.alt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                  <img src={product.image} alt={product.alt} loading="lazy" width={668} height={836} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
                   <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#e4002e]">{product.kicker}</p>
@@ -255,17 +341,23 @@ export default function HomePage() {
           </p>
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { title: "Axi web workspace", body: "Live watchlist, order ticket, positions and funding in the browser.", href: "/dashboard/", cta: "Open workspace" },
-              { title: "MetaTrader 4", body: "Connect an MT4 account through a configured broker gateway.", href: "/platforms/#mt4", cta: "Platform status" },
-              { title: "MetaTrader 5", body: "Multi-asset terminal connectivity through the same gateway.", href: "/platforms/#mt5", cta: "Platform status" },
-              { title: "Copy trading", body: "Follow strategy providers, subject to provider availability.", href: "/copy-trading/", cta: "How it works" },
+              { title: "Axi web workspace", body: "Live watchlist, order ticket, positions and funding in the browser.", href: "/dashboard/", cta: "Open workspace", image: "/media/axi/platforms/app-ui.jpg", wide: false },
+              { title: "MetaTrader 4", body: "Connect an MT4 account through a configured broker gateway.", href: "/platforms/#mt4", cta: "Platform status", image: "/media/axi/platforms/mt4.jpg", wide: true },
+              { title: "MetaTrader 5", body: "Multi-asset terminal connectivity through the same gateway.", href: "/platforms/#mt5", cta: "Platform status", image: "/media/axi/platforms/mt5.jpg", wide: true },
+              { title: "Copy trading", body: "Follow strategy providers, subject to provider availability.", href: "/copy-trading/", cta: "How it works", image: "/media/axi/people/app-chart.jpg", wide: false },
             ].map((card) => (
-              <Link key={card.title} href={card.href} className="group flex flex-col rounded-[5px] bg-[#0b0b0c] p-6 text-white transition hover:bg-[#16171a]">
-                <h3 className="text-[17px] font-extrabold tracking-[-.02em]">{card.title}</h3>
-                <p className="mt-2.5 flex-1 text-[13px] leading-6 text-white/55">{card.body}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.14em]">
-                  {card.cta} <ArrowRight className="h-3 w-3 text-[#e4002e] transition group-hover:translate-x-0.5" />
-                </span>
+              <Link key={card.title} href={card.href} className="group flex flex-col overflow-hidden rounded-[5px] bg-[#0b0b0c] text-white transition hover:bg-[#16171a]">
+                <div className="aspect-[16/10] overflow-hidden bg-[#111]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={card.image} alt="" loading="lazy" className={`h-full w-full transition duration-500 group-hover:scale-[1.03] ${card.wide ? "scale-[1.35] object-cover" : "object-cover"}`} />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-[17px] font-extrabold tracking-[-.02em]">{card.title}</h3>
+                  <p className="mt-2.5 flex-1 text-[13px] leading-6 text-white/55">{card.body}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.14em]">
+                    {card.cta} <ArrowRight className="h-3 w-3 text-[#e4002e] transition group-hover:translate-x-0.5" />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -317,6 +409,57 @@ export default function HomePage() {
                 ))}
               </ol>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Session coverage band (reference: "TradFi Markets round-the-clock") ---------- */}
+      <section className="bg-[#0b0b0c] text-white">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
+          <div>
+            <Kicker>Round the clock</Kicker>
+            <h2 className="mt-4 text-[32px] font-extrabold leading-[1.06] tracking-[-.035em] sm:text-[42px]">
+              Outside the session, not outside the account.
+            </h2>
+            <p className="mt-4 max-w-[520px] text-[14px] leading-7 text-white/60">
+              Crypto streams around the clock; forex, indices and commodities follow their own trading sessions. When the provider's prices stop moving, this site says so instead of showing a frozen quote as if it were live — so you always know which markets are actually open.
+            </p>
+            <Link href="/markets/" className="mt-7 inline-flex items-center gap-2 rounded-[3px] border border-white/30 px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] transition hover:border-white/70">
+              View all markets <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="overflow-hidden rounded-[6px] border border-white/10 bg-[#111]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/axi/platforms/trading-247.jpg" alt="Trading clock" loading="lazy" width={2000} height={652} className="h-full w-full object-cover" />
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Partnership ---------- */}
+      <section className="border-y border-[#e5e3df] bg-white">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:px-8 lg:py-20">
+          <div className="order-2 overflow-hidden rounded-[6px] lg:order-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/axi/mancity/banner.jpg" alt="Axi partnership" loading="lazy" width={2264} height={1000} className="h-full w-full object-cover" />
+          </div>
+          <div className="order-1 lg:order-2">
+            <div className="flex items-center gap-3">
+              {/* The partner mark is white-on-transparent, so it needs a dark chip. */}
+              <span className="inline-flex items-center rounded-[3px] bg-[#0b0b0c] px-3 py-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/media/axi/icons/mancity.svg" alt="Manchester City" className="h-4 w-auto" />
+              </span>
+              <Kicker>Partnership</Kicker>
+            </div>
+            <h2 className="mt-4 text-[32px] font-extrabold leading-[1.06] tracking-[-.035em] sm:text-[42px]">
+              Passion for the edge, on and off the pitch.
+            </h2>
+            <p className="mt-4 max-w-[520px] text-[14px] leading-7 text-[#54585a]">
+              Axi has partnered with eight-time Premier League champions Manchester City since 2020. The same discipline that wins matches — preparation, consistency, risk control — is what trading requires.
+            </p>
+            <Link href="/about/" className="mt-7 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">
+              About Axi <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </section>
