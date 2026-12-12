@@ -43,11 +43,11 @@ const TRACKS = [
 export default function LearnPage() {
   return (
     <PublicPage>
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Education</Kicker>
-          <h1 className="mt-4 max-w-[820px] text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Learn the mechanics before the market teaches you.</h1>
-          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 max-w-[820px] text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Learn the mechanics before the market teaches you.</h1>
+          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
             Four short paths that cover what leveraged trading actually is, how a market is quoted, how to size a position, and how an order is handled. They link to the same tools the platform uses.
           </p>
         </div>
@@ -56,16 +56,16 @@ export default function LearnPage() {
       <section className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-4 md:grid-cols-2">
           {TRACKS.map(({ icon: Icon, level, title, body, links }) => (
-            <article key={title} className="flex flex-col rounded-[5px] border border-[#e5e3df] p-6">
+            <article key={title} className="flex flex-col rounded-[5px] border border-[#eef0f1] p-6">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-[#e4002e]/10 text-[#e4002e]"><Icon className="h-5 w-5" /></span>
-                <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#8a8d8e]">{level}</span>
+                <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#939699]">{level}</span>
               </div>
               <h2 className="mt-4 text-[18px] font-extrabold tracking-[-.01em]">{title}</h2>
-              <p className="mt-2 flex-1 text-[12.5px] leading-6 text-[#54585a]">{body}</p>
+              <p className="mt-2 flex-1 text-[12.5px] leading-6 text-[#54595e]">{body}</p>
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                 {links.map((link) => (
-                  <Link key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">
+                  <Link key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#e4002e]">
                     {link.label} <ArrowRight className="h-3 w-3" />
                   </Link>
                 ))}
@@ -74,23 +74,23 @@ export default function LearnPage() {
           ))}
         </div>
 
-        <div id="ebooks" className="mt-8 scroll-mt-24 rounded-[5px] border border-[#e5e3df] bg-[#faf9f7] p-6">
+        <div id="ebooks" className="mt-8 scroll-mt-24 rounded-[5px] border border-[#eef0f1] bg-[#f9f9f9] p-6">
           <h2 className="text-[18px] font-extrabold tracking-[-.01em]">Free eBooks</h2>
-          <p className="mt-2 max-w-[720px] text-[12.5px] leading-6 text-[#54585a]">
+          <p className="mt-2 max-w-[720px] text-[12.5px] leading-6 text-[#54595e]">
             No eBook files are hosted on this deployment yet, so this section does not offer downloads it cannot deliver.
             Written guides will be listed here once they exist; in the meantime the paths above cover the same ground and
             the support team can point you to material on a specific topic.
           </p>
-          <Link href="/contact/" className="mt-4 inline-flex text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">Ask support for material</Link>
+          <Link href="/contact/" className="mt-4 inline-flex text-[14px] font-medium text-[#e4002e]">Ask support for material</Link>
         </div>
 
-        <div id="academy" className="mt-5 scroll-mt-24 rounded-[5px] border border-[#e5e3df] p-6">
+        <div id="academy" className="mt-5 scroll-mt-24 rounded-[5px] border border-[#eef0f1] p-6">
           <h2 className="text-[16px] font-extrabold">Axi Academy</h2>
-          <p className="mt-2 max-w-[720px] text-[12.5px] leading-6 text-[#54585a]">
+          <p className="mt-2 max-w-[720px] text-[12.5px] leading-6 text-[#54595e]">
             The Academy is our structured learning programme. Course enrolment is handled by the support team while the
             in-platform classroom is being built — nothing is advertised as enrolable until it can be completed end to end.
           </p>
-          <Link href="/contact/" className="mt-4 inline-flex text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">Contact the education team</Link>
+          <Link href="/contact/" className="mt-4 inline-flex text-[14px] font-medium text-[#e4002e]">Contact the education team</Link>
         </div>
       </section>
     </PublicPage>

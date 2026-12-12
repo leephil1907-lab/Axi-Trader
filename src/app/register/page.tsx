@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound, X } from "lucide-react";
@@ -43,8 +43,24 @@ export default function RegisterPage() {
     firstName: "", lastName: "", phone: "", knowledge: "", terms: false, marketing: false,
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [googleReady, setGoogleReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/google/status/", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { configured: false }))
+      .then((data: { configured?: boolean }) => {
+        if (!cancelled) setGoogleReady(Boolean(data.configured));
+      })
+      .catch(() => {
+        if (!cancelled) setGoogleReady(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const progress = useMemo(() => `${(step / STEPS.length) * 100}%`, [step]);
 
@@ -109,14 +125,14 @@ export default function RegisterPage() {
     }
   }
 
-  const fieldClass = "h-[52px] w-full rounded-[3px] border border-[#d3d1cc] bg-white px-4 text-[14px] outline-none transition focus:border-[#17191a] focus:ring-1 focus:ring-[#17191a]";
+  const fieldClass = "h-[52px] w-full rounded-[3px] border border-[#c4c8cc] bg-white px-4 text-[14px] outline-none transition focus:border-[#131315] focus:ring-1 focus:ring-[#131315]";
 
   return (
-    <main className="min-h-screen bg-[#dfe5ec] text-[#17191a]">
+    <main className="min-h-screen bg-[#dfe5ec] text-[#131315]">
       <header className="bg-white">
         <div className="mx-auto flex h-[74px] max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <AxiLogo href="/" className="h-[26px] w-auto" />
-          <p className="text-[12.5px] font-medium text-[#6c6f70]">
+          <p className="text-[12.5px] font-medium text-[#54595e]">
             Already a client? <Link href="/login/" className="font-bold text-[#e4002e] underline">Log in here</Link>
           </p>
         </div>
@@ -129,7 +145,7 @@ export default function RegisterPage() {
             <div className="grid lg:grid-cols-[1fr_330px]">
               <section className="relative bg-white px-6 py-9 sm:px-10 sm:py-11 lg:px-12">
                 {step > 1 && (
-                  <button type="button" onClick={() => { setError(""); setStep((current) => current - 1); }} className="absolute left-4 top-5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.1em] text-[#6c6f70] hover:text-[#17191a] sm:left-6" aria-label="Previous step">
+                  <button type="button" onClick={() => { setError(""); setStep((current) => current - 1); }} className="absolute left-4 top-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#54595e] hover:text-[#131315] sm:left-6" aria-label="Previous step">
                     <ArrowLeft className="h-3.5 w-3.5" /> Back
                   </button>
                 )}
@@ -143,7 +159,7 @@ export default function RegisterPage() {
                     </h1>
                   </div>
 
-                  <div className="mb-8 h-[3px] w-full bg-[#efeeec]" aria-label={`Step ${step} of ${STEPS.length}`}>
+                  <div className="mb-8 h-[3px] w-full bg-[#eef0f1]" aria-label={`Step ${step} of ${STEPS.length}`}>
                     <div className="h-full bg-[#e4002e] transition-all duration-300" style={{ width: progress }} />
                   </div>
 
@@ -160,7 +176,7 @@ export default function RegisterPage() {
                           id="country"
                           value={form.country}
                           onChange={(event) => update("country", event.target.value)}
-                          className="h-[54px] w-full appearance-none rounded-[4px] border border-[#dfddd8] bg-[#f7f6f4] px-4 pr-11 text-[14px] font-medium text-[#17191a] outline-none transition focus:border-[#17191a] focus:bg-white"
+                          className="h-[54px] w-full appearance-none rounded-[4px] border border-[#dfddd8] bg-[#f7f6f4] px-4 pr-11 text-[14px] font-medium text-[#131315] outline-none transition focus:border-[#131315] focus:bg-white"
                           aria-label="Country"
                         >
                           <option value="">Country</option>
@@ -172,30 +188,30 @@ export default function RegisterPage() {
                         type="button"
                         onClick={next}
                         disabled={!form.country}
-                        className="h-[54px] w-full rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026] disabled:bg-[#cfd3d6] disabled:text-white"
+                        className="h-[54px] w-full rounded-[6px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#b20024] disabled:bg-[#cfd3d6] disabled:text-white"
                       >
                         Continue
                       </button>
-                      <p className="pt-2 text-[11.5px] text-[#8a8d8e]">Your capital is at risk.</p>
+                      <p className="pt-2 text-[11.5px] text-[#939699]">Your capital is at risk.</p>
                     </div>
                   )}
 
                   {step === 2 && (
                     <div className="space-y-4">
                       <div className="relative">
-                        <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                        <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" aria-hidden="true" />
                         <input id="email" type="email" autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="Email address" className={`${fieldClass} pl-11`} />
                       </div>
                       <div className="relative">
-                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" aria-hidden="true" />
                         <input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} onChange={(event) => update("password", event.target.value)} placeholder="Create a password" className={`${fieldClass} pl-11 pr-11`} />
-                        <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7b7e7f]">
+                        <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#939699]">
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                       <input type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={(event) => update("confirmPassword", event.target.value)} placeholder="Confirm password" className={fieldClass} aria-label="Confirm password" />
-                      <p className="text-[11px] leading-5 text-[#8a8d8e]">At least 8 characters, including uppercase, lowercase, a number and a symbol.</p>
-                      <button type="button" onClick={next} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026]">
+                      <p className="text-[11px] leading-5 text-[#939699]">At least 8 characters, including uppercase, lowercase, a number and a symbol.</p>
+                      <button type="button" onClick={next} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#b20024]">
                         Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
@@ -205,16 +221,16 @@ export default function RegisterPage() {
                     <div className="space-y-4">
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="relative">
-                          <UserRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                          <UserRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" aria-hidden="true" />
                           <input autoComplete="given-name" value={form.firstName} onChange={(event) => update("firstName", event.target.value)} placeholder="First name" className={`${fieldClass} pl-11`} aria-label="First name" />
                         </div>
                         <input autoComplete="family-name" value={form.lastName} onChange={(event) => update("lastName", event.target.value)} placeholder="Last name" className={fieldClass} aria-label="Last name" />
                       </div>
                       <div className="relative">
-                        <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                        <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" aria-hidden="true" />
                         <input type="tel" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} placeholder="Mobile number" className={`${fieldClass} pl-11`} aria-label="Mobile number" />
                       </div>
-                      <button type="button" onClick={next} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026]">
+                      <button type="button" onClick={next} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#b20024]">
                         Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
@@ -228,7 +244,7 @@ export default function RegisterPage() {
                           {option}
                         </label>
                       ))}
-                      <button type="button" onClick={next} className="mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026]">
+                      <button type="button" onClick={next} className="mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#b20024]">
                         Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
@@ -236,7 +252,7 @@ export default function RegisterPage() {
 
                   {step === 5 && (
                     <form onSubmit={submit} className="space-y-5">
-                      <dl className="grid gap-3 rounded-[4px] border border-[#eeeae4] bg-[#faf9f7] p-5 text-[13px] sm:grid-cols-2">
+                      <dl className="grid gap-3 rounded-[4px] border border-[#eef0f1] bg-[#f9f9f9] p-5 text-[13px] sm:grid-cols-2">
                         {([
                           ["Name", `${form.firstName} ${form.lastName}`],
                           ["Country", form.country],
@@ -244,7 +260,7 @@ export default function RegisterPage() {
                           ["Mobile", form.phone],
                         ] as const).map(([label, value]) => (
                           <div key={label}>
-                            <dt className="text-[10px] font-extrabold uppercase tracking-[.12em] text-[#8a8d8e]">{label}</dt>
+                            <dt className="text-[14px] font-medium text-[#939699]">{label}</dt>
                             <dd className="mt-0.5 break-all font-semibold">{value}</dd>
                           </div>
                         ))}
@@ -255,24 +271,30 @@ export default function RegisterPage() {
                       </label>
                       <label className="flex gap-3 text-[12.5px] leading-6">
                         <input type="checkbox" checked={form.marketing} onChange={(event) => update("marketing", event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#e4002e]" />
-                        <span>Send me market analysis and product updates. <span className="text-[#9a9d9e]">Optional</span></span>
+                        <span>Send me market analysis and product updates. <span className="text-[#939699]">Optional</span></span>
                       </label>
-                      <button type="submit" disabled={loading} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026] disabled:opacity-60">
+                      <button type="submit" disabled={loading} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#b20024] disabled:opacity-60">
                         {loading ? "Creating your account" : "Create account"}{!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                       </button>
                     </form>
                   )}
 
-                  <div className="mt-7 border-t border-[#eeeae4] pt-6">
-                    <a href="/api/auth/google/start/" className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[4px] border border-[#d3d1cc] text-[13px] font-semibold transition hover:bg-[#faf9f7]">
-                      <GoogleGlyph /> Sign up with Google
-                    </a>
-                    <p className="mt-4 text-[11.5px] leading-5 text-[#8a8d8e]">
+                  <div className="mt-7 border-t border-[#eef0f1] pt-6">
+                    {googleReady === false ? (
+                      <div className="rounded-[6px] border border-[#eef0f1] bg-[#f9f9f9] px-4 py-3 text-[12px] leading-5 text-[#54595e]">
+                        Google sign-up is not configured on this deployment. It needs <code className="rounded bg-white px-1">GOOGLE_CLIENT_ID</code> and <code className="rounded bg-white px-1">GOOGLE_CLIENT_SECRET</code>. Continue with the form above.
+                      </div>
+                    ) : (
+                      <a href="/api/auth/google/start/" className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[4px] border border-[#c4c8cc] text-[13px] font-semibold transition hover:bg-[#f9f9f9]">
+                        <GoogleGlyph /> Sign up with Google
+                      </a>
+                    )}
+                    <p className="mt-4 text-[11.5px] leading-5 text-[#939699]">
                       Already a client? <Link href="/login/" className="font-bold text-[#e4002e] underline">Log in here</Link>
                     </p>
                   </div>
 
-                  <p className="mt-5 text-[10.5px] leading-5 text-[#a3a6a7]">
+                  <p className="mt-5 text-[10.5px] leading-5 text-[#939699]">
                     Your capital is at risk. Over-the-counter derivatives are leveraged products and you may lose substantially more than your initial investment.
                   </p>
                 </div>
@@ -281,14 +303,14 @@ export default function RegisterPage() {
               {/* image card with the reference's 45° cut corner */}
               <aside className="relative hidden min-h-[520px] overflow-hidden bg-[#dee5ec] lg:block" style={{ clipPath: "polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 0 100%)" }}>
                 <img src="/media/axi/auth/signup-card.jpg" alt="" className="h-full w-full object-cover object-[50%_35%]" />
-                <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b0b0c]/25 to-transparent" aria-hidden="true" />
+                <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#090a0d]/25 to-transparent" aria-hidden="true" />
               </aside>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#6c6f70]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#54595e]">
             <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#0f9d58]" aria-hidden="true" /> Encrypted application · Step {step} of {STEPS.length}: {STEPS[step - 1]}</span>
-            <Link href="/legal/#privacy" className="hover:text-[#17191a]">How we handle your data</Link>
+            <Link href="/legal/#privacy" className="hover:text-[#131315]">How we handle your data</Link>
           </div>
         </div>
       </div>

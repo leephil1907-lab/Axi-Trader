@@ -86,19 +86,19 @@ function MarketsInner() {
 
   return (
     <PublicPage active="Trade">
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
           <Kicker>Markets</Kicker>
           <div className="mt-4 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div>
-              <h1 className="text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Markets you can trade here.</h1>
-              <p className="mt-3 max-w-[640px] text-[14px] leading-7 text-[#54585a]">
+              <h1 className="text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Markets you can trade here.</h1>
+              <p className="mt-3 max-w-[640px] text-[14px] leading-7 text-[#54595e]">
                 Prices stream from the connected market data provider. If the provider is unavailable the table says so rather than showing stale or invented numbers.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Link href="/pricing/" className="rounded-[3px] border border-[#d8d5cf] px-4 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] hover:border-[#17191a]">Spreads & fees</Link>
-              <button type="button" onClick={() => void refresh()} aria-label="Refresh prices" className="rounded-[3px] border border-[#d8d5cf] p-3 hover:border-[#17191a]">
+              <Link href="/pricing/" className="rounded-[3px] border border-[#c4c8cc] px-4 py-3 text-[14px] font-medium hover:border-[#131315]">Spreads & fees</Link>
+              <button type="button" onClick={() => void refresh()} aria-label="Refresh prices" className="rounded-[3px] border border-[#c4c8cc] p-3 hover:border-[#131315]">
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               </button>
             </div>
@@ -115,7 +115,7 @@ function MarketsInner() {
                   disabled={disabled}
                   onClick={() => setFilter(item.id)}
                   className={`rounded-[3px] border px-3.5 py-2 text-[11px] font-bold transition ${
-                    filter === item.id ? "border-[#e4002e] bg-[#e4002e] text-white" : disabled ? "border-[#eeeae4] text-[#b4b6b6]" : "border-[#d8d5cf] text-[#26282a] hover:border-[#17191a]"
+                    filter === item.id ? "border-[#e4002e] bg-[#e4002e] text-white" : disabled ? "border-[#eef0f1] text-[#b4b6b6]" : "border-[#c4c8cc] text-[#242528] hover:border-[#131315]"
                   }`}
                 >
                   {item.label} {live && <span className="ml-1 opacity-60">{count}</span>}
@@ -126,15 +126,15 @@ function MarketsInner() {
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <div className="relative w-full sm:max-w-[320px]">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8d8e]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search instrument or name"
-                className="h-11 w-full rounded-[3px] border border-[#d8d5cf] bg-white pl-9 pr-3 text-[13px] outline-none focus:border-[#e4002e]"
+                className="h-11 w-full rounded-[3px] border border-[#c4c8cc] bg-white pl-9 pr-3 text-[13px] outline-none focus:border-[#e4002e]"
               />
             </div>
-            <p className="flex items-center gap-2 text-[11px] text-[#54585a]">
+            <p className="flex items-center gap-2 text-[11px] text-[#54595e]">
               {live ? (
                 <>
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0f9d58]" />
@@ -144,9 +144,9 @@ function MarketsInner() {
             </p>
           </div>
 
-          {watchError && <p className="mt-3 text-[12px] font-semibold text-[#d31c2b]">{watchError}</p>}
+          {watchError && <p className="mt-3 text-[12px] font-semibold text-[#e4002e]">{watchError}</p>}
           {!signedIn && (
-            <p className="mt-3 text-[12px] text-[#54585a]">
+            <p className="mt-3 text-[12px] text-[#54595e]">
               <Link href="/login/?redirect=/markets/" className="font-bold text-[#e4002e] hover:underline">Sign in</Link> to save instruments to your account watchlist.
             </p>
           )}
@@ -154,8 +154,8 @@ function MarketsInner() {
       </section>
 
       <section className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-[5px] border border-[#e5e3df]">
-          <div className="grid grid-cols-[1.6fr_repeat(3,1fr)_44px] gap-2 border-b border-[#e5e3df] bg-[#faf9f7] px-4 py-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#54585a]">
+        <div className="overflow-hidden rounded-[5px] border border-[#eef0f1]">
+          <div className="grid grid-cols-[1.6fr_repeat(3,1fr)_44px] gap-2 border-b border-[#eef0f1] bg-[#f9f9f9] px-4 py-3 text-[14px] font-medium text-[#54595e]">
             <span>Instrument</span>
             <span className="text-right">Price</span>
             <span className="text-right">Change</span>
@@ -166,18 +166,18 @@ function MarketsInner() {
           {!live && !loading && (
             <div className="px-6 py-14 text-center">
               <h2 className="text-[17px] font-extrabold">Live market data is unavailable</h2>
-              <p className="mx-auto mt-2 max-w-md text-[13px] text-[#54585a]">{error || "The market data provider did not respond."}</p>
-              <button type="button" onClick={() => void refresh()} className="mt-5 rounded-[3px] bg-[#17191a] px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] text-white">Try again</button>
+              <p className="mx-auto mt-2 max-w-md text-[13px] text-[#54595e]">{error || "The market data provider did not respond."}</p>
+              <button type="button" onClick={() => void refresh()} className="mt-5 rounded-[6px] bg-[#131315] px-5 py-3 text-[14px] font-medium text-white">Try again</button>
             </div>
           )}
 
-          {loading && quotes.length === 0 && <div className="px-6 py-14 text-center text-[13px] text-[#54585a]">Loading instruments…</div>}
+          {loading && quotes.length === 0 && <div className="px-6 py-14 text-center text-[13px] text-[#54595e]">Loading instruments…</div>}
 
           {rows.map((quote) => {
             const up = quote.changePercent >= 0;
             const saved = watchlist.includes(quote.symbol);
             return (
-              <div key={quote.symbol} className="grid grid-cols-[1.6fr_repeat(3,1fr)_44px] items-center gap-2 border-b border-[#eeeae4] px-4 py-3.5 last:border-0 hover:bg-[#faf9f7]">
+              <div key={quote.symbol} className="grid grid-cols-[1.6fr_repeat(3,1fr)_44px] items-center gap-2 border-b border-[#eef0f1] px-4 py-3.5 last:border-0 hover:bg-[#f9f9f9]">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <button type="button" onClick={() => void toggleWatch(quote.symbol)} aria-label={`${saved ? "Remove" : "Add"} ${quote.symbol} ${saved ? "from" : "to"} watchlist`} className={saved ? "text-[#e4002e]" : "text-[#c3c5c5] hover:text-[#e4002e]"}>
                     <Star className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
@@ -185,18 +185,18 @@ function MarketsInner() {
                   <AssetIcon symbol={quote.symbol} size={28} />
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-extrabold">{quote.symbol}</p>
-                    <p className="truncate text-[10px] text-[#8a8d8e]">{quote.name} · {CATEGORY_LABELS[categoryOf(quote.symbol)]}</p>
+                    <p className="truncate text-[10px] text-[#939699]">{quote.name} · {CATEGORY_LABELS[categoryOf(quote.symbol)]}</p>
                   </div>
                 </div>
                 <span className="text-right font-mono text-[13px] font-semibold tabular-nums">{fmt(quote.price)}</span>
-                <span className={`text-right font-mono text-[12px] font-semibold tabular-nums ${up ? "text-[#0f9d58]" : "text-[#d31c2b]"}`}>
+                <span className={`text-right font-mono text-[12px] font-semibold tabular-nums ${up ? "text-[#0f9d58]" : "text-[#e4002e]"}`}>
                   {up ? "+" : ""}{quote.change.toFixed(quote.price >= 100 ? 2 : 5)}
                 </span>
-                <span className={`flex items-center justify-end gap-1 text-right font-mono text-[12px] font-bold tabular-nums ${up ? "text-[#0f9d58]" : "text-[#d31c2b]"}`}>
+                <span className={`flex items-center justify-end gap-1 text-right font-mono text-[12px] font-bold tabular-nums ${up ? "text-[#0f9d58]" : "text-[#e4002e]"}`}>
                   {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                   {up ? "+" : ""}{quote.changePercent.toFixed(2)}%
                 </span>
-                <Link href={`/trading/?symbol=${encodeURIComponent(quote.symbol)}`} aria-label={`Trade ${quote.symbol}`} className="grid place-items-center rounded-[3px] p-2 text-[#8a8d8e] hover:bg-[#f0ede7] hover:text-[#e4002e]">
+                <Link href={`/trading/?symbol=${encodeURIComponent(quote.symbol)}`} aria-label={`Trade ${quote.symbol}`} className="grid place-items-center rounded-[3px] p-2 text-[#939699] hover:bg-[#eef0f1] hover:text-[#e4002e]">
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -204,11 +204,11 @@ function MarketsInner() {
           })}
 
           {live && rows.length === 0 && (
-            <div className="px-6 py-14 text-center text-[13px] text-[#54585a]">No instruments match that search in this asset class.</div>
+            <div className="px-6 py-14 text-center text-[13px] text-[#54595e]">No instruments match that search in this asset class.</div>
           )}
         </div>
 
-        <p className="mt-4 text-[11px] leading-5 text-[#8a8d8e]">
+        <p className="mt-4 text-[11px] leading-5 text-[#939699]">
           Prices are indicative quotes from the market data provider and may differ from the executable price of a connected broker. Trading is only available once a broker execution gateway is configured and your identity is verified.
         </p>
       </section>

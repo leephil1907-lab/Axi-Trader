@@ -99,7 +99,7 @@ const CRYPTO_GLYPH: Record<string, string> = {
 
 function CryptoMark({ asset, size }: { asset: string; size: number }) {
   const code = asset.trim().toUpperCase();
-  const color = CRYPTO_COLORS[code] || "#17191a";
+  const color = CRYPTO_COLORS[code] || "#131315";
   if (code === "ETH") {
     return <span className="grid place-items-center rounded-full bg-[#eef0fe]" style={{ width: size, height: size }}><EthGlyph size={size} /></span>;
   }
@@ -148,7 +148,7 @@ export function BrandMark({ method, size = 40 }: { method: BrandMethod; size?: n
   if (kind === "skrill") return <SkrillMark size={size} />;
   if (kind === "neteller") return <NetellerMark size={size} />;
   if (kind.startsWith("crypto:")) return <CryptoMark asset={kind.slice(7)} size={size} />;
-  const iconCls = "text-[#17191a]";
+  const iconCls = "text-[#131315]";
   if (kind === "card") return <CreditCard size={size * 0.55} className={iconCls} />;
   if (kind === "bank") return <Landmark size={size * 0.55} className={iconCls} />;
   return <Wallet size={size * 0.55} className={iconCls} />;

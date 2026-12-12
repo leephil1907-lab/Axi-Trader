@@ -56,7 +56,7 @@ export default function HeroVideo({
   }, [reduced]);
 
   return (
-    <div ref={ref} className={`relative overflow-hidden bg-[#0b0b0c] ${className}`}>
+    <div ref={ref} className={`relative overflow-hidden bg-[#090a0d] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={poster} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
       {visible && !reduced && (

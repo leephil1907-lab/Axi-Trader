@@ -61,7 +61,7 @@ export default function AssetIcon({ symbol, size = 32, className = "" }: AssetIc
     if (symbol.includes("XRP")) return "#23292F";
     if (symbol.includes("SOL")) return "#14F195";
     if (symbol.includes("XAU")) return "#B08D2E";
-    if (symbol.includes("XAG")) return "#8A8D8E";
+    if (symbol.includes("XAG")) return "#939699";
     if (/OIL|BRENT|NATGAS/.test(symbol)) return "#1A1A1A";
     if (/US30|US500|NAS/.test(symbol)) return "#1A1A1A";
     if (symbol.includes("UK100")) return "#012169";
@@ -73,7 +73,7 @@ export default function AssetIcon({ symbol, size = 32, className = "" }: AssetIc
     if (symbol.includes("AUD")) return "#1B3A6B";
     if (symbol.includes("CAD")) return "#C8102E";
     if (symbol.includes("CHF")) return "#DA291C";
-    return "#D31C2B";
+    return "#e4002e";
   })();
 
   return (

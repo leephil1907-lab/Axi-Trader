@@ -47,11 +47,11 @@ const STEPS = [
 export default function GettingStartedPage() {
   return (
     <PublicPage>
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Getting started</Kicker>
-          <h1 className="mt-4 max-w-[820px] text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Four steps, and what each one actually needs.</h1>
-          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 max-w-[820px] text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Four steps, and what each one actually needs.</h1>
+          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
             These are the same gates the server enforces. Each step below says what you provide, who reviews it and what unlocks when it is done.
           </p>
         </div>
@@ -60,23 +60,23 @@ export default function GettingStartedPage() {
       <section className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-4 md:grid-cols-2">
           {STEPS.map((step) => (
-            <article key={step.n} className="flex flex-col rounded-[5px] border border-[#e5e3df] p-6">
+            <article key={step.n} className="flex flex-col rounded-[5px] border border-[#eef0f1] p-6">
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-[26px] font-extrabold text-[#e4002e]">{step.n}</span>
                 <h2 className="text-[19px] font-extrabold tracking-[-.01em]">{step.title}</h2>
               </div>
-              <p className="mt-3 text-[12.5px] leading-6 text-[#54585a]">{step.body}</p>
+              <p className="mt-3 text-[12.5px] leading-6 text-[#54595e]">{step.body}</p>
               <ul className="mt-4 space-y-1.5">
-                {step.detail.map((item) => <li key={item} className="text-[11.5px] leading-5 text-[#8a8d8e]">· {item}</li>)}
+                {step.detail.map((item) => <li key={item} className="text-[11.5px] leading-5 text-[#939699]">· {item}</li>)}
               </ul>
-              <Link href={step.href} className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">
+              <Link href={step.href} className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#e4002e]">
                 {step.cta} <ArrowRight className="h-3 w-3" />
               </Link>
             </article>
           ))}
         </div>
 
-        <div className="mt-8 rounded-[5px] border border-[#e5e3df] bg-[#faf9f7] p-6">
+        <div className="mt-8 rounded-[5px] border border-[#eef0f1] bg-[#f9f9f9] p-6">
           <h2 className="text-[16px] font-extrabold">What you will need</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {[
@@ -86,13 +86,13 @@ export default function GettingStartedPage() {
             ].map(([title, body]) => (
               <div key={title}>
                 <p className="text-[12.5px] font-extrabold">{title}</p>
-                <p className="mt-1.5 text-[11.5px] leading-5 text-[#54585a]">{body}</p>
+                <p className="mt-1.5 text-[11.5px] leading-5 text-[#54595e]">{body}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <p className="mt-6 text-[11px] leading-6 text-[#8a8d8e]">
+        <p className="mt-6 text-[11px] leading-6 text-[#939699]">
           Trading leveraged products carries a high risk of loss. Read the <Link href="/legal/#risk" className="font-bold text-[#e4002e]">risk disclosure</Link> before applying.
         </p>
       </section>

@@ -80,7 +80,7 @@ export default function LiveChatBot() {
       {/* Chat Button */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-[100] w-14 h-14 rounded-full bg-[#D31C2B] text-white shadow-2xl flex items-center justify-center hover:bg-[#B91623] transition-colors"
+        className="fixed bottom-6 right-6 z-[100] w-14 h-14 rounded-full bg-[#e4002e] text-white shadow-2xl flex items-center justify-center hover:bg-[#B91623] transition-colors"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -99,7 +99,7 @@ export default function LiveChatBot() {
           >
             {/* Header */}
             <div className="bg-[#1A1A1A] px-5 py-4 flex items-center gap-3 shrink-0">
-              <div className="w-10 h-10 rounded-full bg-[#D31C2B] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-[#e4002e] flex items-center justify-center">
                 <Bot size={20} className="text-white" />
               </div>
               <div className="flex-1">
@@ -117,17 +117,17 @@ export default function LiveChatBot() {
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-hide">
               {messages.map((msg) => (
                 <div key={msg.id} className={`flex gap-2 ${msg.sender === "user" ? "flex-row-reverse" : ""}`}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${msg.sender === "bot" ? "bg-[#D31C2B]" : "bg-[#1A1A1A]"}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${msg.sender === "bot" ? "bg-[#e4002e]" : "bg-[#1A1A1A]"}`}>
                     {msg.sender === "bot" ? <Bot size={14} className="text-white" /> : <User size={14} className="text-white" />}
                   </div>
-                  <div className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${msg.sender === "bot" ? "bg-[#F5F2ED] text-[#1A1A1A] rounded-tl-sm" : "bg-[#D31C2B] text-white rounded-tr-sm"}`}>
+                  <div className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${msg.sender === "bot" ? "bg-[#F5F2ED] text-[#1A1A1A] rounded-tl-sm" : "bg-[#e4002e] text-white rounded-tr-sm"}`}>
                     {msg.text}
                   </div>
                 </div>
               ))}
               {isTyping && (
                 <div className="flex gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[#D31C2B] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-[#e4002e] flex items-center justify-center shrink-0">
                     <Bot size={14} className="text-white" />
                   </div>
                   <div className="bg-[#F5F2ED] rounded-2xl rounded-tl-sm px-4 py-3">
@@ -148,7 +148,7 @@ export default function LiveChatBot() {
                   <button
                     key={reply}
                     onClick={() => handleQuickReply(reply)}
-                    className="px-3 py-1.5 bg-[#F5F2ED] rounded-full text-xs text-[#1A1A1A] font-medium whitespace-nowrap hover:bg-[#D31C2B] hover:text-white transition-colors"
+                    className="px-3 py-1.5 bg-[#F5F2ED] rounded-full text-xs text-[#1A1A1A] font-medium whitespace-nowrap hover:bg-[#e4002e] hover:text-white transition-colors"
                   >
                     {reply}
                   </button>
@@ -164,13 +164,13 @@ export default function LiveChatBot() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
                 placeholder="Type your message..."
-                className="flex-1 px-4 py-2.5 bg-[#F5F2ED] rounded-xl text-sm text-[#1A1A1A] outline-none focus:ring-2 focus:ring-[#D31C2B]/20"
+                className="flex-1 px-4 py-2.5 bg-[#F5F2ED] rounded-xl text-sm text-[#1A1A1A] outline-none focus:ring-2 focus:ring-[#e4002e]/20"
               />
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={handleSend}
                 disabled={!input.trim()}
-                className="w-10 h-10 rounded-xl bg-[#D31C2B] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-xl bg-[#e4002e] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Send size={16} />
               </motion.button>
@@ -180,7 +180,7 @@ export default function LiveChatBot() {
             <div className="px-4 py-2 bg-[#F5F2ED] text-center shrink-0">
               <p className="text-[10px] text-[#9B9590]">
                 Need more help?{" "}
-                <Link href="/helpcenter/" className="text-[#D31C2B] font-bold">
+                <Link href="/helpcenter/" className="text-[#e4002e] font-bold">
                   Visit the Help Center
                 </Link>
               </p>

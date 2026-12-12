@@ -51,9 +51,9 @@ export type EmailSpec = {
 
 const BRAND = "AxiTrades";
 const RED = "#e4002e";
-const INK = "#0b0b0c";
+const INK = "#090a0d";
 const MUTED = "#6d6d6f";
-const CREAM = "#faf9f7";
+const CREAM = "#f9f9f9";
 const LINE = "#eeebe6";
 
 export function escapeHtml(value: string): string {
@@ -84,7 +84,7 @@ function ctaButton(label: string, path: string): string {
 function ghostButton(label: string, path: string): string {
   const href = absolute(path);
   if (!href) return "";
-  return `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 0 4px;padding:13px 22px;border:1px solid #d8d5cf;border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:${INK};text-decoration:none">${escapeHtml(label)}</a>`;
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 0 4px;padding:13px 22px;border:1px solid #c4c8cc;border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:${INK};text-decoration:none">${escapeHtml(label)}</a>`;
 }
 
 function logo(): string {
@@ -140,9 +140,9 @@ function receivingTable(rows: Array<[string, string]>): string {
 
 export function renderEmail(spec: EmailSpec): string {
   const greeting = spec.firstName ? `Hello ${escapeHtml(spec.firstName)},` : "Hello,";
-  const bodyHtml = spec.body ? `<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.72;color:#3f4244">${escapeHtml(spec.body)}</p>` : "";
+  const bodyHtml = spec.body ? `<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.72;color:#393b40">${escapeHtml(spec.body)}</p>` : "";
   const noteHtml = spec.note
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;background:${CREAM};border-left:3px solid ${RED};border-radius:0 4px 4px 0"><tr><td style="padding:14px 16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#54585a">${escapeHtml(spec.note)}</td></tr></table>`
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;background:${CREAM};border-left:3px solid ${RED};border-radius:0 4px 4px 0"><tr><td style="padding:14px 16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#54595e">${escapeHtml(spec.note)}</td></tr></table>`
     : "";
 
   return `<!doctype html>
@@ -166,7 +166,7 @@ export function renderEmail(spec: EmailSpec): string {
     <tr><td style="padding:24px 30px 20px;border-bottom:1px solid ${LINE}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td align="left" style="vertical-align:middle">${logo()}</td>
-        <td align="right" style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9a9d9e">${escapeHtml(spec.eyebrow)}</td>
+        <td align="right" style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#939699">${escapeHtml(spec.eyebrow)}</td>
       </tr></table>
     </td></tr>
 
@@ -179,21 +179,21 @@ export function renderEmail(spec: EmailSpec): string {
     <!-- body -->
     <tr><td style="padding:32px 30px 6px">
       <p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.72;color:${INK};font-weight:700">${greeting}</p>
-      <p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.72;color:#3f4244">${escapeHtml(spec.intro)}</p>
+      <p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.72;color:#393b40">${escapeHtml(spec.intro)}</p>
       ${bodyHtml}
       ${spec.rows && spec.rows.length ? detailTable(spec.rows) : ""}
       ${spec.code ? codeBlock(spec.code) : ""}
       ${spec.cta ? ctaButton(spec.cta.label, spec.cta.path) : ""}
       ${spec.secondaryCta ? `<p style="margin:10px 0 0">${ghostButton(spec.secondaryCta.label, spec.secondaryCta.path)}</p>` : ""}
       ${noteHtml}
-      <p style="margin:26px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.75;color:#9a9d9e">
+      <p style="margin:26px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.75;color:#939699">
         ${BRAND} will never ask you for your password, one-time codes, or wallet private keys by email. If you did not expect this message, contact support before acting on it.
       </p>
     </td></tr>
 
     <tr><td style="padding:26px 30px 30px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE}"><tr>
-        <td style="padding-top:16px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7;color:#9a9d9e">
+        <td style="padding-top:16px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7;color:#939699">
           Need help? Reply to this message or contact support from your account.
         </td>
       </tr></table>

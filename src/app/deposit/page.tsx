@@ -222,7 +222,7 @@ export default function DepositPage() {
             It is <strong>pending</strong>. Your balance has not changed and will not change until the payment is
             verified and reviewed.
           </p>
-          <Link href="/dashboard/" className="mt-6 inline-flex rounded-xl bg-[#171717] px-5 py-3 font-bold text-white">
+          <Link href="/dashboard/" className="mt-6 inline-flex rounded-xl bg-[#131315] px-5 py-3 font-bold text-white">
             Back to dashboard
           </Link>
         </div>
@@ -231,7 +231,7 @@ export default function DepositPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f5f1] text-[#171717]">
+    <div className="min-h-screen bg-[#f7f5f1] text-[#131315]">
       <header className="sticky top-0 z-50 border-b border-[#e5e1da] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
           <Link href="/dashboard/" className="rounded-lg p-2 hover:bg-[#f3f0eb]" aria-label="Back to dashboard"><ArrowLeft size={19} /></Link>
@@ -253,7 +253,7 @@ export default function DepositPage() {
               </div>
               <span className="text-xs font-bold text-[#817b74]">{countryName(country)}</span>
             </div>
-            <div className="mt-5 h-1.5 rounded-full bg-[#eeeae4]">
+            <div className="mt-5 h-1.5 rounded-full bg-[#eef0f1]">
               <div className="h-full rounded-full bg-[#e4002e] transition-all" style={{ width: `${step * 25}%` }} />
             </div>
           </div>
@@ -271,7 +271,7 @@ export default function DepositPage() {
                   </button>
                   {countryOpen && (
                     <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-2xl border border-[#e5e1da] bg-white shadow-xl">
-                      <div className="border-b border-[#eeeae4] p-3">
+                      <div className="border-b border-[#eef0f1] p-3">
                         <input autoFocus value={countrySearch} onChange={(e) => setCountrySearch(e.target.value)} placeholder="Search country or region" className="w-full rounded-lg border border-[#dcd7d0] px-3 py-2.5 outline-none focus:border-[#e4002e]" />
                       </div>
                       <div className="max-h-80 overflow-y-auto p-2">
@@ -286,7 +286,7 @@ export default function DepositPage() {
                   )}
                 </div>
                 <p className="mt-2 text-xs text-[#817b74]">Methods are filtered by your region and the payment configuration enabled for it.</p>
-                <button disabled={loading} onClick={() => setStep(2)} className="mt-5 w-full rounded-xl bg-[#171717] py-3.5 font-bold text-white disabled:opacity-50">
+                <button disabled={loading} onClick={() => setStep(2)} className="mt-5 w-full rounded-xl bg-[#131315] py-3.5 font-bold text-white disabled:opacity-50">
                   Continue <ArrowRight size={16} className="inline" />
                 </button>
               </div>
@@ -324,7 +324,7 @@ export default function DepositPage() {
                 )}
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setStep(1)} className="rounded-xl border px-5 py-3 font-bold">Back</button>
-                  <button disabled={!method} onClick={() => setStep(3)} className="flex-1 rounded-xl bg-[#171717] py-3 font-bold text-white disabled:opacity-50">Continue</button>
+                  <button disabled={!method} onClick={() => setStep(3)} className="flex-1 rounded-xl bg-[#131315] py-3 font-bold text-white disabled:opacity-50">Continue</button>
                 </div>
               </div>
             )}
@@ -351,7 +351,7 @@ export default function DepositPage() {
                 )}
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setStep(2)} className="rounded-xl border px-5 py-3 font-bold">Back</button>
-                  <button disabled={!Number.isFinite(value) || value <= 0} onClick={() => setStep(4)} className="flex-1 rounded-xl bg-[#171717] py-3 font-bold text-white disabled:opacity-50">Review</button>
+                  <button disabled={!Number.isFinite(value) || value <= 0} onClick={() => setStep(4)} className="flex-1 rounded-xl bg-[#131315] py-3 font-bold text-white disabled:opacity-50">Review</button>
                 </div>
               </div>
             )}
@@ -395,7 +395,7 @@ export default function DepositPage() {
                         </div>
                         <div className="mt-3 flex gap-2">
                           <code className="flex-1 break-all rounded-lg border bg-white p-3 text-xs">{method.walletAddress}</code>
-                          <button onClick={() => void copy(method.walletAddress!)} aria-label="Copy wallet address" className="flex items-center gap-1.5 rounded-lg bg-[#171717] px-4 text-xs font-bold text-white"><Copy size={14} /> Copy</button>
+                          <button onClick={() => void copy(method.walletAddress!)} aria-label="Copy wallet address" className="flex items-center gap-1.5 rounded-lg bg-[#131315] px-4 text-xs font-bold text-white"><Copy size={14} /> Copy</button>
                         </div>
                       </>
                     ) : (
@@ -431,7 +431,7 @@ export default function DepositPage() {
 
                     {!issued && (
                       <>
-                        <button onClick={() => void requestDetails()} disabled={requesting} className="mt-3 flex items-center gap-2 rounded-lg bg-[#171717] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+                        <button onClick={() => void requestDetails()} disabled={requesting} className="mt-3 flex items-center gap-2 rounded-lg bg-[#131315] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">
                           {requesting ? <Loader2 size={14} className="animate-spin" /> : <Clock3 size={14} />} Request deposit details
                         </button>
                         {requestMessage && <p className="mt-2 text-xs text-[#6d6963]">{requestMessage}</p>}
@@ -485,7 +485,7 @@ export default function DepositPage() {
                     <div className="flex items-center gap-2"><BrandMark method={method} size={26} /><b className="text-sm">Pay with {method.name}</b></div>
                     <div className="mt-3 flex gap-2">
                       <code className="flex-1 break-all rounded-lg border bg-white p-3 text-xs">{method.payeeAccount}</code>
-                      <button onClick={() => void copy(String(method.payeeAccount))} aria-label="Copy recipient account" className="flex items-center gap-1.5 rounded-lg bg-[#171717] px-4 text-xs font-bold text-white"><Copy size={14} /> Copy</button>
+                      <button onClick={() => void copy(String(method.payeeAccount))} aria-label="Copy recipient account" className="flex items-center gap-1.5 rounded-lg bg-[#131315] px-4 text-xs font-bold text-white"><Copy size={14} /> Copy</button>
                     </div>
                     {method.payeeName && <p className="mt-2 text-xs"><b>Account name:</b> {method.payeeName}</p>}
                   </div>
@@ -517,9 +517,9 @@ export default function DepositPage() {
           <section className="rounded-3xl border border-[#e5e1da] bg-white p-5">
             <h2 className="text-sm font-black">How crediting works</h2>
             <ol className="mt-3 space-y-3 text-xs text-[#6d6963]">
-              <li><b className="text-[#171717]">1. Submit.</b> Your request is stored as pending. Balance unchanged.</li>
-              <li><b className="text-[#171717]">2. Verify.</b> The payment provider confirms a card, or an operator checks the transfer.</li>
-              <li><b className="text-[#171717]">3. Credit.</b> Balance updates once, with an audit record. Repeat approvals do nothing.</li>
+              <li><b className="text-[#131315]">1. Submit.</b> Your request is stored as pending. Balance unchanged.</li>
+              <li><b className="text-[#131315]">2. Verify.</b> The payment provider confirms a card, or an operator checks the transfer.</li>
+              <li><b className="text-[#131315]">3. Credit.</b> Balance updates once, with an audit record. Repeat approvals do nothing.</li>
             </ol>
           </section>
           <section className="rounded-3xl border border-[#e5e1da] bg-white p-5">

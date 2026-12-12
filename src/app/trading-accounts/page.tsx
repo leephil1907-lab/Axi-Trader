@@ -35,11 +35,11 @@ const SHARED = [
 export default function AccountTypesPage() {
   return (
     <PublicPage active="Pricing">
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Account types</Kicker>
-          <h1 className="mt-4 max-w-[820px] text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Two pricing models. One platform.</h1>
-          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 max-w-[820px] text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Two pricing models. One platform.</h1>
+          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
             The account type changes how you pay for execution, not what the platform does. Spreads and commission are set by
             the operating entity and the connected liquidity — this page describes the structure rather than quoting figures it
             cannot verify.
@@ -50,35 +50,35 @@ export default function AccountTypesPage() {
       <section className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-4 md:grid-cols-2">
           {ACCOUNTS.map((account) => (
-            <article key={account.name} className={`rounded-[5px] border p-7 ${account.highlight ? "border-[#17191a] bg-[#0b0b0c] text-white" : "border-[#e5e3df] bg-white"}`}>
-              <p className={`text-[10px] font-extrabold uppercase tracking-[.18em] ${account.highlight ? "text-white/45" : "text-[#8a8d8e]"}`}>{account.name}</p>
+            <article key={account.name} className={`rounded-[5px] border p-7 ${account.highlight ? "border-[#131315] bg-[#090a0d] text-white" : "border-[#eef0f1] bg-white"}`}>
+              <p className={`text-[10px] font-extrabold uppercase tracking-[.18em] ${account.highlight ? "text-white/45" : "text-[#939699]"}`}>{account.name}</p>
               <h2 className="mt-2 text-[26px] font-extrabold tracking-[-.03em]">{account.name}</h2>
-              <p className={`mt-1.5 text-[13px] ${account.highlight ? "text-white/60" : "text-[#54585a]"}`}>{account.tagline}</p>
+              <p className={`mt-1.5 text-[13px] ${account.highlight ? "text-white/60" : "text-[#54595e]"}`}>{account.tagline}</p>
               <ul className="mt-6 space-y-3">
                 {account.points.map((point) => (
                   <li key={point} className="flex gap-2.5 text-[12.5px] leading-6">
                     <Check className={`mt-0.5 h-4 w-4 shrink-0 ${account.highlight ? "text-[#f5c842]" : "text-[#0f9d58]"}`} />
-                    <span className={account.highlight ? "text-white/80" : "text-[#3f4244]"}>{point}</span>
+                    <span className={account.highlight ? "text-white/80" : "text-[#393b40]"}>{point}</span>
                   </li>
                 ))}
               </ul>
-              <Link href="/register/" className={`mt-7 inline-flex items-center gap-2 rounded-[3px] px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] ${account.highlight ? "bg-[#e4002e] text-white hover:bg-[#c00026]" : "bg-[#17191a] text-white hover:bg-[#000]"}`}>
+              <Link href="/register/" className={`mt-7 inline-flex items-center gap-2 rounded-[3px] px-5 py-3 text-[14px] font-medium ${account.highlight ? "bg-[#e4002e] text-white hover:bg-[#b20024]" : "bg-[#131315] text-white hover:bg-[#000]"}`}>
                 Open {account.name} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </article>
           ))}
         </div>
 
-        <div className="mt-8 rounded-[5px] border border-[#e5e3df] bg-[#faf9f7] p-6">
+        <div className="mt-8 rounded-[5px] border border-[#eef0f1] bg-[#f9f9f9] p-6">
           <h2 className="text-[16px] font-extrabold">What does not change between accounts</h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {SHARED.map((item) => (
-              <li key={item} className="flex gap-2.5 text-[12.5px] leading-6 text-[#54585a]"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0f9d58]" />{item}</li>
+              <li key={item} className="flex gap-2.5 text-[12.5px] leading-6 text-[#54595e]"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0f9d58]" />{item}</li>
             ))}
           </ul>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-4 text-[11px] font-extrabold uppercase tracking-[.12em]">
+        <div className="mt-6 flex flex-wrap items-center gap-4 text-[14px] font-medium">
           <Link href="/pricing/" className="text-[#e4002e]">Fees &amp; charges</Link>
           <Link href="/funding/" className="text-[#e4002e]">Payment methods</Link>
           <Link href="/trading-tools/" className="text-[#e4002e]">Trading tools</Link>

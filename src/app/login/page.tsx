@@ -34,12 +34,25 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [googleReady, setGoogleReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("error");
     if (code) setError(OAUTH_ERRORS[code] || "Sign-in could not be completed.");
+    let cancelled = false;
+    fetch("/api/auth/google/status/", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { configured: false }))
+      .then((data: { configured?: boolean }) => {
+        if (!cancelled) setGoogleReady(Boolean(data.configured));
+      })
+      .catch(() => {
+        if (!cancelled) setGoogleReady(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -69,10 +82,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-[#17191a]">
+    <main className="min-h-screen bg-white text-[#131315]">
       <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
         {/* editorial panel */}
-        <section className="relative hidden flex-col justify-between overflow-hidden bg-[#111314] p-12 lg:flex xl:p-16">
+        <section className="relative hidden flex-col justify-between overflow-hidden bg-[#090a0d] p-12 lg:flex xl:p-16">
           <div className="relative text-white"><AxiLogo href="/" className="h-[30px] w-auto" /></div>
           <div className="relative max-w-[520px] text-white">
             <span className="mb-6 block h-0 w-0 border-b-[8px] border-l-[13px] border-b-transparent border-l-[#e4002e]" aria-hidden="true" />
@@ -90,19 +103,19 @@ export default function LoginPage() {
 
         {/* form column */}
         <section className="flex min-h-screen flex-col bg-white">
-          <header className="flex h-[74px] items-center justify-between border-b border-[#e9e6e1] px-5 sm:px-8 lg:px-12">
-            <div className="text-[#17191a] lg:hidden"><AxiLogo href="/" className="h-[24px] w-auto" /></div>
+          <header className="flex h-[74px] items-center justify-between border-b border-[#eef0f1] px-5 sm:px-8 lg:px-12">
+            <div className="text-[#131315] lg:hidden"><AxiLogo href="/" className="h-[24px] w-auto" /></div>
             <span className="hidden lg:block" />
-            <p className="text-[12.5px] font-medium text-[#6c6f70]">
+            <p className="text-[12.5px] font-medium text-[#54595e]">
               New to Axi? <Link href="/register/" className="font-bold text-[#e4002e] hover:underline">Open an account</Link>
             </p>
           </header>
 
           <div className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8 lg:px-12">
             <div className="w-full max-w-[430px]">
-              <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a9d9e]">Client portal</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#939699]">Client portal</p>
               <h2 className="mt-3 text-[34px] font-normal leading-tight tracking-[-0.02em]">Login</h2>
-              <p className="mt-3 text-[13.5px] leading-6 text-[#6c6f70]">Sign in to continue to your trading account.</p>
+              <p className="mt-3 text-[13.5px] leading-6 text-[#54595e]">Sign in to continue to your trading account.</p>
 
               {error && (
                 <div role="alert" className="mt-6 flex gap-3 rounded-[4px] border border-[#efc5c8] bg-[#fff5f5] px-4 py-3 text-[12.5px] font-medium leading-5 text-[#9f1722]">
@@ -112,19 +125,19 @@ export default function LoginPage() {
 
               <form onSubmit={submit} className="mt-7 space-y-4">
                 <div>
-                  <label htmlFor="email" className="mb-2 block text-[11px] font-extrabold uppercase tracking-[.12em] text-[#54585a]">Email address</label>
+                  <label htmlFor="email" className="mb-2 block text-[14px] font-medium text-[#54595e]">Email address</label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
-                    <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="h-[52px] w-full rounded-[3px] border border-[#d3d1cc] bg-white pl-11 pr-4 text-[14px] outline-none transition focus:border-[#17191a] focus:ring-1 focus:ring-[#17191a]" />
+                    <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" aria-hidden="true" />
+                    <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="h-[52px] w-full rounded-[3px] border border-[#c4c8cc] bg-white pl-11 pr-4 text-[14px] outline-none transition focus:border-[#131315] focus:ring-1 focus:ring-[#131315]" />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="password" className="mb-2 block text-[11px] font-extrabold uppercase tracking-[.12em] text-[#54585a]">Password</label>
+                  <label htmlFor="password" className="mb-2 block text-[14px] font-medium text-[#54595e]">Password</label>
                   <div className="relative">
-                    <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
-                    <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" className="h-[52px] w-full rounded-[3px] border border-[#d3d1cc] bg-white pl-11 pr-11 text-[14px] outline-none transition focus:border-[#17191a] focus:ring-1 focus:ring-[#17191a]" />
-                    <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7b7e7f]">
+                    <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" aria-hidden="true" />
+                    <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" className="h-[52px] w-full rounded-[3px] border border-[#c4c8cc] bg-white pl-11 pr-11 text-[14px] outline-none transition focus:border-[#131315] focus:ring-1 focus:ring-[#131315]" />
+                    <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#939699]">
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
@@ -134,29 +147,31 @@ export default function LoginPage() {
                   <Link href="/forgot-password/" className="text-[12px] font-bold text-[#e4002e] hover:underline">Forgot password?</Link>
                 </div>
 
-                <button type="submit" disabled={loading} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[3px] bg-[#e4002e] text-[11.5px] font-extrabold uppercase tracking-[.14em] text-white transition hover:bg-[#c00026] disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={loading} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#e4002e] text-[14px] font-medium text-white transition hover:bg-[#b20024] disabled:cursor-not-allowed disabled:opacity-60">
                   {loading ? "Signing in" : "Sign in"}{!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 </button>
               </form>
 
               <div className="my-7 flex items-center gap-4">
-                <span className="h-px flex-1 bg-[#e9e6e1]" />
-                <span className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#9a9d9e]">or</span>
-                <span className="h-px flex-1 bg-[#e9e6e1]" />
+                <span className="h-px flex-1 bg-[#eef0f1]" />
+                <span className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#939699]">or</span>
+                <span className="h-px flex-1 bg-[#eef0f1]" />
               </div>
 
-              <a href="/api/auth/google/start/" className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[3px] border border-[#d3d1cc] bg-white text-[13px] font-semibold text-[#17191a] transition hover:bg-[#faf9f7]">
-                <GoogleGlyph /> Continue with Google
-              </a>
-              <p className="mt-3 text-center text-[11px] leading-5 text-[#9a9d9e]">
-                Google sign-in requires <code className="rounded bg-[#f4f2ee] px-1">GOOGLE_CLIENT_ID</code> and <code className="rounded bg-[#f4f2ee] px-1">GOOGLE_CLIENT_SECRET</code>.
-                Until they are set, this button reports that it is unavailable instead of failing silently.
-              </p>
+              {googleReady === false ? (
+                <div className="rounded-[6px] border border-[#eef0f1] bg-[#f9f9f9] px-4 py-3 text-[12px] leading-5 text-[#54595e]">
+                  Google sign-in is not configured on this deployment. It needs <code className="rounded bg-white px-1">GOOGLE_CLIENT_ID</code> and <code className="rounded bg-white px-1">GOOGLE_CLIENT_SECRET</code>. Use your email and password, or contact support.
+                </div>
+              ) : (
+                <a href="/api/auth/google/start/" className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[3px] border border-[#c4c8cc] bg-white text-[13px] font-semibold text-[#131315] transition hover:bg-[#f9f9f9]">
+                  <GoogleGlyph /> Continue with Google
+                </a>
+              )}
 
-              <div className="mt-8 border-t border-[#e9e6e1] pt-6 text-center text-[13px] text-[#6c6f70]">
+              <div className="mt-8 border-t border-[#eef0f1] pt-6 text-center text-[13px] text-[#54595e]">
                 Don&apos;t have an account?{" "}<Link href="/register/" className="font-bold text-[#e4002e] hover:underline">Open an account</Link>
               </div>
-              <p className="mt-8 text-center text-[10.5px] leading-5 text-[#a3a6a7]">
+              <p className="mt-8 text-center text-[10.5px] leading-5 text-[#939699]">
                 Over-the-counter derivatives are leveraged products and carry a high level of risk. Make sure you understand the risks before trading.
               </p>
             </div>

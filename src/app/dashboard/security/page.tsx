@@ -117,18 +117,18 @@ export default function SecurityPage() {
   }
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center bg-[#f6f4f0]"><div className="h-9 w-9 animate-spin rounded-full border-2 border-[#e4002e] border-t-transparent" /></div>;
+    return <div className="grid min-h-screen place-items-center bg-[#f9f9f9]"><div className="h-9 w-9 animate-spin rounded-full border-2 border-[#e4002e] border-t-transparent" /></div>;
   }
 
   const otherSessions = data?.sessions.filter((s) => !s.current) || [];
 
   return (
     <AxiAppShell active="Home">
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6 lg:px-8">
           <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#e4002e]">Security</p>
           <h1 className="mt-2 text-[30px] font-extrabold tracking-[-.03em]">Account security</h1>
-          <p className="mt-2 max-w-[620px] text-[13px] leading-6 text-[#54585a]">
+          <p className="mt-2 max-w-[620px] text-[13px] leading-6 text-[#54595e]">
             Manage your password and the devices signed in to this account. Changes take effect immediately on the server.
           </p>
         </div>
@@ -140,8 +140,8 @@ export default function SecurityPage() {
 
         <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
           {/* password */}
-          <section className="rounded-[3px] border border-[#e5e3df] bg-white">
-            <div className="flex items-center gap-2.5 border-b border-[#eeeae4] px-5 py-4">
+          <section className="rounded-[3px] border border-[#eef0f1] bg-white">
+            <div className="flex items-center gap-2.5 border-b border-[#eef0f1] px-5 py-4">
               <KeyRound className="h-4 w-4 text-[#e4002e]" />
               <h2 className="text-[15px] font-extrabold">Password</h2>
             </div>
@@ -154,34 +154,34 @@ export default function SecurityPage() {
               ) : (
                 <form onSubmit={changePassword} className="space-y-4">
                   <div>
-                    <label htmlFor="currentPassword" className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#54585a]">Current password</label>
-                    <input id="currentPassword" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className="h-11 w-full rounded-[3px] border border-[#d3d1cc] px-3.5 text-[13px] outline-none focus:border-[#17191a]" />
+                    <label htmlFor="currentPassword" className="mb-1.5 block text-[14px] font-medium text-[#54595e]">Current password</label>
+                    <input id="currentPassword" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className="h-11 w-full rounded-[3px] border border-[#c4c8cc] px-3.5 text-[13px] outline-none focus:border-[#131315]" />
                   </div>
                   <div>
-                    <label htmlFor="newPassword" className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#54585a]">New password</label>
-                    <input id="newPassword" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className="h-11 w-full rounded-[3px] border border-[#d3d1cc] px-3.5 text-[13px] outline-none focus:border-[#17191a]" />
-                    <p className="mt-1.5 text-[11px] text-[#8a8d8e]">At least 8 characters with uppercase, lowercase, a number and a symbol.</p>
+                    <label htmlFor="newPassword" className="mb-1.5 block text-[14px] font-medium text-[#54595e]">New password</label>
+                    <input id="newPassword" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required className="h-11 w-full rounded-[3px] border border-[#c4c8cc] px-3.5 text-[13px] outline-none focus:border-[#131315]" />
+                    <p className="mt-1.5 text-[11px] text-[#939699]">At least 8 characters with uppercase, lowercase, a number and a symbol.</p>
                   </div>
                   <div>
-                    <label htmlFor="confirmPassword" className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#54585a]">Confirm new password</label>
-                    <input id="confirmPassword" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="h-11 w-full rounded-[3px] border border-[#d3d1cc] px-3.5 text-[13px] outline-none focus:border-[#17191a]" />
+                    <label htmlFor="confirmPassword" className="mb-1.5 block text-[14px] font-medium text-[#54595e]">Confirm new password</label>
+                    <input id="confirmPassword" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="h-11 w-full rounded-[3px] border border-[#c4c8cc] px-3.5 text-[13px] outline-none focus:border-[#131315]" />
                   </div>
-                  <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-[3px] bg-[#e4002e] px-5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white hover:bg-[#c00026] disabled:opacity-60">
+                  <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-[6px] bg-[#e4002e] px-5 text-[14px] font-medium text-white hover:bg-[#b20024] disabled:opacity-60">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Change password
                   </button>
-                  <p className="text-[11px] leading-5 text-[#8a8d8e]">Changing your password signs out every other device.</p>
+                  <p className="text-[11px] leading-5 text-[#939699]">Changing your password signs out every other device.</p>
                 </form>
               )}
             </div>
           </section>
 
           {/* summary */}
-          <section className="rounded-[3px] border border-[#e5e3df] bg-white">
-            <div className="flex items-center gap-2.5 border-b border-[#eeeae4] px-5 py-4">
+          <section className="rounded-[3px] border border-[#eef0f1] bg-white">
+            <div className="flex items-center gap-2.5 border-b border-[#eef0f1] px-5 py-4">
               <ShieldCheck className="h-4 w-4 text-[#e4002e]" />
               <h2 className="text-[15px] font-extrabold">Account status</h2>
             </div>
-            <dl className="divide-y divide-[#eeeae4]">
+            <dl className="divide-y divide-[#eef0f1]">
               {[
                 ["Identity verification", (data?.kycStatus || "not_started").replace("_", " ")],
                 ["Last sign-in", data?.lastLogin ? new Date(data.lastLogin).toLocaleString() : "No sign-in recorded"],
@@ -189,32 +189,32 @@ export default function SecurityPage() {
                 ["Linked providers", data?.linkedProviders.length ? data.linkedProviders.map((p) => p.provider).join(", ") : "None"],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-4 px-5 py-3.5">
-                  <dt className="text-[11.5px] text-[#54585a]">{label}</dt>
+                  <dt className="text-[11.5px] text-[#54595e]">{label}</dt>
                   <dd className="text-[12px] font-bold capitalize">{value}</dd>
                 </div>
               ))}
             </dl>
-            <div className="border-t border-[#eeeae4] p-5">
-              <Link href="/verify/" className="text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">Verification centre →</Link>
+            <div className="border-t border-[#eef0f1] p-5">
+              <Link href="/verify/" className="text-[14px] font-medium text-[#e4002e]">Verification centre →</Link>
             </div>
           </section>
         </div>
 
         {/* sessions */}
-        <section className="mt-5 rounded-[3px] border border-[#e5e3df] bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eeeae4] px-5 py-4">
+        <section className="mt-5 rounded-[3px] border border-[#eef0f1] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f1] px-5 py-4">
             <div className="flex items-center gap-2.5">
               <MonitorSmartphone className="h-4 w-4 text-[#e4002e]" />
               <div>
                 <h2 className="text-[15px] font-extrabold">Signed-in devices</h2>
-                <p className="mt-0.5 text-[11px] text-[#54585a]">{data?.sessions.length || 0} active session{(data?.sessions.length || 0) === 1 ? "" : "s"} on this account</p>
+                <p className="mt-0.5 text-[11px] text-[#54595e]">{data?.sessions.length || 0} active session{(data?.sessions.length || 0) === 1 ? "" : "s"} on this account</p>
               </div>
             </div>
-            <button onClick={() => void revokeOthers()} disabled={busy || otherSessions.length === 0} className="inline-flex h-10 items-center gap-2 rounded-[3px] border border-[#d3d1cc] px-4 text-[10px] font-extrabold uppercase tracking-[.12em] hover:bg-[#faf9f7] disabled:opacity-50">
+            <button onClick={() => void revokeOthers()} disabled={busy || otherSessions.length === 0} className="inline-flex h-10 items-center gap-2 rounded-[3px] border border-[#c4c8cc] px-4 text-[14px] font-medium hover:bg-[#f9f9f9] disabled:opacity-50">
               <LogOut className="h-3.5 w-3.5" /> Sign out other devices
             </button>
           </div>
-          <div className="divide-y divide-[#eeeae4]">
+          <div className="divide-y divide-[#eef0f1]">
             {(data?.sessions || []).map((session) => (
               <div key={session.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
@@ -222,22 +222,22 @@ export default function SecurityPage() {
                     {describeDevice(session.userAgent)}
                     {session.current && <span className="ml-2 rounded-full bg-[#eef7f0] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#16884a]">This device</span>}
                   </p>
-                  <p className="mt-0.5 break-all text-[11px] text-[#8a8d8e]">
+                  <p className="mt-0.5 break-all text-[11px] text-[#939699]">
                     {session.ipAddress || "IP not recorded"} · started {new Date(session.createdAt).toLocaleString()} · expires {new Date(session.expiresAt).toLocaleDateString()}
                   </p>
                 </div>
                 {!session.current && (
-                  <button onClick={() => void revoke(session.id)} disabled={busy} className="text-[10px] font-extrabold uppercase tracking-[.12em] text-[#e4002e] disabled:opacity-50">Sign out</button>
+                  <button onClick={() => void revoke(session.id)} disabled={busy} className="text-[14px] font-medium text-[#e4002e] disabled:opacity-50">Sign out</button>
                 )}
               </div>
             ))}
-            {(data?.sessions.length || 0) === 0 && <p className="px-5 py-8 text-[12px] text-[#54585a]">No active sessions were found for this account.</p>}
+            {(data?.sessions.length || 0) === 0 && <p className="px-5 py-8 text-[12px] text-[#54595e]">No active sessions were found for this account.</p>}
           </div>
         </section>
 
-        <div className="mt-5 flex items-start gap-3 rounded-[3px] border border-[#e5e3df] bg-[#faf9f7] p-5">
+        <div className="mt-5 flex items-start gap-3 rounded-[3px] border border-[#eef0f1] bg-[#f9f9f9] p-5">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b97b12]" />
-          <p className="text-[11.5px] leading-6 text-[#54585a]">
+          <p className="text-[11.5px] leading-6 text-[#54595e]">
             We will never ask for your password, a one-time code, or wallet keys by email, phone or chat. If someone does, stop and contact{" "}
             <Link href="/contact/" className="font-bold text-[#e4002e]">support</Link>.
           </p>

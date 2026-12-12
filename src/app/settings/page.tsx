@@ -20,7 +20,7 @@ type Profile = {
 const KYC_LABELS: Record<string, { text: string; classes: string }> = {
   verified: { text: "Verified", classes: "bg-[#22A958]/20 text-[#22A958]" },
   pending: { text: "Pending review", classes: "bg-[#F5C842]/20 text-[#8a6d00]" },
-  rejected: { text: "Action required", classes: "bg-[#D31C2B]/15 text-[#D31C2B]" },
+  rejected: { text: "Action required", classes: "bg-[#e4002e]/15 text-[#e4002e]" },
   not_started: { text: "Not verified", classes: "bg-white/15 text-white/60" },
 };
 
@@ -87,7 +87,7 @@ export default function SettingsPage() {
       <div className="flex-1 px-4 py-4 overflow-y-auto pb-24">
         {/* Profile Card — real authenticated account */}
         <div className="p-4 bg-[#1A1A1A] rounded-2xl mb-6 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-[#D31C2B] flex items-center justify-center text-white text-lg font-black">{initials}</div>
+          <div className="w-14 h-14 rounded-full bg-[#e4002e] flex items-center justify-center text-white text-lg font-black">{initials}</div>
           <div className="min-w-0">
             <p className="text-base font-bold text-white truncate">{loading ? "Loading account…" : profile?.name || "Account"}</p>
             <p className="text-xs text-white/50 truncate">{loading ? " " : profile?.email || ""}</p>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
 
         {profile && profile.kycStatus !== "verified" && (
           <Link href="/verify/" className="mb-6 flex items-center gap-3 p-4 bg-[#fff9ed] border border-[#f0dfb5] rounded-2xl">
-            <ShieldCheck size={20} className="text-[#D31C2B] shrink-0" />
+            <ShieldCheck size={20} className="text-[#e4002e] shrink-0" />
             <div className="flex-1">
               <p className="text-sm font-bold text-[#1A1A1A]">Verify your identity</p>
               <p className="text-[11px] text-[#6B6560]">Required before live trading. Takes a few minutes.</p>
@@ -191,7 +191,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Logout */}
-        <motion.button whileTap={{ scale: 0.97 }} onClick={handleSignOut} className="w-full py-4 rounded-xl bg-[#D31C2B] text-white font-bold text-sm flex items-center justify-center gap-2">
+        <motion.button whileTap={{ scale: 0.97 }} onClick={handleSignOut} className="w-full py-4 rounded-xl bg-[#e4002e] text-white font-bold text-sm flex items-center justify-center gap-2">
           <LogOut size={16} /> Sign Out
         </motion.button>
       </div>

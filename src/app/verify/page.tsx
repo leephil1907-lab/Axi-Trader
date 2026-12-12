@@ -108,7 +108,7 @@ export default function VerifyPage() {
                 </select>
                 <label className="block mt-4 text-xs font-bold uppercase text-[#6B6560]">File (JPG, PNG or PDF · max 5 MB)</label>
                 <label className="mt-2 flex items-center gap-3 p-4 bg-white rounded-xl border border-dashed border-[#c9c4bb] cursor-pointer">
-                  <UploadCloud size={20} className="text-[#D31C2B] shrink-0" />
+                  <UploadCloud size={20} className="text-[#e4002e] shrink-0" />
                   <span className="text-sm font-semibold truncate">{file ? file.name : "Choose a file…"}</span>
                   <input type="file" accept=".jpg,.jpeg,.png,.pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
                 </label>
@@ -140,7 +140,7 @@ export default function VerifyPage() {
               )}
             </section>
 
-            <Link href="/dashboard/" className="inline-block mt-6 text-sm font-bold text-[#D31C2B]">Back to Dashboard →</Link>
+            <Link href="/dashboard/" className="inline-block mt-6 text-sm font-bold text-[#e4002e]">Back to Dashboard →</Link>
           </>
         )}
       </main>

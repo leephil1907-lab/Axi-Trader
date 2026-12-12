@@ -84,16 +84,16 @@ const SECTIONS = [
 export default function LegalPage() {
   return (
     <PublicPage>
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Legal</Kicker>
-          <h1 className="mt-4 max-w-[760px] text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Risk, regulation, privacy and security.</h1>
-          <p className="mt-4 max-w-[680px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 max-w-[760px] text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Risk, regulation, privacy and security.</h1>
+          <p className="mt-4 max-w-[680px] text-[14px] leading-7 text-[#54595e]">
             Plain statements about what this platform does, what it does not claim, and how your data and money movements are handled.
           </p>
           <nav className="mt-7 flex flex-wrap gap-2" aria-label="Legal sections">
             {SECTIONS.map((section) => (
-              <a key={section.id} href={`#${section.id}`} className="rounded-[3px] border border-[#d8d5cf] px-3.5 py-2 text-[11px] font-bold text-[#26282a] hover:border-[#17191a]">{section.title}</a>
+              <a key={section.id} href={`#${section.id}`} className="rounded-[3px] border border-[#c4c8cc] px-3.5 py-2 text-[11px] font-bold text-[#242528] hover:border-[#131315]">{section.title}</a>
             ))}
           </nav>
         </div>
@@ -104,7 +104,7 @@ export default function LegalPage() {
           <aside className="hidden lg:block">
             <div className="sticky top-24 space-y-1">
               {SECTIONS.map((section) => (
-                <a key={section.id} href={`#${section.id}`} className="block rounded-[3px] px-3 py-2 text-[12px] font-semibold text-[#54585a] hover:bg-[#f6f4f0] hover:text-[#e4002e]">{section.title}</a>
+                <a key={section.id} href={`#${section.id}`} className="block rounded-[3px] px-3 py-2 text-[12px] font-semibold text-[#54595e] hover:bg-[#f9f9f9] hover:text-[#e4002e]">{section.title}</a>
               ))}
             </div>
           </aside>
@@ -114,15 +114,15 @@ export default function LegalPage() {
                 <h2 className="text-[24px] font-extrabold tracking-[-.02em]">{section.title}</h2>
                 <div className="mt-4 space-y-3.5">
                   {section.body.map((paragraph) => (
-                    <p key={paragraph.slice(0, 40)} className="max-w-[760px] text-[13px] leading-7 text-[#54585a]">{paragraph}</p>
+                    <p key={paragraph.slice(0, 40)} className="max-w-[760px] text-[13px] leading-7 text-[#54595e]">{paragraph}</p>
                   ))}
                 </div>
               </section>
             ))}
-            <section className="rounded-[5px] border border-[#e5e3df] bg-[#faf9f7] p-6">
+            <section className="rounded-[5px] border border-[#eef0f1] bg-[#f9f9f9] p-6">
               <h2 className="text-[16px] font-extrabold">Need something specific?</h2>
-              <p className="mt-2 text-[12px] leading-6 text-[#54585a]">Ask for the full terms, the operating entity details, or a data-access request.</p>
-              <Link href="/contact/" className="mt-4 inline-flex text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">Contact us</Link>
+              <p className="mt-2 text-[12px] leading-6 text-[#54595e]">Ask for the full terms, the operating entity details, or a data-access request.</p>
+              <Link href="/contact/" className="mt-4 inline-flex text-[14px] font-medium text-[#e4002e]">Contact us</Link>
             </section>
           </div>
         </div>

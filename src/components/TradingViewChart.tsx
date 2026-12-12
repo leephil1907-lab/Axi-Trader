@@ -63,7 +63,7 @@ export function TradingViewChart({ symbol }: Props) {
   }, [tvSymbol]);
 
   if (!tvSymbol) {
-    return <div className="grid h-[420px] place-items-center bg-[#f6f4f0] text-sm text-[#777a7b]">Select an instrument to load its chart.</div>;
+    return <div className="grid h-[420px] place-items-center bg-[#f9f9f9] text-sm text-[#54595e]">Select an instrument to load its chart.</div>;
   }
 
   return <div ref={host} className="h-[420px] w-full overflow-hidden bg-white" aria-label={`${symbol} TradingView chart`} />;

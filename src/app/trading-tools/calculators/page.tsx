@@ -36,25 +36,25 @@ export default function CalculatorsPage() {
     return r / d;
   }, [risk, stopDistance]);
 
-  const field = "h-11 w-full rounded-[3px] border border-[#d3d1cc] bg-white px-3.5 text-[13px] outline-none focus:border-[#17191a]";
-  const label = "mb-1.5 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#54585a]";
+  const field = "h-11 w-full rounded-[3px] border border-[#c4c8cc] bg-white px-3.5 text-[13px] outline-none focus:border-[#131315]";
+  const label = "mb-1.5 block text-[14px] font-medium text-[#54595e]";
 
   return (
     <PublicPage>
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Trading tools</Kicker>
-          <h1 className="mt-4 text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Calculators.</h1>
-          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Calculators.</h1>
+          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
             Plain arithmetic on values you enter. These are estimates for planning; your platform's own margin requirement is the one that decides whether an order is accepted.
           </p>
         </div>
       </section>
 
       <div className="mx-auto grid max-w-[1320px] gap-5 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <section id="margin" className="scroll-mt-24 rounded-[5px] border border-[#e5e3df] bg-white p-6">
+        <section id="margin" className="scroll-mt-24 rounded-[5px] border border-[#eef0f1] bg-white p-6">
           <h2 className="text-[20px] font-extrabold tracking-[-.02em]">Margin calculator</h2>
-          <p className="mt-1.5 text-[12px] leading-6 text-[#54585a]">Required margin = notional exposure ÷ leverage.</p>
+          <p className="mt-1.5 text-[12px] leading-6 text-[#54595e]">Required margin = notional exposure ÷ leverage.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="notional" className={label}>Notional exposure</label>
@@ -65,17 +65,17 @@ export default function CalculatorsPage() {
               <input id="leverage" inputMode="decimal" value={leverage} onChange={(e) => setLeverage(e.target.value)} className={field} />
             </div>
           </div>
-          <div className="mt-5 rounded-[3px] bg-[#faf9f7] p-4">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.12em] text-[#8a8d8e]">Estimated required margin</p>
+          <div className="mt-5 rounded-[3px] bg-[#f9f9f9] p-4">
+            <p className="text-[14px] font-medium text-[#939699]">Estimated required margin</p>
             <p className="mt-1 font-mono text-[24px] font-extrabold tabular-nums">
               {margin === null ? "—" : margin.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
           </div>
         </section>
 
-        <section id="position-size" className="scroll-mt-24 rounded-[5px] border border-[#e5e3df] bg-white p-6">
+        <section id="position-size" className="scroll-mt-24 rounded-[5px] border border-[#eef0f1] bg-white p-6">
           <h2 className="text-[20px] font-extrabold tracking-[-.02em]">Position size calculator</h2>
-          <p className="mt-1.5 text-[12px] leading-6 text-[#54585a]">
+          <p className="mt-1.5 text-[12px] leading-6 text-[#54595e]">
             Size = risk amount ÷ stop distance, expressed in units of price movement. Converting that to lots needs the instrument's tick value.
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -88,8 +88,8 @@ export default function CalculatorsPage() {
               <input id="stop" inputMode="decimal" value={stopDistance} onChange={(e) => setStopDistance(e.target.value)} className={field} />
             </div>
           </div>
-          <div className="mt-5 rounded-[3px] bg-[#faf9f7] p-4">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.12em] text-[#8a8d8e]">Size per unit of price movement</p>
+          <div className="mt-5 rounded-[3px] bg-[#f9f9f9] p-4">
+            <p className="text-[14px] font-medium text-[#939699]">Size per unit of price movement</p>
             <p className="mt-1 font-mono text-[24px] font-extrabold tabular-nums">
               {positionSize === null ? "—" : positionSize.toLocaleString(undefined, { maximumFractionDigits: 4 })}
             </p>
@@ -108,7 +108,7 @@ export default function CalculatorsPage() {
           </div>
         </section>
 
-        <p className="text-[11px] leading-5 text-[#8a8d8e] lg:col-span-2">
+        <p className="text-[11px] leading-5 text-[#939699] lg:col-span-2">
           Session and holiday data lives in <Link href="/trading-tools/holidays/" className="font-bold text-[#e4002e]">trading hours</Link>.
         </p>
       </div>

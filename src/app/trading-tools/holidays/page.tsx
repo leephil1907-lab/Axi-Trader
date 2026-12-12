@@ -54,11 +54,11 @@ export default function HolidaysPage() {
 
   return (
     <PublicPage>
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Trading tools</Kicker>
-          <h1 className="mt-4 text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Trading hours and holidays.</h1>
-          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Trading hours and holidays.</h1>
+          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
             These are the same schedules the order gate reads. Times are quoted in the exchange's own timezone, which means a session shown as 17:00 New York moves by an hour on the clock when the United States changes to or from daylight saving.
           </p>
         </div>
@@ -66,11 +66,11 @@ export default function HolidaysPage() {
 
       <section id="sessions" className="mx-auto max-w-[1320px] scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
         <h2 className="text-[24px] font-extrabold tracking-[-.02em]">Weekly sessions</h2>
-        <p className="mt-2 max-w-[680px] text-[13px] leading-6 text-[#54585a]">Status is evaluated when this page is requested.</p>
-        <div className="mt-6 overflow-x-auto rounded-[5px] border border-[#e5e3df]">
+        <p className="mt-2 max-w-[680px] text-[13px] leading-6 text-[#54595e]">Status is evaluated when this page is requested.</p>
+        <div className="mt-6 overflow-x-auto rounded-[5px] border border-[#eef0f1]">
           <table className="w-full min-w-[720px] text-left">
             <thead>
-              <tr className="bg-[#faf9f7] text-[10px] font-extrabold uppercase tracking-[.14em] text-[#54585a]">
+              <tr className="bg-[#f9f9f9] text-[14px] font-medium text-[#54595e]">
                 <th className="px-5 py-3.5">Asset class</th>
                 <th className="px-5 py-3.5">Example</th>
                 <th className="px-5 py-3.5">Session</th>
@@ -80,13 +80,13 @@ export default function HolidaysPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.assetClass} className="border-t border-[#eeeae4]">
+                <tr key={row.assetClass} className="border-t border-[#eef0f1]">
                   <td className="px-5 py-3.5 text-[12.5px] font-extrabold">{row.label}</td>
                   <td className="px-5 py-3.5 font-mono text-[12px]">{row.sample}</td>
-                  <td className="px-5 py-3.5 text-[12.5px] text-[#54585a]">{row.schedule.label}</td>
-                  <td className="px-5 py-3.5 text-[11.5px] text-[#8a8d8e]">{row.schedule.timezone}{!row.status.open && /holiday/i.test(row.status.reason) && <span className="mt-1 block text-[10.5px] text-[#b97b12]">{row.status.reason}</span>}</td>
+                  <td className="px-5 py-3.5 text-[12.5px] text-[#54595e]">{row.schedule.label}</td>
+                  <td className="px-5 py-3.5 text-[11.5px] text-[#939699]">{row.schedule.timezone}{!row.status.open && /holiday/i.test(row.status.reason) && <span className="mt-1 block text-[10.5px] text-[#b97b12]">{row.status.reason}</span>}</td>
                   <td className="px-5 py-3.5">
-                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${row.status.open ? "bg-[#eef7f0] text-[#16884a]" : "bg-[#f6f4f0] text-[#54585a]"}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${row.status.open ? "bg-[#eef7f0] text-[#16884a]" : "bg-[#f9f9f9] text-[#54595e]"}`}>
                       {row.status.open ? "Open" : "Closed"}
                     </span>
                   </td>
@@ -95,15 +95,15 @@ export default function HolidaysPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[11px] text-[#8a8d8e]">
+        <p className="mt-3 text-[11px] text-[#939699]">
           Sessions describe when an instrument's market trades. An instrument can be closed for a holiday, or the price feed can be stale, while the weekly session would otherwise be open.
         </p>
       </section>
 
-      <section id="holidays" className="border-t border-[#e5e3df] bg-[#faf9f7]">
+      <section id="holidays" className="border-t border-[#eef0f1] bg-[#f9f9f9]">
         <div className="mx-auto max-w-[1320px] scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
           <h2 className="text-[24px] font-extrabold tracking-[-.02em]">Known trading holidays</h2>
-          <p className="mt-2 max-w-[720px] text-[13px] leading-6 text-[#54585a]">
+          <p className="mt-2 max-w-[720px] text-[13px] leading-6 text-[#54595e]">
             Holiday closures are hard-coded data, not something inferred, so the list below is exactly what the platform will honour.
           </p>
           {holidays.length === 0 ? (
@@ -114,16 +114,16 @@ export default function HolidaysPage() {
               </p>
             </div>
           ) : (
-            <div className="mt-6 overflow-hidden rounded-[5px] border border-[#e5e3df] bg-white">
+            <div className="mt-6 overflow-hidden rounded-[5px] border border-[#eef0f1] bg-white">
               {holidays.map((holiday) => (
-                <div key={holiday.date} className="flex items-center justify-between border-b border-[#eeeae4] px-5 py-3.5 last:border-b-0">
+                <div key={holiday.date} className="flex items-center justify-between border-b border-[#eef0f1] px-5 py-3.5 last:border-b-0">
                   <span className="font-mono text-[12.5px] font-bold">{holiday.date}</span>
-                  <span className="text-[12px] text-[#54585a]">{holiday.label}</span>
+                  <span className="text-[12px] text-[#54595e]">{holiday.label}</span>
                 </div>
               ))}
             </div>
           )}
-          <p className="mt-4 text-[11px] leading-5 text-[#8a8d8e]">
+          <p className="mt-4 text-[11px] leading-5 text-[#939699]">
             An instrument whose venue is closed for an unlisted holiday is reported as open; its feed then shows no movement and is marked stale, so the gap is visible rather than silent.
           </p>
         </div>
@@ -131,10 +131,10 @@ export default function HolidaysPage() {
 
       <section id="rollovers" className="mx-auto max-w-[1320px] scroll-mt-24 px-4 py-14 pb-16 sm:px-6 lg:px-8">
         <h2 className="text-[24px] font-extrabold tracking-[-.02em]">Futures CFD rollovers</h2>
-        <p className="mt-3 max-w-[720px] text-[13px] leading-7 text-[#54585a]">
+        <p className="mt-3 max-w-[720px] text-[13px] leading-7 text-[#54595e]">
           When a futures contract approaches expiry the tradeable contract moves to the next expiry, which can open a gap in price. The dates are set by the venue and differ per contract.
         </p>
-        <p className="mt-3 max-w-[720px] text-[13px] leading-7 text-[#54585a]">
+        <p className="mt-3 max-w-[720px] text-[13px] leading-7 text-[#54595e]">
           This deployment publishes <b>no rollover schedule</b>, because no venue rollover calendar has been configured. Rollover dates and any associated adjustment will be shown here once the schedule is supplied — until then, check the contract specification with your platform provider before holding a futures position through expiry.
         </p>
       </section>

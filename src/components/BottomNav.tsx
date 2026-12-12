@@ -26,12 +26,12 @@ export default function BottomNav() {
               {isActive && (
                 <motion.div
                   layoutId="bottomNav"
-                  className="absolute -top-2 w-8 h-1 bg-[#D31C2B] rounded-full"
+                  className="absolute -top-2 w-8 h-1 bg-[#e4002e] rounded-full"
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
-              <item.icon size={20} className={isActive ? "text-[#D31C2B]" : "text-[#9B9590]"} />
-              <span className={`text-[10px] font-bold ${isActive ? "text-[#D31C2B]" : "text-[#9B9590]"}`}>{item.label}</span>
+              <item.icon size={20} className={isActive ? "text-[#e4002e]" : "text-[#9B9590]"} />
+              <span className={`text-[10px] font-bold ${isActive ? "text-[#e4002e]" : "text-[#9B9590]"}`}>{item.label}</span>
             </Link>
           );
         })}

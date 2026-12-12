@@ -57,11 +57,11 @@ export default function PlatformsPage() {
 
   return (
     <PublicPage active="Platforms">
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Platforms</Kicker>
-          <h1 className="mt-4 max-w-[760px] text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[48px]">Choose the platform this deployment can actually run.</h1>
-          <p className="mt-4 max-w-[680px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 max-w-[760px] text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[48px]">Choose the platform this deployment can actually run.</h1>
+          <p className="mt-4 max-w-[680px] text-[14px] leading-7 text-[#54595e]">
             Each card below reflects live configuration, not a brochure promise. If a terminal or provider is not connected, you will see that here rather than a link that leads nowhere.
           </p>
           <div className={`mt-7 inline-flex items-center gap-2 rounded-[3px] border px-4 py-2.5 text-[11px] font-bold ${gateway ? "border-[#cde7d4] bg-[#eef7f0] text-[#0f7a44]" : "border-[#f0dfb5] bg-[#fff9ed] text-[#8a6d00]"}`}>
@@ -74,25 +74,25 @@ export default function PlatformsPage() {
       <section className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-4 lg:grid-cols-2">
           {platforms.map(({ id, icon: Icon, name, status, body, points, href, cta }) => (
-            <article key={id} id={id} className="scroll-mt-24 rounded-[5px] border border-[#e5e3df] bg-white p-7">
+            <article key={id} id={id} className="scroll-mt-24 rounded-[5px] border border-[#eef0f1] bg-white p-7">
               <div className="flex items-start justify-between gap-4">
-                <span className="grid h-11 w-11 place-items-center rounded-[4px] bg-[#f0ede7] text-[#17191a]"><Icon className="h-5 w-5" /></span>
-                <span className={`rounded-full px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.12em] ${
-                  status === "available" ? "bg-[#eef7f0] text-[#0f7a44]" : status === "not-configured" ? "bg-[#fff9ed] text-[#8a6d00]" : "bg-[#f0ede7] text-[#54585a]"
+                <span className="grid h-11 w-11 place-items-center rounded-[4px] bg-[#eef0f1] text-[#131315]"><Icon className="h-5 w-5" /></span>
+                <span className={`rounded-full px-2.5 py-1 text-[14px] font-medium ${
+                  status === "available" ? "bg-[#eef7f0] text-[#0f7a44]" : status === "not-configured" ? "bg-[#fff9ed] text-[#8a6d00]" : "bg-[#eef0f1] text-[#54595e]"
                 }`}>
                   {status === "available" ? "Configured" : status === "not-configured" ? "Not configured" : "Provider dependant"}
                 </span>
               </div>
               <h2 className="mt-5 text-[20px] font-extrabold tracking-[-.02em]">{name}</h2>
-              <p className="mt-2 text-[13px] leading-6 text-[#54585a]">{body}</p>
+              <p className="mt-2 text-[13px] leading-6 text-[#54595e]">{body}</p>
               <ul className="mt-4 grid gap-2">
                 {points.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-[12px] font-medium text-[#26282a]">
+                  <li key={point} className="flex items-start gap-2.5 text-[12px] font-medium text-[#242528]">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0f9d58]" />{point}
                   </li>
                 ))}
               </ul>
-              <Link href={href} className="mt-6 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">
+              <Link href={href} className="mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-[#e4002e]">
                 {cta} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </article>

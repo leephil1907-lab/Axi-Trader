@@ -42,11 +42,11 @@ const PROGRAMMES = [
 export default function PartnershipsPage() {
   return (
     <PublicPage>
-      <section className="border-b border-[#e5e3df] bg-white">
+      <section className="border-b border-[#eef0f1] bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <Kicker>Partnerships</Kicker>
-          <h1 className="mt-4 max-w-[820px] text-[36px] font-extrabold leading-[1.05] tracking-[-.04em] sm:text-[46px]">Build a business on the platform.</h1>
-          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54585a]">
+          <h1 className="mt-4 max-w-[820px] text-[36px] font-normal leading-[1.05] tracking-[-.04em] sm:text-[46px]">Build a business on the platform.</h1>
+          <p className="mt-4 max-w-[700px] text-[14px] leading-7 text-[#54595e]">
             Four routes for partners. Commercial terms are agreed in writing with the operating entity — no rate is published here because none has been confirmed.
           </p>
         </div>
@@ -55,26 +55,26 @@ export default function PartnershipsPage() {
       <section className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-4 md:grid-cols-2">
           {PROGRAMMES.map(({ icon: Icon, title, body, needs }) => (
-            <article key={title} className="flex flex-col rounded-[5px] border border-[#e5e3df] p-6">
+            <article key={title} className="flex flex-col rounded-[5px] border border-[#eef0f1] p-6">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-[#e4002e]/10 text-[#e4002e]"><Icon className="h-5 w-5" /></span>
               <h2 className="mt-4 text-[18px] font-extrabold tracking-[-.01em]">{title}</h2>
-              <p className="mt-2 text-[12.5px] leading-6 text-[#54585a]">{body}</p>
-              <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#8a8d8e]">What you will be asked for</p>
+              <p className="mt-2 text-[12.5px] leading-6 text-[#54595e]">{body}</p>
+              <p className="mt-4 text-[14px] font-medium text-[#939699]">What you will be asked for</p>
               <ul className="mt-2 space-y-1.5">
-                {needs.map((need) => <li key={need} className="text-[12px] text-[#54585a]">· {need}</li>)}
+                {needs.map((need) => <li key={need} className="text-[12px] text-[#54595e]">· {need}</li>)}
               </ul>
-              <Link href="/contact/" className="mt-5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">Start an enquiry <ArrowRight className="h-3 w-3" /></Link>
+              <Link href="/contact/" className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#e4002e]">Start an enquiry <ArrowRight className="h-3 w-3" /></Link>
             </article>
           ))}
         </div>
 
-        <div className="mt-8 rounded-[5px] border border-[#e5e3df] bg-[#faf9f7] p-6">
+        <div className="mt-8 rounded-[5px] border border-[#eef0f1] bg-[#f9f9f9] p-6">
           <h2 className="text-[16px] font-extrabold">How enquiries are handled</h2>
-          <p className="mt-2 max-w-[760px] text-[12.5px] leading-6 text-[#54585a]">
+          <p className="mt-2 max-w-[760px] text-[12.5px] leading-6 text-[#54595e]">
             An enquiry is reviewed by the partnerships team against the requirements above. Approval is a real decision
             made by a person, recorded against your entity, and followed by a written agreement. Nothing is auto-approved.
           </p>
-          <Link href="/contact/" className="mt-4 inline-flex text-[11px] font-extrabold uppercase tracking-[.12em] text-[#e4002e]">Contact the team</Link>
+          <Link href="/contact/" className="mt-4 inline-flex text-[14px] font-medium text-[#e4002e]">Contact the team</Link>
         </div>
       </section>
     </PublicPage>

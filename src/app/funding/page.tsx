@@ -129,7 +129,7 @@ export default function FundingPage() {
   return (
     <PublicPage>
       {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden bg-[#0b0b0c] text-white">
+      <section className="relative overflow-hidden bg-[#090a0d] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/media/axi/funding/hero.jpg"
@@ -137,7 +137,7 @@ export default function FundingPage() {
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover opacity-95"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0c]/85 via-[#0b0b0c]/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#090a0d]/85 via-[#090a0d]/40 to-transparent" />
         <div className="relative mx-auto max-w-[1320px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <nav aria-label="Breadcrumb" className="text-[11px] font-semibold text-white/50">
             <Link href="/" className="hover:text-white">Home</Link>
@@ -161,7 +161,7 @@ export default function FundingPage() {
           <h2 className="mx-auto max-w-[760px] text-[34px] font-medium leading-[1.12] tracking-[-.03em] sm:text-[46px] lg:text-[54px]">
             See payment options available <span className="text-[#e4002e]">in your region.</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-[560px] text-[13px] leading-6 text-[#6c6f70]">
+          <p className="mx-auto mt-5 max-w-[560px] text-[13px] leading-6 text-[#54595e]">
             Availability is reported from the payment methods this deployment actually has enabled — not a
             generic list. If a method is not configured, it is not shown as available.
           </p>
@@ -195,23 +195,23 @@ export default function FundingPage() {
                     <h3 className="text-[38px] font-medium leading-[1.1] tracking-[-.03em] sm:text-[46px]">
                       <span className="text-[#e4002e]">▸</span> {region.name}
                     </h3>
-                    <p className="mt-4 max-w-[440px] text-[13px] leading-6 text-[#6c6f70]">{region.blurb}</p>
-                    <div className="mt-7 flex max-w-[440px] items-stretch overflow-hidden rounded-[4px] border border-[#e5e3df]">
+                    <p className="mt-4 max-w-[440px] text-[13px] leading-6 text-[#54595e]">{region.blurb}</p>
+                    <div className="mt-7 flex max-w-[440px] items-stretch overflow-hidden rounded-[4px] border border-[#eef0f1]">
                       <button
                         type="button"
                         onClick={() => setActiveRegion(isActive ? null : region.key)}
                         aria-expanded={isActive}
-                        className="flex-1 px-5 py-4 text-left text-[13px] font-semibold text-[#17191a] transition hover:bg-[#faf9f7]"
+                        className="flex-1 px-5 py-4 text-left text-[13px] font-semibold text-[#131315] transition hover:bg-[#f9f9f9]"
                       >
                         {isActive ? "Hide payment options" : "See Payment Options"}
                       </button>
-                      <span className="grid w-14 place-items-center bg-[#f5f3ef] text-[#17191a]">
-                        <span className={`grid h-7 w-7 place-items-center rounded-[3px] bg-[#e4002e] text-white transition ${isActive ? "rotate-90" : ""}`}>
+                      <span className="grid w-14 place-items-center bg-[#f5f3ef] text-[#131315]">
+                        <span className={`grid h-7 w-7 place-items-center rounded-[6px] bg-[#e4002e] text-white transition ${isActive ? "rotate-90" : ""}`}>
                           <ArrowRight className="h-4 w-4" />
                         </span>
                       </span>
                     </div>
-                    <p className="mt-3 text-[11px] text-[#8a8d8e]">
+                    <p className="mt-3 text-[11px] text-[#939699]">
                       {loading
                         ? "Checking configured methods…"
                         : regionMethods.length === 0
@@ -227,15 +227,15 @@ export default function FundingPage() {
       </section>
 
       {/* ---------- Availability report ---------- */}
-      <section className="border-y border-[#e5e3df] bg-[#faf9f7]" aria-live="polite">
+      <section className="border-y border-[#eef0f1] bg-[#f9f9f9]" aria-live="polite">
         <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <Kicker>Availability</Kicker>
-          <h2 className="mt-4 max-w-[680px] text-[30px] font-extrabold leading-[1.1] tracking-[-.03em] sm:text-[38px]">
+          <h2 className="mt-4 max-w-[680px] text-[30px] font-normal leading-[1.1] tracking-[-.03em] sm:text-[38px]">
             {active ? `${active.name} — what is actually enabled` : "Select a region above"}
           </h2>
 
           {!active && (
-            <p className="mt-5 max-w-[620px] text-[13px] leading-6 text-[#54585a]">
+            <p className="mt-5 max-w-[620px] text-[13px] leading-6 text-[#54595e]">
               Choose a region to see which payment methods are configured for it. Every row below comes from the
               live payment configuration, including whether a method publishes its details or issues them on request.
             </p>
@@ -246,25 +246,25 @@ export default function FundingPage() {
           )}
 
           {active && !error && (
-            <div className="mt-8 overflow-hidden rounded-[6px] border border-[#e5e3df] bg-white">
-              <div className="hidden grid-cols-[1.4fr_.8fr_1fr_1.1fr] gap-4 border-b border-[#ececee] bg-[#f6f4f0] px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#54585a] sm:grid">
+            <div className="mt-8 overflow-hidden rounded-[6px] border border-[#eef0f1] bg-white">
+              <div className="hidden grid-cols-[1.4fr_.8fr_1fr_1.1fr] gap-4 border-b border-[#eef0f1] bg-[#f9f9f9] px-5 py-3 text-[14px] font-medium text-[#54595e] sm:grid">
                 <span>Method</span>
                 <span>Type</span>
                 <span>Limits</span>
                 <span>How you pay</span>
               </div>
               {activeMethods.length === 0 ? (
-                <p className="px-5 py-8 text-[13px] text-[#54585a]">
+                <p className="px-5 py-8 text-[13px] text-[#54595e]">
                   No funding method is enabled for {active.name} yet. When one is configured for this region it appears here.
                 </p>
               ) : (
                 <ul>
                   {activeMethods.map((method) => (
-                    <li key={method.id} className="grid gap-1 border-b border-[#ececee] px-5 py-4 last:border-0 sm:grid-cols-[1.4fr_.8fr_1fr_1.1fr] sm:items-center sm:gap-4">
-                      <span className="text-[13px] font-extrabold text-[#17191a]">{method.name}</span>
-                      <span className="text-[12px] text-[#54585a]">{TYPE_LABEL[method.type] || method.type}</span>
-                      <span className="font-mono text-[12px] tabular-nums text-[#54585a]">{limitText(method)}</span>
-                      <span className="text-[12px] text-[#54585a]">
+                    <li key={method.id} className="grid gap-1 border-b border-[#eef0f1] px-5 py-4 last:border-0 sm:grid-cols-[1.4fr_.8fr_1fr_1.1fr] sm:items-center sm:gap-4">
+                      <span className="text-[13px] font-extrabold text-[#131315]">{method.name}</span>
+                      <span className="text-[12px] text-[#54595e]">{TYPE_LABEL[method.type] || method.type}</span>
+                      <span className="font-mono text-[12px] tabular-nums text-[#54595e]">{limitText(method)}</span>
+                      <span className="text-[12px] text-[#54595e]">
                         {method.detailsOnRequest ? "Details issued on request" : "Details shown at checkout"}
                       </span>
                     </li>
@@ -280,9 +280,9 @@ export default function FundingPage() {
               { title: "Crypto", body: "Send to the address shown for your request, then declare the transfer for review.", icon: "crypto" },
               { title: "Instant transfer", body: "Request the receiving details and they are issued to you, with an expiry.", icon: "wallet" },
             ].map((card) => (
-              <div key={card.title} className="rounded-[6px] border border-[#e5e3df] bg-white p-5">
+              <div key={card.title} className="rounded-[6px] border border-[#eef0f1] bg-white p-5">
                 <p className="text-[13px] font-extrabold">{card.title}</p>
-                <p className="mt-2 text-[12px] leading-6 text-[#54585a]">{card.body}</p>
+                <p className="mt-2 text-[12px] leading-6 text-[#54595e]">{card.body}</p>
               </div>
             ))}
           </div>
@@ -295,7 +295,7 @@ export default function FundingPage() {
           <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
             <div>
               <Kicker>Before you deposit</Kicker>
-              <h2 className="mt-4 text-[30px] font-extrabold leading-[1.1] tracking-[-.03em] sm:text-[38px]">
+              <h2 className="mt-4 text-[30px] font-normal leading-[1.1] tracking-[-.03em] sm:text-[38px]">
                 Nothing is credited automatically.
               </h2>
             </div>
@@ -307,15 +307,15 @@ export default function FundingPage() {
                 "Instant-transfer details expire, so an old receiving account is never shown as current.",
                 "Withdrawals are checked against your available balance, which already excludes pending payouts.",
               ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-[13px] leading-6 text-[#26282a]">
+                <li key={item} className="flex items-start gap-3 text-[13px] leading-6 text-[#242528]">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#e4002e]/10 text-[#e4002e]">
                     <Check className="h-3 w-3" />
                   </span>
                   {item}
                 </li>
               ))}
-              <li className="flex items-start gap-3 text-[13px] leading-6 text-[#54585a]">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#f0ede7] text-[#8a8d8e]">
+              <li className="flex items-start gap-3 text-[13px] leading-6 text-[#54595e]">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#eef0f1] text-[#939699]">
                   <Minus className="h-3 w-3" />
                 </span>
                 Outbound payouts require a configured payment provider. Until one is connected, approved withdrawals are recorded but not transmitted.
@@ -323,10 +323,10 @@ export default function FundingPage() {
             </ul>
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/register/" className="rounded-[3px] bg-[#e4002e] px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-white hover:bg-[#c00026]">
+            <Link href="/register/" className="rounded-[6px] bg-[#e4002e] px-6 py-3.5 text-[14px] font-medium text-white hover:bg-[#b20024]">
               Open an account
             </Link>
-            <Link href="/deposit/" className="rounded-[3px] border border-[#d8d5cf] px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#17191a] hover:border-[#17191a]">
+            <Link href="/deposit/" className="rounded-[3px] border border-[#c4c8cc] px-6 py-3.5 text-[14px] font-medium text-[#131315] hover:border-[#131315]">
               Fund an existing account
             </Link>
           </div>

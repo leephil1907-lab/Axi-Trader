@@ -8,7 +8,7 @@ import { ChevronDown, Globe, Menu, Smartphone, X } from "lucide-react";
 /** The Axi "three stroke" wordmark, rendered as inline SVG (no external asset). */
 export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]" }: { tone?: "red" | "white" | "dark"; className?: string }) {
   // The real AXI wordmark from the reference site, tinted per surface.
-  const color = tone === "white" ? "#ffffff" : tone === "dark" ? "#17191a" : "#e4002e";
+  const color = tone === "white" ? "#ffffff" : tone === "dark" ? "#131315" : "#e4002e";
   return (
     <span style={{ color }} className="inline-flex">
       <AxiLogo className={className} />
@@ -17,37 +17,47 @@ export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]
 }
 const NAV: Array<{ label: string; href: string; children?: Array<{ label: string; href: string }> }> = [
   {
-    label: "Trade",
+    label: "Markets",
     href: "/markets/",
     children: [
       { label: "All markets", href: "/markets/" },
       { label: "Forex", href: "/markets/?category=forex" },
       { label: "Indices", href: "/markets/?category=indices" },
-      { label: "Commodities", href: "/markets/?category=metals" },
+      { label: "Commodities", href: "/markets/?category=commodities" },
       { label: "Crypto", href: "/markets/?category=crypto" },
       { label: "Shares", href: "/markets/?category=shares" },
     ],
   },
   {
-    label: "Platforms",
+    label: "Trade",
     href: "/platforms/",
     children: [
-      { label: "Axi trading app", href: "/platforms/#app" },
       { label: "MetaTrader 4", href: "/platforms/#mt4" },
       { label: "MetaTrader 5", href: "/platforms/#mt5" },
+      { label: "Axi trading app", href: "/platforms/#app" },
+      { label: "Account types", href: "/trading-accounts/" },
       { label: "Copy trading", href: "/copy-trading/" },
       { label: "Trading tools", href: "/trading-tools/" },
     ],
   },
-  { label: "Pricing", href: "/pricing/" },
   { label: "Education", href: "/learn/" },
-  { label: "Copy trading", href: "/copy-trading/" },
-  { label: "Learn", href: "/helpcenter/" },
+  { label: "Partnerships", href: "/partnerships/" },
+  {
+    label: "Our Company",
+    href: "/about/",
+    children: [
+      { label: "About Axi", href: "/about/" },
+      { label: "Why Axi", href: "/#why" },
+      { label: "Legal documentation", href: "/legal/" },
+      { label: "Contact us", href: "/contact/" },
+      { label: "Help centre", href: "/helpcenter/" },
+    ],
+  },
 ];
 
 export function RiskBar() {
   return (
-    <div className="bg-[#0b0b0c] px-4 py-2 text-center text-[10px] leading-4 text-white/55">
+    <div className="bg-[#090a0d] px-4 py-2 text-center text-[10px] leading-4 text-white/55">
       CFDs are complex instruments and come with a high risk of losing money rapidly due to leverage. You should consider whether you understand how CFDs work and whether you can afford to take the high risk of losing your money.
     </div>
   );
@@ -63,26 +73,26 @@ export function SiteHeader({ active }: { active?: string }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/10 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[68px] max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-[#eef0f1] bg-white">
+      <div className="mx-auto flex h-[62px] max-w-[1440px] items-center gap-8 px-4 sm:px-6 lg:h-[70px] lg:px-10">
         <Link href="/" aria-label="Axi home" className="shrink-0"><AxiMark /></Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-2 xl:flex">
           {NAV.map((item) => {
-            const isActive = active === item.label || (origin && item.href !== "/" && origin.startsWith(item.href.split("#")[0]) && item.href !== "/markets/");
+            const isActive = active === item.label || (origin && item.href !== "/" && (item.href.split("#")[0].length > 1 && origin.startsWith(item.href.split("#")[0])) && item.href !== "/markets/");
             return (
               <div key={item.label} className="group relative">
                 <Link
                   href={item.href}
-                  className={`flex items-center gap-1 rounded-[3px] px-3 py-2 text-[13px] font-semibold transition ${isActive ? "text-[#e4002e]" : "text-[#26282a] hover:text-[#e4002e]"}`}
+                  className={`flex items-center gap-1 rounded-[6px] px-3 py-2 text-[16px] font-medium transition ${isActive ? "text-[#e4002e]" : "text-[#131315] hover:text-[#54595e]"}`}
                 >
                   {item.label}
                   {item.children && <ChevronDown className="h-3 w-3 opacity-50" />}
                 </Link>
                 {item.children && (
-                  <div className="invisible absolute left-0 top-full w-60 translate-y-1 rounded-[4px] border border-[#e5e3df] bg-white p-2 opacity-0 shadow-[0_16px_40px_rgba(0,0,0,.10)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div className="invisible absolute left-0 top-full w-64 translate-y-1 rounded-[8px] border border-[#eef0f1] bg-white p-2 opacity-0 shadow-[0_12px_32px_rgba(9,10,13,.12)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                     {item.children.map((child) => (
-                      <Link key={child.href} href={child.href} className="block rounded-[3px] px-3 py-2 text-[13px] font-medium text-[#26282a] hover:bg-[#f6f4f0] hover:text-[#e4002e]">
+                      <Link key={child.href} href={child.href} className="block rounded-[6px] px-3 py-2.5 text-[14px] font-normal text-[#131315] hover:bg-[#f9f9f9]">
                         {child.label}
                       </Link>
                     ))}
@@ -94,13 +104,11 @@ export function SiteHeader({ active }: { active?: string }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-[3px] px-2.5 py-2 text-[12px] font-semibold text-[#54585a] sm:flex">
+          <span className="hidden items-center gap-1.5 rounded-[6px] px-2.5 py-2 text-[14px] font-medium text-[#393b40] sm:flex">
             <Globe className="h-3.5 w-3.5" /> EN
           </span>
-          <Link href="/login/" className="hidden rounded-[3px] px-3.5 py-2.5 text-[12px] font-bold text-[#17191a] hover:bg-[#f6f4f0] sm:block">Login</Link>
-          <Link href="/register/" className="hidden rounded-[3px] bg-[#e4002e] px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[.1em] text-white transition hover:bg-[#c00026] sm:block">
-            Open account
-          </Link>
+          <Link href="/login/" className="hidden rounded-[6px] bg-[#eef0f1] px-5 py-2.5 text-[14px] font-medium text-[#131315] transition hover:bg-[#e5e9ec] sm:block">Login</Link>
+          <Link href="/register/" className="hidden rounded-[6px] bg-[#e4002e] px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-[#b20024] sm:block">Open Account</Link>
           <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="rounded-[3px] p-2 lg:hidden">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -111,9 +119,9 @@ export function SiteHeader({ active }: { active?: string }) {
         <div className="border-t border-black/10 bg-white lg:hidden">
           <div className="mx-auto max-w-[1320px] px-4 py-3">
             {NAV.map((item) => (
-              <div key={item.label} className="border-b border-[#eeeae4] last:border-0">
+              <div key={item.label} className="border-b border-[#eef0f1] last:border-0">
                 <div className="flex items-center">
-                  <Link href={item.href} onClick={() => setOpen(false)} className="flex-1 py-3 text-sm font-bold text-[#17191a]">{item.label}</Link>
+                  <Link href={item.href} onClick={() => setOpen(false)} className="flex-1 py-3 text-sm font-bold text-[#131315]">{item.label}</Link>
                   {item.children && (
                     <button type="button" aria-label={`Show ${item.label} links`} onClick={() => setMobileSub(mobileSub === item.label ? null : item.label)} className="p-2 text-[#77797a]">
                       <ChevronDown className={`h-4 w-4 transition ${mobileSub === item.label ? "rotate-180" : ""}`} />
@@ -123,15 +131,15 @@ export function SiteHeader({ active }: { active?: string }) {
                 {item.children && mobileSub === item.label && (
                   <div className="pb-2 pl-3">
                     {item.children.map((child) => (
-                      <Link key={child.href} href={child.href} onClick={() => setOpen(false)} className="block py-2 text-[13px] text-[#54585a]">{child.label}</Link>
+                      <Link key={child.href} href={child.href} onClick={() => setOpen(false)} className="block py-2 text-[13px] text-[#54595e]">{child.label}</Link>
                     ))}
                   </div>
                 )}
               </div>
             ))}
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link href="/login/" onClick={() => setOpen(false)} className="rounded-[3px] border border-[#d8d5cf] py-3 text-center text-[11px] font-extrabold uppercase tracking-[.1em]">Login</Link>
-              <Link href="/register/" onClick={() => setOpen(false)} className="rounded-[3px] bg-[#e4002e] py-3 text-center text-[11px] font-extrabold uppercase tracking-[.1em] text-white">Open account</Link>
+              <Link href="/login/" onClick={() => setOpen(false)} className="rounded-[6px] bg-[#eef0f1] py-3 text-center text-[14px] font-medium">Login</Link>
+              <Link href="/register/" onClick={() => setOpen(false)} className="rounded-[6px] bg-[#e4002e] py-3 text-center text-[14px] font-medium text-white">Open account</Link>
             </div>
           </div>
         </div>
@@ -202,7 +210,7 @@ const APP_BADGES = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#0b0b0c] text-white">
+    <footer className="bg-[#090a0d] text-white">
       <div className="mx-auto max-w-[1320px] px-4 pb-10 pt-14 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 border-b border-white/10 pb-10 sm:flex-row sm:items-center sm:justify-between">
           <AxiMark tone="white" />
@@ -262,7 +270,7 @@ export function SiteFooter() {
 /** Consistent page furniture for public marketing pages. */
 export function PublicPage({ active, children }: { active?: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#17191a]">
+    <div className="flex min-h-screen flex-col bg-white text-[#131315]">
       <RiskBar />
       <SiteHeader active={active} />
       <main className="flex-1">{children}</main>
