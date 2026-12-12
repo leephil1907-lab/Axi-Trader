@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, CircleHelp, LayoutDashboard, LineChart, LogOut, Menu, Settings, Star, TrendingUp, Wallet, WalletCards, Layers3 } from "lucide-react";
+import { ChevronDown, CircleHelp, LayoutDashboard, LineChart, LogOut, Menu, Settings, ShieldCheck, Star, TrendingUp, Wallet, WalletCards, Layers3 } from "lucide-react";
 
 const primary = [
   { label: "Home", href: "/dashboard/", icon: LayoutDashboard },
@@ -52,6 +52,7 @@ export function AxiAppShell({ children, active = "Home" }: { children: React.Rea
               <div className="absolute right-0 top-12 w-60 rounded-lg border border-[#dedbd5] bg-white p-2 shadow-xl">
                 <Link href="/accounts/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><Layers3 className="h-4 w-4" />My Accounts</Link>
                 <Link href="/deposit/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><WalletCards className="h-4 w-4" />Funding & history</Link>
+                <Link href="/dashboard/security/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><ShieldCheck className="h-4 w-4" />Account security</Link>
                 <Link href="/settings/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><Settings className="h-4 w-4" />Settings</Link>
                 <Link href="/helpcenter/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold hover:bg-[#f6f4f0]"><CircleHelp className="h-4 w-4" />Customer Support</Link>
                 <button type="button" onClick={() => void handleLogout()} className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-xs font-semibold text-[#e4002e] hover:bg-[#fff5f5]"><LogOut className="h-4 w-4" />Log out</button>

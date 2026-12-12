@@ -29,11 +29,22 @@ function detailTable(rows: Array<[string, string]>): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf9f7;border:1px solid #eeebe6;border-radius:6px;margin:24px 0;overflow:hidden">${rows.map(([label, value]) => `<tr><td style="padding:13px 16px;border-bottom:1px solid #eeebe6;color:#6d6d6f;font-size:12px">${escapeHtml(label)}</td><td style="padding:13px 16px;border-bottom:1px solid #eeebe6;text-align:right;font-weight:700;font-size:13px;color:#0b0b0c">${escapeHtml(value)}</td></tr>`).join("")}</table>`;
 }
 
+/**
+ * Addresses that can never receive mail. Resend rejects placeholder domains, so
+ * sending to them only produces a 422 and a log line. Skipping them keeps the
+ * log honest about what was actually attempted.
+ */
+const UNDELIVERABLE = /@(example\.(com|org|net)|test\.(com|invalid)|localhost|invalid)$/i;
+
 export async function sendEmail(options: { to: string; subject: string; html: string }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) {
     console.warn("Email not sent: RESEND_API_KEY or RESEND_FROM_EMAIL is not configured.");
+    return false;
+  }
+  if (UNDELIVERABLE.test(options.to)) {
+    console.info(`Email skipped: ${options.to} is a placeholder address and cannot receive mail.`);
     return false;
   }
   try {

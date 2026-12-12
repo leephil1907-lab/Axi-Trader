@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { prisma } from "./prisma";
 
@@ -21,7 +22,10 @@ export async function verifyPassword(password: string, hashedPassword: string): 
 }
 
 export function generateToken(userId: string, role: string): string {
-  return jwt.sign({ userId, role }, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
+  // A random nonce makes every token unique. Without it, two sign-ins in the same
+  // second produce byte-identical JWTs, and the session table's unique index on
+  // tokenHash rejects the second one — which locks that user out of a second device.
+  return jwt.sign({ userId, role, jti: randomBytes(16).toString("hex") }, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 }
 
 export function verifyToken(token: string): { userId: string; role: string } | null {

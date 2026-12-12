@@ -95,6 +95,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex gap-2">
             <Link href="/deposit/" className="rounded-[3px] bg-[#e4002e] px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] text-white hover:bg-[#c00026]">Add funds</Link>
+            <Link href="/dashboard/security/" className="rounded-[3px] border border-white/25 px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] text-white hover:border-white/60">Security</Link>
             <Link href="/trading/" className="rounded-[3px] border border-white/25 px-5 py-3 text-[10px] font-extrabold uppercase tracking-[.12em] text-white hover:border-white/60">Trade</Link>
           </div>
         </div>

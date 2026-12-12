@@ -332,3 +332,13 @@ test("the support number never appears in rendered markup", () => {
   const route = read("src/app/api/support/whatsapp/route.ts");
   assert.match(route, /NextResponse\.redirect/, "the redirect resolves the number server-side");
 });
+
+test("a password change revokes other sessions and never returns hashes", () => {
+  const route = read("src/app/api/user/security/route.ts");
+  assert.match(route, /prisma\.session\.deleteMany/, "other sessions must be revoked on a password change");
+  assert.match(route, /tokenHash: \{ not: hashToken\(currentToken\) \}/, "the current session must survive, the rest must not");
+  assert.match(route, /Current password is incorrect/, "the current password must be verified");
+  assert.match(route, /fingerprint\(row\.tokenHash\)/, "sessions are identified by a short fingerprint");
+  assert.doesNotMatch(route, /password: row\.password|password: user\.password/, "hashes must never be returned");
+  assert.match(route, /where: \{ id: body\.sessionId, userId: account\.id \}/, "revocation must be scoped to the account");
+});

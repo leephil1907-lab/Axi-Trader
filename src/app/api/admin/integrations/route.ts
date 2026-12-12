@@ -77,8 +77,22 @@ async function checkResend(): Promise<{ status: Status; detail: string }> {
 async function checkGoogle(): Promise<{ status: Status; detail: string }> {
   const id = (process.env.GOOGLE_CLIENT_ID || "").trim();
   const secret = (process.env.GOOGLE_CLIENT_SECRET || "").trim();
+  const base = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
   if (!id || !secret) return { status: "not_configured", detail: "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not set. Google sign-in reports itself unavailable." };
-  return { status: "connected", detail: "Credentials present. The redirect URI must be registered in Google Cloud Console." };
+  if (!id.endsWith(".apps.googleusercontent.com")) return { status: "misconfigured", detail: "GOOGLE_CLIENT_ID does not look like a Google OAuth client id." };
+  if (!base) return { status: "misconfigured", detail: "NEXT_PUBLIC_APP_URL is not set, so the OAuth redirect URI cannot be built." };
+  // Exercise our own start route: it must hand off to Google, not bounce back with an error.
+  try {
+    const res = await fetch(`${base}/api/auth/google/start/`, { redirect: "manual" });
+    const location = res.headers.get("location") || "";
+    if (location.startsWith("https://accounts.google.com/")) {
+      const redirectUri = new URL(location).searchParams.get("redirect_uri");
+      return { status: "connected", detail: `Hands off to Google. Register this exact redirect URI: ${redirectUri}` };
+    }
+    return { status: "misconfigured", detail: `The start route did not hand off to Google (${location || res.status}). Sign-in would fail.` };
+  } catch (error) {
+    return { status: "unavailable", detail: `Could not exercise the start route: ${error instanceof Error ? error.message : "network error"}` };
+  }
 }
 
 export async function GET(req: NextRequest) {
