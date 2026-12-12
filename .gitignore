@@ -36,7 +36,12 @@ next-env.d.ts
 # database
 *.db
 *.db-journal
-prisma/migrations/
+# prisma/migrations must stay tracked: the Docker entrypoint runs
+# `prisma migrate deploy`, so an untracked migration directory means the
+# container starts against an empty schema. Only the local SQLite artefacts
+# below are ignored.
+*.db-wal
+*.db-shm
 
 # Docker
 dev.db
