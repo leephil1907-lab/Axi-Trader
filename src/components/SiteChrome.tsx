@@ -36,9 +36,11 @@ const NAV: Array<{ label: string; href: string; children?: Array<{ label: string
       { label: "MetaTrader 4", href: "/platforms/#mt4" },
       { label: "MetaTrader 5", href: "/platforms/#mt5" },
       { label: "Copy trading", href: "/copy-trading/" },
+      { label: "Trading tools", href: "/trading-tools/" },
     ],
   },
   { label: "Pricing", href: "/pricing/" },
+  { label: "Education", href: "/learn/" },
   { label: "Copy trading", href: "/copy-trading/" },
   { label: "Learn", href: "/helpcenter/" },
 ];
@@ -142,7 +144,7 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href:
   {
     title: "Essentials",
     links: [
-      { label: "How to open an account", href: "/register/" },
+      { label: "How to open an account", href: "/getting-started/" },
       { label: "Payment Methods", href: "/funding/" },
       { label: "Download MT4", href: "/platforms/#mt4" },
       { label: "Download MT5", href: "/platforms/#mt5" },
@@ -153,20 +155,20 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href:
     title: "Trading",
     links: [
       { label: "Markets", href: "/markets/" },
-      { label: "Account Types", href: "/pricing/#accounts" },
+      { label: "Account Types", href: "/trading-accounts/" },
       { label: "Platforms", href: "/platforms/" },
-      { label: "Tools", href: "/pricing/#tools" },
+      { label: "Tools", href: "/trading-tools/" },
       { label: "Education", href: "/learn/" },
     ],
   },
   {
     title: "Partnerships",
     links: [
-      { label: "Axi Academy", href: "/learn/" },
+      { label: "Axi Academy", href: "/learn/#academy" },
       { label: "Free eBooks", href: "/learn/#ebooks" },
       { label: "Blog", href: "/blog/" },
-      { label: "Introducing Brokers", href: "/contact/" },
-      { label: "Affiliate Programme", href: "/contact/" },
+      { label: "Introducing Brokers", href: "/partnerships/" },
+      { label: "Affiliate Programme", href: "/partnerships/" },
     ],
   },
   {

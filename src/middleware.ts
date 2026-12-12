@@ -97,8 +97,12 @@ function corsHeaders(origin: string): Record<string, string> {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith("/api/");
-  const isProtected = protectedRoutes.some((route) => pathname.startsWith(route));
-  const isAdmin = adminRoutes.some((route) => pathname.startsWith(route));
+  // Match on a path SEGMENT boundary, not a bare prefix. A plain startsWith made
+  // /trading-tools and /trading-accounts — both public marketing pages — require a
+  // login, because they begin with the string "/trading".
+  const onSegment = (route: string) => pathname === route || pathname.startsWith(`${route}/`);
+  const isProtected = protectedRoutes.some(onSegment);
+  const isAdmin = adminRoutes.some(onSegment);
   const origin = allowedOrigin(request);
 
   if (isApi && request.method === "OPTIONS") {

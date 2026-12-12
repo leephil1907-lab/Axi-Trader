@@ -1,0 +1,75 @@
+# Render blueprint for the Axi Trader platform.
+#
+# The service is a Docker web service built from ./Dockerfile. The database is a
+# Render-managed Postgres instance whose connection string is injected as
+# DATABASE_URL and DIRECT_URL. Every other value is supplied in the Render
+# dashboard and never committed.
+services:
+  - type: web
+    name: axitrades
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8080"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: axitrades-db
+          property: connectionString
+      - key: DIRECT_URL
+        fromDatabase:
+          name: axitrades-db
+          property: connectionString
+      # Set in the dashboard. Listed here so a deploy fails loudly if it is absent.
+      - key: JWT_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: ADMIN_NOTIFICATION_EMAIL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: MARKET_DATA_URL
+        sync: false
+      - key: BROKER_EXECUTION_URL
+        sync: false
+      - key: BROKER_API_KEY
+        sync: false
+      - key: BROKER_API_SECRET
+        sync: false
+
+databases:
+  - name: axitrades-db
+    databaseName: axitrades
+    user: axitrades_user
+    plan: starter
+    postgresMajorVersion: 16

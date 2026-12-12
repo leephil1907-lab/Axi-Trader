@@ -1,52 +1,45 @@
-# Axi Trader Platform - Dockerfile
-FROM node:20-alpine AS base
+# Production image for the Axi Trader platform (Next.js standalone).
+#
+# Render runs this as a Docker web service. The image never embeds secrets:
+# every credential is supplied as an environment variable at runtime, and the
+# entrypoint runs migrations against the platform database before serving.
 
-# Install dependencies for Prisma
-RUN apk add --no-cache openssl
-
+FROM node:22-alpine AS deps
 WORKDIR /app
-
-# Copy package files
-COPY package.json package-lock.json* ./
-
-# Install dependencies
+RUN apk add --no-cache libc6-compat openssl
+COPY package.json package-lock.json ./
 RUN npm ci
 
-# Copy prisma schema
-COPY prisma ./prisma/
-
-# Generate Prisma client
-RUN npx prisma generate
-
-# Copy all files
-COPY . .
-
-# Build the application
-RUN npx prisma db push && npm run build
-
-# Production image
-FROM node:20-alpine AS runner
-
-RUN apk add --no-cache openssl
-
+FROM node:22-alpine AS builder
 WORKDIR /app
+RUN apk add --no-cache libc6-compat openssl
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+# Prisma needs DATABASE_URL to generate the client type, not to connect.
+ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npx prisma generate && npm run build
 
+FROM node:22-alpine AS runner
+WORKDIR /app
+RUN apk add --no-cache libc6-compat openssl
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=8080
+ENV HOSTNAME=0.0.0.0
 
-# Copy necessary files from builder
-COPY --from=base /app/package.json ./
-COPY --from=base /app/node_modules ./node_modules
-COPY --from=base /app/.next ./.next
-COPY --from=base /app/public ./public
-COPY --from=base /app/prisma ./prisma
-COPY --from=base /app/src ./src
-COPY --from=base /app/next.config.js ./
-COPY --from=base /app/next-env.d.ts ./
-COPY --from=base /app/tsconfig.json ./
-COPY --from=base /app/tailwind.config.ts ./
-COPY --from=base /app/postcss.config.mjs ./
+# Standalone output is self-contained; static assets and public/ are copied alongside.
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+# Prisma schema, migrations and CLI are needed to migrate on boot.
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
+COPY --from=builder /app/package.json ./package.json
+COPY docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x ./docker-entrypoint.sh
 
-EXPOSE 3000
-
-CMD ["npm", "start"]
+EXPOSE 8080
+CMD ["./docker-entrypoint.sh"]

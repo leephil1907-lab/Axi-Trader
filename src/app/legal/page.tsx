@@ -8,6 +8,30 @@ export const metadata = {
 
 const SECTIONS = [
   {
+    id: "schedule",
+    title: "Product schedule",
+    body: [
+      "The product schedule defines the instruments offered, their contract sizes and minimum trade sizes. No instrument specification feed is configured for this deployment, so a formal schedule is published by the operating entity rather than generated here.",
+      "Instrument sessions and holiday closures that the platform enforces are listed under trading hours and holidays in the tools section.",
+    ],
+  },
+  {
+    id: "agreement",
+    title: "Client agreement",
+    body: [
+      "The client agreement governs the relationship between you and the operating entity: order execution, funding, fees, termination and dispute resolution. It is signed at account opening and prevails over any summary shown on this website.",
+      "Where a summary on this site and the executed agreement differ, the executed agreement applies.",
+    ],
+  },
+  {
+    id: "complaints",
+    title: "Complaints handling",
+    body: [
+      "A complaint should first be raised with the support team, quoting your account and the facts of the issue. It is logged, investigated and answered in writing.",
+      "If the outcome is not satisfactory, the matter may be escalated to the independent dispute resolution body named in your client agreement. Escalation routes and time limits are set out in that document.",
+    ],
+  },
+  {
     id: "risk",
     title: "Risk disclosure",
     body: [

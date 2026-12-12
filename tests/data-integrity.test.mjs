@@ -342,3 +342,11 @@ test("a password change revokes other sessions and never returns hashes", () => 
   assert.doesNotMatch(route, /password: row\.password|password: user\.password/, "hashes must never be returned");
   assert.match(route, /where: \{ id: body\.sessionId, userId: account\.id \}/, "revocation must be scoped to the account");
 });
+
+test("public tool pages are not swallowed by the /trading auth prefix", () => {
+  const mw = read("src/middleware.ts");
+  assert.match(mw, /const onSegment = \(route: string\) => pathname === route \|\| pathname\.startsWith\(`\$\{route\}\/`\)/,
+    "protected routes must match on a path segment boundary");
+  assert.doesNotMatch(mw, /protectedRoutes\.some\(\(route\) => pathname\.startsWith\(route\)\)/,
+    "a bare prefix match locks out /trading-tools and /trading-accounts");
+});
