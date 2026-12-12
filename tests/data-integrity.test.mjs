@@ -190,3 +190,68 @@ test("stale provider prices are never labelled live", () => {
   const hook = read("src/lib/useLiveMarkets.ts");
   assert.match(hook, /payload\.stale/, "the UI must explain a suspended feed");
 });
+
+// ---------------------------------------------------------------------------
+// Production standard: no substituted data, no ungated execution.
+// ---------------------------------------------------------------------------
+
+test("bid/ask is never derived from a single mid price", () => {
+  const page = read("src/app/trading/page.tsx");
+  // The feed publishes one mid. Rendering it as both sides presents a price the
+  // provider never sent.
+  assert.doesNotMatch(page, /Bid \(indicative\)/, "bid must not be relabelled from the mid");
+  assert.doesNotMatch(page, /Ask \(indicative\)/, "ask must not be relabelled from the mid");
+  assert.match(page, /Not provided by feed/, "the UI must state when a side is absent");
+  assert.match(page, /hasTwoSided/, "sides render only when both exist");
+});
+
+test("market data never synthesises a spread", () => {
+  for (const { path: file, text } of allSource) {
+    assert.doesNotMatch(text, /spread\s*=\s*(price|mid)\s*\*/, `${file} computes a spread from the mid`);
+  }
+});
+
+test("orders are gated on the instrument market being open", () => {
+  const route = read("src/app/api/trades/route.ts");
+  assert.match(route, /marketStatus\(symbol\)/, "the order route must check the session");
+  assert.match(route, /MARKET_CLOSED/, "a closed market must reject with a reason");
+  assert.match(route, /opensAt/, "the rejection must say when the market reopens");
+});
+
+test("market sessions are computed in exchange timezones, not fixed UTC offsets", () => {
+  const sessions = read("src/lib/market-sessions.ts");
+  // Fixed offsets are wrong across daylight-saving boundaries.
+  // The module must carry IANA zones and resolve local time with Intl in them.
+  assert.match(sessions, /timezone:\s*"[A-Za-z]+\/[A-Za-z_]+"/, "sessions must declare an IANA timezone");
+  assert.match(sessions, /timeZone,/, "local time must be resolved in the exchange timezone");
+  assert.doesNotMatch(sessions, /utcOffset\s*[:=]\s*-?\d/, "no hard-coded UTC offset arithmetic");
+  assert.doesNotMatch(sessions, /\butcOffset\s*:/, "no hand-maintained UTC offset table");
+  assert.match(sessions, /HOLIDAYS/, "a holiday calendar must exist");
+  assert.match(sessions, /alwaysOpen|windows\.length === 0/, "crypto must be continuous");
+});
+
+test("every pre-flight blocker names the missing requirement", () => {
+  const page = read("src/app/trading/page.tsx");
+  for (const code of ["KYC_REQUIRED", "MARKET_CLOSED", "EXECUTION_GATEWAY_NOT_CONFIGURED"]) {
+    assert.match(page, new RegExp(code), `${code} must be surfaced to the user`);
+  }
+  assert.match(page, /BROKER_EXECUTION_URL/, "the user must be told which credentials are missing");
+  // "This is not a simulation" is the honest disavowal and must be allowed.
+  // Reject copy that OFFERS simulated behaviour instead.
+  assert.doesNotMatch(page, /\b(simulated|paper|practice)\s+(execution|trading|order|fill)/i, "the UI must not offer simulated execution");
+  assert.match(page, /not a simulation/i, "the UI must state plainly that nothing is simulated");
+});
+
+test("no demo, practice or sample account path exists", () => {
+  for (const { path: file, text } of allSource) {
+    assert.doesNotMatch(text, /\bdemoBalance\b|\bpractice\b|\bdemoAccount\b/i, `${file} references a demo/practice balance`);
+    assert.doesNotMatch(text, /isDemo|accountType\s*[:=]\s*["']demo/i, `${file} introduces a demo account type`);
+  }
+});
+
+test("nothing auto-approves a funding, withdrawal or KYC action", () => {
+  const funding = read("src/app/api/user/transactions/route.ts");
+  assert.match(funding, /status:\s*"pending"/, "funding starts pending");
+  const kyc = read("src/app/api/user/kyc/route.ts");
+  assert.doesNotMatch(kyc, /kycStatus:\s*"verified"/, "KYC submission must not self-verify");
+});

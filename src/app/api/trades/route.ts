@@ -5,6 +5,7 @@ import { getAccountUser } from "@/lib/session-user";
 import { executionConfigured, submitOrder } from "@/lib/broker";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
+import { marketStatus } from "@/lib/market-sessions";
 
 export const dynamic = "force-dynamic";
 
@@ -19,18 +20,27 @@ export async function GET(req: NextRequest) {
     orderBy: { openedAt: "desc" },
     take: 200,
   });
+  // Market status for the instruments currently priced, so the ticket can warn
+  // before an order is attempted rather than after it is rejected.
+  const openMarkets: Record<string, ReturnType<typeof marketStatus>> = {};
+  for (const symbol of ["EURUSD", "XAUUSD", "US500", "BTCUSD", "AAPL", "USOIL"]) {
+    openMarkets[symbol] = marketStatus(symbol);
+  }
+
   return NextResponse.json({
     trades,
     executionEnabled: executionConfigured(),
     kycStatus: account.kycStatus,
+    marketStatus: openMarkets,
   });
 }
 
 /**
  * Places a market order.
  *
- * Gates, in order: live session → active account → verified identity →
- * configured broker gateway → broker confirmation. A position row is written
+ * Gates, in order: active account → verified identity → valid instrument →
+ * instrument market actually open → configured broker gateway → broker
+ * confirmation. A position row is written
  * only from the broker's confirmed fill, so the app can never show a trade that
  * did not happen.
  */
@@ -79,6 +89,24 @@ export async function POST(req: NextRequest) {
     if (value !== null && (!Number.isFinite(value) || value <= 0)) {
       return NextResponse.json({ error: `${label} must be a positive price` }, { status: 400 });
     }
+  }
+
+  // A market that is closed cannot produce a fill. Rejecting here keeps the
+  // order from being queued against a frozen price and surfaces the reason and
+  // the next opening time to the client.
+  const status = marketStatus(symbol);
+  if (!status.open) {
+    return NextResponse.json(
+      {
+        error: `${symbol} market is closed. ${status.reason} No order was placed.`,
+        code: "MARKET_CLOSED",
+        marketOpen: false,
+        opensAt: status.opensAt,
+        schedule: status.label,
+        reason: status.reason,
+      },
+      { status: 409 },
+    );
   }
 
   if (!executionConfigured()) {
