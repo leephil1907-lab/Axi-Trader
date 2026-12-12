@@ -4,6 +4,7 @@ import { hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
+import { sendPasswordChangedEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
     if (!email || code.length !== 6) return NextResponse.json({ error: "Email and a 6-digit code are required" }, { status: 400 });
     if (newPassword.length < 8 || newPassword.length > 128) return NextResponse.json({ error: "Password must be 8-128 characters" }, { status: 400 });
 
-    const user = await prisma.user.findUnique({ where: { email }, select: { id: true, status: true } });
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true, status: true, email: true, firstName: true } });
     if (!user || user.status !== "active") return NextResponse.json({ error: "Invalid or expired reset code" }, { status: 400 });
 
     const record = await prisma.passwordResetToken.findFirst({
@@ -50,6 +51,10 @@ export async function POST(req: NextRequest) {
       prisma.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null, id: { not: record.id } } }),
     ]);
     await writeAuditLog({ actorUserId: user.id, action: "auth.password_reset.completed", resource: "user", resourceId: user.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id") });
+    // Confirm the change to the account owner. Failures are logged, not surfaced.
+    try {
+      await sendPasswordChangedEmail({ email: user.email, firstName: user.firstName });
+    } catch (mailError) { console.error("Password-changed email failed:", mailError); }
     return NextResponse.json({ ok: true, message: "Password updated. You can now sign in." });
   } catch (error) {
     console.error("Reset password error", error);

@@ -1,24 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { AxiLogo } from "@/components/AxiLogo";
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronDown, Globe, Menu, X } from "lucide-react";
+import { ChevronDown, Globe, Menu, Smartphone, X } from "lucide-react";
 
 /** The Axi "three stroke" wordmark, rendered as inline SVG (no external asset). */
-export function AxiMark({ tone = "red" }: { tone?: "red" | "white" | "dark" }) {
+export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]" }: { tone?: "red" | "white" | "dark"; className?: string }) {
+  // The real AXI wordmark from the reference site, tinted per surface.
   const color = tone === "white" ? "#ffffff" : tone === "dark" ? "#17191a" : "#e4002e";
   return (
-    <svg viewBox="0 0 118 34" role="img" aria-label="Axi" className="h-[26px] w-auto sm:h-[28px]">
-      <g fill={color}>
-        <path d="M0 33.5 L9.6 0 L17.6 0 L8 33.5 Z" />
-        <path d="M14.4 33.5 L24 0 L32 0 L22.4 33.5 Z" opacity="0.72" />
-        <path d="M28.8 33.5 L38.4 0 L46.4 0 L36.8 33.5 Z" opacity="0.45" />
-      </g>
-      <text x="52" y="27" fill={color} fontFamily="Inter, ui-sans-serif, system-ui" fontSize="27" fontWeight="800" letterSpacing="-1.6">axi</text>
-    </svg>
+    <span style={{ color }} className="inline-flex">
+      <AxiLogo className={className} />
+    </span>
   );
 }
-
 const NAV: Array<{ label: string; href: string; children?: Array<{ label: string; href: string }> }> = [
   {
     label: "Trade",
@@ -144,81 +140,115 @@ export function SiteHeader({ active }: { active?: string }) {
 
 const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
   {
-    title: "Trade",
+    title: "Essentials",
+    links: [
+      { label: "How to open an account", href: "/register/" },
+      { label: "Payment Methods", href: "/funding/" },
+      { label: "Download MT4", href: "/platforms/#mt4" },
+      { label: "Download MT5", href: "/platforms/#mt5" },
+      { label: "Download Axi App", href: "/platforms/#app" },
+    ],
+  },
+  {
+    title: "Trading",
     links: [
       { label: "Markets", href: "/markets/" },
-      { label: "Pricing & spreads", href: "/pricing/" },
-      { label: "Account types", href: "/pricing/#accounts" },
-      { label: "Trading platforms", href: "/platforms/" },
-      { label: "Copy trading", href: "/copy-trading/" },
+      { label: "Account Types", href: "/pricing/#accounts" },
+      { label: "Platforms", href: "/platforms/" },
+      { label: "Tools", href: "/pricing/#tools" },
+      { label: "Education", href: "/learn/" },
     ],
   },
   {
-    title: "Company",
+    title: "Partnerships",
     links: [
-      { label: "About us", href: "/about/" },
-      { label: "Legal documents", href: "/legal/" },
-      { label: "Regulation", href: "/legal/#regulation" },
-      { label: "Risk disclosure", href: "/legal/#risk" },
+      { label: "Axi Academy", href: "/learn/" },
+      { label: "Free eBooks", href: "/learn/#ebooks" },
+      { label: "Blog", href: "/blog/" },
+      { label: "Introducing Brokers", href: "/contact/" },
+      { label: "Affiliate Programme", href: "/contact/" },
     ],
   },
   {
-    title: "Support",
+    title: "Legal",
     links: [
-      { label: "Help centre", href: "/helpcenter/" },
+      { label: "Legal Documentation", href: "/legal/" },
+      { label: "Product Schedule", href: "/legal/#schedule" },
+      { label: "Client Agreement", href: "/legal/#agreement" },
+      { label: "Complaints Handling", href: "/legal/#complaints" },
+      { label: "Privacy Policy", href: "/legal/#privacy" },
+      { label: "Website Terms & Conditions", href: "/legal/#terms" },
+    ],
+  },
+  {
+    title: "Client support",
+    links: [
+      { label: "Request a callback", href: "/contact/" },
+      { label: "WhatsApp", href: "/contact/" },
+      { label: "Help Centre", href: "/helpcenter/" },
+      { label: "Deposits & withdrawals", href: "/funding/" },
       { label: "Contact us", href: "/contact/" },
-      { label: "Deposits", href: "/deposit/" },
-      { label: "Withdrawals", href: "/withdraw/" },
     ],
   },
-  {
-    title: "Account",
-    links: [
-      { label: "Open an account", href: "/register/" },
-      { label: "Client login", href: "/login/" },
-      { label: "Verify identity", href: "/verify/" },
-      { label: "Account security", href: "/legal/#security" },
-    ],
-  },
+];
+
+/** App-download badges, mirroring the two buttons AXI places above the columns. */
+const APP_BADGES = [
+  { top: "Download on the", bottom: "App Store", href: "/platforms/#app" },
+  { top: "Get it on", bottom: "Google Play", href: "/platforms/#app" },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="bg-[#0b0b0c] text-white">
       <div className="mx-auto max-w-[1320px] px-4 pb-10 pt-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
-          <div>
-            <AxiMark tone="white" />
-            <p className="mt-5 max-w-[260px] text-[13px] leading-6 text-white/50">
-              Multi-asset CFD and forex trading with a client portal you control: live pricing, transparent funding review and platform choice.
-            </p>
-            <Link href="/register/" className="mt-6 inline-flex items-center gap-2 rounded-[3px] bg-[#e4002e] px-5 py-3 text-[11px] font-extrabold uppercase tracking-[.1em] text-white hover:bg-[#c00026]">
-              Open account <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+        <div className="flex flex-col gap-6 border-b border-white/10 pb-10 sm:flex-row sm:items-center sm:justify-between">
+          <AxiMark tone="white" />
+          <div className="flex flex-wrap gap-3">
+            {APP_BADGES.map((badge) => (
+              <Link key={badge.bottom} href={badge.href} className="flex items-center gap-2.5 rounded-[5px] border border-white/25 px-4 py-2.5 transition hover:border-white/60">
+                <Smartphone className="h-5 w-5 text-white/70" aria-hidden="true" />
+                <span className="leading-tight">
+                  <span className="block text-[8px] font-semibold uppercase tracking-[.14em] text-white/50">{badge.top}</span>
+                  <span className="block text-[13px] font-bold text-white">{badge.bottom}</span>
+                </span>
+              </Link>
+            ))}
           </div>
+        </div>
+
+        <div className="grid gap-10 pt-10 sm:grid-cols-2 lg:grid-cols-5">
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
               <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/40">{column.title}</p>
               <div className="mt-4 grid gap-2.5">
                 {column.links.map((link) => (
-                  <Link key={link.href} href={link.href} className="text-[13px] font-medium text-white/70 transition hover:text-white">{link.label}</Link>
+                  <Link key={`${column.title}-${link.label}`} href={link.href} className="text-[13px] font-medium text-white/70 transition hover:text-white">{link.label}</Link>
                 ))}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-8">
-          <h2 className="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/40">Risk warning</h2>
-          <p className="mt-3 max-w-4xl text-[11px] leading-5 text-white/45">
-            Trading leveraged products such as CFDs involves a high level of risk and may not be suitable for all investors. The value of your investments can go down as well as up, and you may get back less than you invested. Past performance is not a reliable indicator of future results. Nothing on this site is investment advice or a recommendation to trade. Before trading, review the legal documents and make sure you understand the risks involved.
+        <div className="mt-12 space-y-4 border-t border-white/10 pt-8 text-[11px] leading-5 text-white/45">
+          <p>
+            Axi is a trading name of AxiTrader LLC (AxiTrader), which is incorporated in St Vincent and the Grenadines. Registered by the Financial Services Authority. Address: Euro House, Richmond Hill Road, Kingstown, St Vincent and the Grenadines.
           </p>
-          <div className="mt-7 flex flex-col gap-2 border-t border-white/10 pt-6 text-[11px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
-            <span>© {new Date().getFullYear()} Axi Trader. All rights reserved.</span>
+          <p>
+            Over-the-counter derivatives are complex instruments and come with a high risk of losing substantially more than your initial investment rapidly due to leverage. You should consider whether you understand how over-the-counter derivatives work and whether you can afford to take the high level of risk to your capital. Investing in over-the-counter derivatives carries significant risks and is not suitable for all investors.
+          </p>
+          <p>
+            When acquiring our derivative products you have no entitlement, right or obligation to the underlying financial asset. AxiTrader is not a financial adviser and all services are provided on an execution only basis. Information is of a general nature only and does not consider your financial objectives, needs or personal circumstances. Important legal documents in relation to our products and services are available <Link href="/legal/" className="text-white/70 underline hover:text-white">on our website</Link>. You should read and understand these documents before applying for any AxiTrader products or services and obtain independent professional advice as necessary.
+          </p>
+          <p>
+            The information on this website is not intended for Australian and New Zealand residents.
+          </p>
+          <div className="flex flex-col gap-2 border-t border-white/10 pt-6 text-[11px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
+            <span>© {new Date().getFullYear()} AxiTrader LLC. All rights reserved.</span>
             <span className="flex flex-wrap gap-4">
-              <Link href="/legal/" className="hover:text-white/70">Terms</Link>
-              <Link href="/legal/#privacy" className="hover:text-white/70">Privacy</Link>
-              <Link href="/legal/#risk" className="hover:text-white/70">Risk disclosure</Link>
+              <Link href="/legal/#terms" className="hover:text-white/70">Website Terms &amp; Conditions</Link>
+              <Link href="/legal/#privacy" className="hover:text-white/70">Privacy Policy</Link>
+              <Link href="/legal/#schedule" className="hover:text-white/70">Product Schedule</Link>
             </span>
           </div>
         </div>

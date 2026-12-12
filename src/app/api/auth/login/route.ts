@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { SESSION_COOKIE, hashToken } from "@/lib/session";
 import { writeAuditLog } from "@/lib/audit";
+import { sendSignInEmail } from "@/lib/email";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60_000;
 
@@ -38,6 +39,14 @@ export async function POST(req: NextRequest) {
       },
     });
     await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } });
+    // Security notification on every new session. Fire-and-forget: a mail
+    // outage must never block a legitimate sign-in.
+    try {
+      await sendSignInEmail({ email: user.email, firstName: user.firstName }, {
+        time: new Date().toUTCString(),
+        device: (req.headers.get("user-agent") || "Unknown device").slice(0, 90),
+      });
+    } catch (mailError) { console.error("Sign-in email failed:", mailError); }
     await writeAuditLog({ actorUserId: user.id, action: "auth.login", resource: "user", resourceId: user.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id") });
 
     const response = NextResponse.json({

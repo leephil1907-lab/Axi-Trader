@@ -45,6 +45,7 @@ model User {
   passwordResets PasswordResetToken[]
   sessions     Session[]
   watchlist    WatchlistItem[]
+  oauthAccounts OAuthAccount[]
 }
 
 model PasswordResetToken {
@@ -310,4 +311,20 @@ model RateLimitBucket {
   updatedAt   DateTime @updatedAt
 
   @@index([updatedAt])
+}
+
+/// External identity providers. A Google identity is linked to a single user and
+/// never silently merges into an existing account with an unverified email.
+model OAuthAccount {
+  id                String   @id @default(cuid())
+  provider          String
+  providerAccountId String
+  email             String?
+  emailVerified     Boolean  @default(false)
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }

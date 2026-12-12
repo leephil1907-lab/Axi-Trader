@@ -3,62 +3,75 @@
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Globe2, LockKeyhole, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound, X } from "lucide-react";
 import { COUNTRIES } from "@/lib/countries";
 import { setClientUser } from "@/lib/client-auth";
+import { AxiLogo } from "@/components/AxiLogo";
+import { GoogleGlyph } from "@/components/GoogleGlyph";
 
-const TOTAL_STEPS = 5;
+/**
+ * Account opening, built as the AXI reference's create-account card:
+ * a white panel with the red ▸ marker and two-tone heading ("Create your" in
+ * ink, "account in minutes" in red), a single country control and one Continue
+ * button, beside a portrait image card with a 45° cut corner.
+ *
+ * The reference only exposes the first step publicly, so steps two onward keep
+ * that same visual language rather than inventing a new one. The wizard stays a
+ * real multi-step flow: nothing is sent until the final review is confirmed.
+ */
 
-function AxiLogo() {
-  return (
-    <Link href="/" aria-label="Axi home" className="inline-flex items-center gap-2.5">
-      <span className="axi-mark" aria-hidden="true"><i /><i /><i /></span>
-      <span className="text-[28px] font-black tracking-[-0.08em] text-[#17191a]">axi</span>
-    </Link>
-  );
-}
+const STEPS = ["Country", "Login", "Your details", "Experience", "Review"] as const;
+
+type Form = {
+  country: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  knowledge: string;
+  terms: boolean;
+  marketing: boolean;
+};
 
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState({
-    country: "United States",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    firstName: "",
-    lastName: "",
-    phone: "",
-    knowledge: "",
-    terms: false,
-    marketing: false,
+  const [form, setForm] = useState<Form>({
+    country: "", email: "", password: "", confirmPassword: "",
+    firstName: "", lastName: "", phone: "", knowledge: "", terms: false, marketing: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const progress = useMemo(() => `${(step / TOTAL_STEPS) * 100}%`, [step]);
+  const progress = useMemo(() => `${(step / STEPS.length) * 100}%`, [step]);
 
-  function update(field: keyof typeof form, value: string | boolean) {
+  function update<K extends keyof Form>(field: K, value: Form[K]) {
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
   }
 
   function next() {
     setError("");
-    if (step === 1 && !form.country) return setError("Select your country of residence to continue.");
+    if (step === 1) {
+      if (!form.country) return setError("Select your country of residence to continue.");
+    }
     if (step === 2) {
-      if (!form.email.trim()) return setError("Enter your email address.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError("Enter a valid email address.");
       if (form.password.length < 8) return setError("Your password must contain at least 8 characters.");
-      if (!/[A-Z]/.test(form.password) || !/[a-z]/.test(form.password) || !/[0-9]/.test(form.password) || !/[^A-Za-z0-9]/.test(form.password)) return setError("Use uppercase, lowercase, a number and a symbol in your password.");
+      if (!/[A-Z]/.test(form.password) || !/[a-z]/.test(form.password) || !/[0-9]/.test(form.password) || !/[^A-Za-z0-9]/.test(form.password)) {
+        return setError("Use uppercase, lowercase, a number and a symbol in your password.");
+      }
       if (form.password !== form.confirmPassword) return setError("Passwords do not match.");
     }
     if (step === 3) {
       if (!form.firstName.trim() || !form.lastName.trim()) return setError("Enter your first and last name.");
       if (!form.phone.trim()) return setError("Enter your mobile number.");
     }
-    if (step === 4 && !form.knowledge) return setError("Please answer the knowledge question before continuing.");
-    setStep((current) => Math.min(TOTAL_STEPS, current + 1));
+    if (step === 4 && !form.knowledge) return setError("Please answer the experience question before continuing.");
+    setStep((current) => Math.min(STEPS.length, current + 1));
   }
 
   async function submit(event?: FormEvent) {
@@ -68,7 +81,6 @@ export default function RegisterPage() {
       setError("You must agree to the Terms and Conditions and Privacy Policy to continue.");
       return;
     }
-
     setLoading(true);
     try {
       const response = await fetch("/api/auth/register/", {
@@ -97,107 +109,186 @@ export default function RegisterPage() {
     }
   }
 
-  const steps = ["Country", "Account", "Personal", "Profile", "Review"];
+  const fieldClass = "h-[52px] w-full rounded-[3px] border border-[#d3d1cc] bg-white px-4 text-[14px] outline-none transition focus:border-[#17191a] focus:ring-1 focus:ring-[#17191a]";
 
   return (
-    <main className="min-h-screen bg-[#f0ede7] text-[#17191a]">
-      <header className="border-b border-[#dedbd5] bg-white">
-        <div className="container-axi flex h-[72px] items-center justify-between">
-          <AxiLogo />
-          <p className="text-xs font-semibold text-[#6c6f70]">Already registered? <Link href="/login/" className="font-bold text-[#e4002e] hover:underline">Sign in</Link></p>
+    <main className="min-h-screen bg-[#dfe5ec] text-[#17191a]">
+      <header className="bg-white">
+        <div className="mx-auto flex h-[74px] max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <AxiLogo href="/" className="h-[26px] w-auto" />
+          <p className="text-[12.5px] font-medium text-[#6c6f70]">
+            Already a client? <Link href="/login/" className="font-bold text-[#e4002e] underline">Log in here</Link>
+          </p>
         </div>
       </header>
 
-      <div className="container-axi py-7 sm:py-10 lg:py-14">
-        <div className="mx-auto max-w-[900px]">
-          <div className="mb-7 rounded-[5px] border border-[#dedbd5] bg-white px-5 py-5 sm:px-8">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#e4002e]">Open an account</p>
-                <h1 className="mt-1 text-2xl font-black tracking-[-0.035em] sm:text-3xl">Create your Axi account</h1>
-              </div>
-              <span className="hidden text-xs font-bold text-[#6c6f70] sm:block">Step {step} of {TOTAL_STEPS}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#e7e4df]" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
-              <div className="h-full rounded-full bg-[#e4002e] transition-all duration-300" style={{ width: progress }} />
-            </div>
-            <div className="mt-4 grid grid-cols-5 gap-1">
-              {steps.map((label, index) => {
-                const number = index + 1;
-                return <div key={label} className={`text-[9px] font-extrabold uppercase tracking-[0.08em] ${number <= step ? "text-[#17191a]" : "text-[#a1a3a3]"}`}>{label}</div>;
-              })}
+      <div className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mx-auto max-w-[880px]">
+          {/* create-account card, matching the reference */}
+          <div className="overflow-hidden rounded-[6px] shadow-[0_18px_60px_rgba(11,11,12,0.18)]">
+            <div className="grid lg:grid-cols-[1fr_330px]">
+              <section className="relative bg-white px-6 py-9 sm:px-10 sm:py-11 lg:px-12">
+                {step > 1 && (
+                  <button type="button" onClick={() => { setError(""); setStep((current) => current - 1); }} className="absolute left-4 top-5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.1em] text-[#6c6f70] hover:text-[#17191a] sm:left-6" aria-label="Previous step">
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                  </button>
+                )}
+
+                <div className="mx-auto max-w-[400px]">
+                  <div className="mb-8 flex gap-3">
+                    <span className="mt-2 block h-0 w-0 shrink-0 border-b-[9px] border-l-[15px] border-b-transparent border-l-[#e4002e]" aria-hidden="true" />
+                    <h1 className="text-[30px] font-normal leading-[1.12] tracking-[-0.02em] sm:text-[34px]">
+                      <span className="block">Create your</span>
+                      <span className="block text-[#e4002e]">account in minutes</span>
+                    </h1>
+                  </div>
+
+                  <div className="mb-8 h-[3px] w-full bg-[#efeeec]" aria-label={`Step ${step} of ${STEPS.length}`}>
+                    <div className="h-full bg-[#e4002e] transition-all duration-300" style={{ width: progress }} />
+                  </div>
+
+                  {error && (
+                    <div role="alert" className="mb-6 flex gap-3 rounded-[4px] border border-[#efc5c8] bg-[#fff5f5] px-4 py-3 text-[12.5px] font-medium leading-5 text-[#9f1722]">
+                      <X className="mt-0.5 h-4 w-4 shrink-0" />{error}
+                    </div>
+                  )}
+
+                  {step === 1 && (
+                    <div className="space-y-4">
+                      <div className="relative">
+                        <select
+                          id="country"
+                          value={form.country}
+                          onChange={(event) => update("country", event.target.value)}
+                          className="h-[54px] w-full appearance-none rounded-[4px] border border-[#dfddd8] bg-[#f7f6f4] px-4 pr-11 text-[14px] font-medium text-[#17191a] outline-none transition focus:border-[#17191a] focus:bg-white"
+                          aria-label="Country"
+                        >
+                          <option value="">Country</option>
+                          {COUNTRIES.map((country) => <option key={country} value={country}>{country}</option>)}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#e4002e]" aria-hidden="true" />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={next}
+                        disabled={!form.country}
+                        className="h-[54px] w-full rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026] disabled:bg-[#cfd3d6] disabled:text-white"
+                      >
+                        Continue
+                      </button>
+                      <p className="pt-2 text-[11.5px] text-[#8a8d8e]">Your capital is at risk.</p>
+                    </div>
+                  )}
+
+                  {step === 2 && (
+                    <div className="space-y-4">
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                        <input id="email" type="email" autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="Email address" className={`${fieldClass} pl-11`} />
+                      </div>
+                      <div className="relative">
+                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                        <input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} onChange={(event) => update("password", event.target.value)} placeholder="Create a password" className={`${fieldClass} pl-11 pr-11`} />
+                        <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7b7e7f]">
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                      <input type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={(event) => update("confirmPassword", event.target.value)} placeholder="Confirm password" className={fieldClass} aria-label="Confirm password" />
+                      <p className="text-[11px] leading-5 text-[#8a8d8e]">At least 8 characters, including uppercase, lowercase, a number and a symbol.</p>
+                      <button type="button" onClick={next} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026]">
+                        Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  {step === 3 && (
+                    <div className="space-y-4">
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="relative">
+                          <UserRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                          <input autoComplete="given-name" value={form.firstName} onChange={(event) => update("firstName", event.target.value)} placeholder="First name" className={`${fieldClass} pl-11`} aria-label="First name" />
+                        </div>
+                        <input autoComplete="family-name" value={form.lastName} onChange={(event) => update("lastName", event.target.value)} placeholder="Last name" className={fieldClass} aria-label="Last name" />
+                      </div>
+                      <div className="relative">
+                        <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9d9e]" aria-hidden="true" />
+                        <input type="tel" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} placeholder="Mobile number" className={`${fieldClass} pl-11`} aria-label="Mobile number" />
+                      </div>
+                      <button type="button" onClick={next} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026]">
+                        Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  {step === 4 && (
+                    <div className="space-y-3">
+                      {["I am new to trading", "I have some trading experience", "I actively trade financial markets"].map((option) => (
+                        <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-[4px] border px-4 py-4 text-[13.5px] font-medium transition ${form.knowledge === option ? "border-[#e4002e] bg-[#fff7f7]" : "border-[#dfddd8] hover:border-[#b7b9b9]"}`}>
+                          <input type="radio" name="knowledge" value={option} checked={form.knowledge === option} onChange={(event) => update("knowledge", event.target.value)} className="accent-[#e4002e]" />
+                          {option}
+                        </label>
+                      ))}
+                      <button type="button" onClick={next} className="mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026]">
+                        Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
+                  {step === 5 && (
+                    <form onSubmit={submit} className="space-y-5">
+                      <dl className="grid gap-3 rounded-[4px] border border-[#eeeae4] bg-[#faf9f7] p-5 text-[13px] sm:grid-cols-2">
+                        {([
+                          ["Name", `${form.firstName} ${form.lastName}`],
+                          ["Country", form.country],
+                          ["Email", form.email],
+                          ["Mobile", form.phone],
+                        ] as const).map(([label, value]) => (
+                          <div key={label}>
+                            <dt className="text-[10px] font-extrabold uppercase tracking-[.12em] text-[#8a8d8e]">{label}</dt>
+                            <dd className="mt-0.5 break-all font-semibold">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <label className="flex gap-3 text-[12.5px] leading-6">
+                        <input type="checkbox" checked={form.terms} onChange={(event) => update("terms", event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#e4002e]" />
+                        <span>I agree to the <Link href="/legal/#terms" className="font-semibold text-[#e4002e] underline">Terms and Conditions</Link> and acknowledge the <Link href="/legal/#privacy" className="font-semibold text-[#e4002e] underline">Privacy Policy</Link>.</span>
+                      </label>
+                      <label className="flex gap-3 text-[12.5px] leading-6">
+                        <input type="checkbox" checked={form.marketing} onChange={(event) => update("marketing", event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#e4002e]" />
+                        <span>Send me market analysis and product updates. <span className="text-[#9a9d9e]">Optional</span></span>
+                      </label>
+                      <button type="submit" disabled={loading} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13px] font-semibold text-white transition hover:bg-[#c00026] disabled:opacity-60">
+                        {loading ? "Creating your account" : "Create account"}{!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                      </button>
+                    </form>
+                  )}
+
+                  <div className="mt-7 border-t border-[#eeeae4] pt-6">
+                    <a href="/api/auth/google/start/" className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[4px] border border-[#d3d1cc] text-[13px] font-semibold transition hover:bg-[#faf9f7]">
+                      <GoogleGlyph /> Sign up with Google
+                    </a>
+                    <p className="mt-4 text-[11.5px] leading-5 text-[#8a8d8e]">
+                      Already a client? <Link href="/login/" className="font-bold text-[#e4002e] underline">Log in here</Link>
+                    </p>
+                  </div>
+
+                  <p className="mt-5 text-[10.5px] leading-5 text-[#a3a6a7]">
+                    Your capital is at risk. Over-the-counter derivatives are leveraged products and you may lose substantially more than your initial investment.
+                  </p>
+                </div>
+              </section>
+
+              {/* image card with the reference's 45° cut corner */}
+              <aside className="relative hidden min-h-[520px] overflow-hidden bg-[#dee5ec] lg:block" style={{ clipPath: "polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 0 100%)" }}>
+                <img src="/media/axi/auth/signup-card.jpg" alt="" className="h-full w-full object-cover object-[50%_35%]" />
+                <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b0b0c]/25 to-transparent" aria-hidden="true" />
+              </aside>
             </div>
           </div>
 
-          <div className="grid gap-7 lg:grid-cols-[1fr_290px]">
-            <section className="rounded-[5px] border border-[#dedbd5] bg-white p-6 sm:p-9">
-              {error && <div role="alert" className="mb-6 rounded-[4px] border border-[#efc5c8] bg-[#fff5f5] px-4 py-3 text-sm font-medium text-[#9f1722]">{error}</div>}
-
-              {step === 1 && (
-                <div>
-                  <div className="mb-7">
-                    <h2 className="text-2xl font-black tracking-[-0.03em]">Where do you live?</h2>
-                    <p className="mt-2 text-sm leading-6 text-[#6c6f70]">Choose your country of residence. Your available account features and verification requirements may depend on this selection.</p>
-                  </div>
-                  <label htmlFor="country" className="mb-2 block text-xs font-bold">Country of residence</label>
-                  <div className="relative">
-                    <Globe2 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b7e7f]" />
-                    <select id="country" value={form.country} onChange={(event) => update("country", event.target.value)} className="h-12 w-full appearance-none rounded-[4px] border border-[#cfd0ce] bg-white pl-11 pr-4 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10">
-                      {COUNTRIES.map((country) => <option key={country} value={country}>{country}</option>)}
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div>
-                  <div className="mb-7"><h2 className="text-2xl font-black tracking-[-0.03em]">Create your login</h2><p className="mt-2 text-sm leading-6 text-[#6c6f70]">Use your email address and create a strong password for secure access.</p></div>
-                  <div className="space-y-5">
-                    <div><label htmlFor="email" className="mb-2 block text-xs font-bold">Email address</label><div className="relative"><Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b7e7f]" /><input id="email" type="email" autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} className="h-12 w-full rounded-[4px] border border-[#cfd0ce] pl-11 pr-4 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10" placeholder="Email address" /></div></div>
-                    <div><label htmlFor="password" className="mb-2 block text-xs font-bold">Password</label><div className="relative"><LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b7e7f]" /><input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} onChange={(event) => update("password", event.target.value)} className="h-12 w-full rounded-[4px] border border-[#cfd0ce] pl-11 pr-11 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10" placeholder="Create a password" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777a7b]">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div><p className="mt-2 text-[11px] leading-5 text-[#777a7b]">At least 8 characters, including uppercase, lowercase, a number and a symbol.</p></div>
-                    <div><label htmlFor="confirmPassword" className="mb-2 block text-xs font-bold">Confirm password</label><input id="confirmPassword" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={(event) => update("confirmPassword", event.target.value)} className="h-12 w-full rounded-[4px] border border-[#cfd0ce] px-4 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10" placeholder="Confirm your password" /></div>
-                  </div>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div>
-                  <div className="mb-7"><h2 className="text-2xl font-black tracking-[-0.03em]">Tell us about yourself</h2><p className="mt-2 text-sm leading-6 text-[#6c6f70]">These details are used to create your account and will be required for identity verification.</p></div>
-                  <div className="space-y-5">
-                    <div className="grid gap-5 sm:grid-cols-2"><div><label htmlFor="firstName" className="mb-2 block text-xs font-bold">First name</label><div className="relative"><UserRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b7e7f]" /><input id="firstName" autoComplete="given-name" value={form.firstName} onChange={(event) => update("firstName", event.target.value)} className="h-12 w-full rounded-[4px] border border-[#cfd0ce] pl-11 pr-4 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10" placeholder="First name" /></div></div><div><label htmlFor="lastName" className="mb-2 block text-xs font-bold">Last name</label><input id="lastName" autoComplete="family-name" value={form.lastName} onChange={(event) => update("lastName", event.target.value)} className="h-12 w-full rounded-[4px] border border-[#cfd0ce] px-4 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10" placeholder="Last name" /></div></div>
-                    <div><label htmlFor="phone" className="mb-2 block text-xs font-bold">Mobile number</label><div className="relative"><Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b7e7f]" /><input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} className="h-12 w-full rounded-[4px] border border-[#cfd0ce] pl-11 pr-4 text-sm outline-none focus:border-[#e4002e] focus:ring-2 focus:ring-[#e4002e]/10" placeholder="Mobile number" /></div></div>
-                  </div>
-                </div>
-              )}
-
-              {step === 4 && (
-                <div>
-                  <div className="mb-7"><h2 className="text-2xl font-black tracking-[-0.03em]">Trading knowledge</h2><p className="mt-2 text-sm leading-6 text-[#6c6f70]">Before opening an account, we need to understand your experience with leveraged trading.</p></div>
-                  <fieldset className="space-y-3"><legend className="mb-3 text-xs font-bold">Which best describes your trading experience?</legend>{["I am new to trading", "I have some trading experience", "I actively trade financial markets"].map((option) => <label key={option} className={`flex cursor-pointer items-start gap-3 rounded-[4px] border p-4 transition ${form.knowledge === option ? "border-[#e4002e] bg-[#fff7f7]" : "border-[#d9d8d5] hover:border-[#aeb0b0]"}`}><input type="radio" name="knowledge" value={option} checked={form.knowledge === option} onChange={(event) => update("knowledge", event.target.value)} className="mt-0.5 accent-[#e4002e]" /><span className="text-sm font-semibold">{option}</span></label>)}</fieldset>
-                </div>
-              )}
-
-              {step === 5 && (
-                <form onSubmit={submit}>
-                  <div className="mb-7"><h2 className="text-2xl font-black tracking-[-0.03em]">Review and continue</h2><p className="mt-2 text-sm leading-6 text-[#6c6f70]">Review your information and accept the agreements to create your account.</p></div>
-                  <div className="mb-6 grid gap-3 rounded-[4px] bg-[#f6f4f0] p-5 text-sm sm:grid-cols-2"><div><span className="block text-[10px] font-bold uppercase tracking-wider text-[#777a7b]">Name</span><strong>{form.firstName} {form.lastName}</strong></div><div><span className="block text-[10px] font-bold uppercase tracking-wider text-[#777a7b]">Country</span><strong>{form.country}</strong></div><div><span className="block text-[10px] font-bold uppercase tracking-wider text-[#777a7b]">Email</span><strong className="break-all">{form.email}</strong></div><div><span className="block text-[10px] font-bold uppercase tracking-wider text-[#777a7b]">Mobile</span><strong>{form.phone}</strong></div></div>
-                  <div className="space-y-4"><label className="flex gap-3 text-sm leading-6"><input type="checkbox" checked={form.terms} onChange={(event) => update("terms", event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#e4002e]" /><span>I agree to the Terms and Conditions and acknowledge the Privacy Policy.</span></label><label className="flex gap-3 text-sm leading-6"><input type="checkbox" checked={form.marketing} onChange={(event) => update("marketing", event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#e4002e]" /><span>I would like to receive market analysis and promotional communications. <span className="text-[#777a7b]">Optional</span></span></label></div>
-                  <button type="submit" disabled={loading} className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] px-5 text-xs font-extrabold uppercase tracking-[0.12em] text-white transition hover:bg-[#b20024] disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Creating account" : "Create account"}{!loading && <ArrowRight className="h-4 w-4" />}</button>
-                </form>
-              )}
-
-              <div className="mt-9 flex items-center justify-between gap-4 border-t border-[#e8e5e1] pt-6">
-                {step > 1 ? <button type="button" onClick={() => { setError(""); setStep((current) => current - 1); }} className="inline-flex h-11 items-center gap-2 rounded-[4px] border border-[#cfd0ce] px-4 text-xs font-extrabold uppercase tracking-[0.1em] hover:bg-[#f6f4f0]"><ArrowLeft className="h-4 w-4" /> Back</button> : <span />}
-                {step < TOTAL_STEPS && <button type="button" onClick={next} className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-[#e4002e] px-5 text-xs font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#b20024]">Continue <ArrowRight className="h-4 w-4" /></button>}
-              </div>
-            </section>
-
-            <aside className="hidden rounded-[5px] border border-[#dedbd5] bg-[#151718] p-7 text-white lg:block">
-              <ShieldCheck className="h-7 w-7 text-[#f5c842]" />
-              <h3 className="mt-5 text-lg font-black">A secure application</h3>
-              <p className="mt-3 text-sm leading-6 text-white/60">Your account application is collected through encrypted connections. Additional security and identity verification can be completed after registration.</p>
-              <div className="mt-7 space-y-4 border-t border-white/10 pt-6 text-xs font-semibold text-white/70"><div className="flex gap-3"><Check className="h-4 w-4 shrink-0 text-[#f5c842]" />Clear step-by-step application</div><div className="flex gap-3"><Check className="h-4 w-4 shrink-0 text-[#f5c842]" />Account security checks</div><div className="flex gap-3"><Check className="h-4 w-4 shrink-0 text-[#f5c842]" />Identity verification follows registration</div></div>
-            </aside>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#6c6f70]">
+            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#0f9d58]" aria-hidden="true" /> Encrypted application · Step {step} of {STEPS.length}: {STEPS[step - 1]}</span>
+            <Link href="/legal/#privacy" className="hover:text-[#17191a]">How we handle your data</Link>
           </div>
         </div>
       </div>
