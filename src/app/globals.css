@@ -155,3 +155,16 @@
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Dropdown panel entrance: 6px lift, no layout shift. */
+@keyframes navIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Marquee ticker. The row is rendered twice and translated by half its own
+   width, so the loop is seamless and costs a single compositor layer. */
+@keyframes ticker {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}

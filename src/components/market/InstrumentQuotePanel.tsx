@@ -9,7 +9,7 @@ import { useLiveMarkets } from "@/lib/useLiveMarkets";
  * The quote card on an instrument page.
  *
  * It reads the same /api/markets/ feed the order ticket uses. Three states are
- * distinguished and labelled: live, preview sample feed, and no data. A missing
+ * distinguished and labelled: live, and no data. A missing
  * quote is stated as missing — never filled with a plausible-looking number.
  */
 function decimalsFor(price: number) {
@@ -17,7 +17,7 @@ function decimalsFor(price: number) {
 }
 
 export function InstrumentQuotePanel({ symbol, name }: { symbol: string; name: string }) {
-  const { quotes, live, preview, loading, error, updatedAt, refresh } = useLiveMarkets(10_000);
+  const { quotes, live, loading, error, updatedAt, refresh } = useLiveMarkets(10_000);
   const quote = quotes.find((item) => item.symbol.toUpperCase() === symbol.toUpperCase());
   const [flash, setFlash] = useState(false);
 
@@ -35,7 +35,7 @@ export function InstrumentQuotePanel({ symbol, name }: { symbol: string; name: s
     <div className="rounded-[5px] border border-[#eef0f1] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f1] px-5 py-3">
         <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#54595e]">
-          {live ? "Live price" : preview ? "Preview sample feed" : loading ? "Loading price" : "Price unavailable"}
+          {live ? "Live price" : loading ? "Loading price" : "Price unavailable"}
         </p>
         <div className="flex items-center gap-3">
           {updatedAt && <span className="text-[10.5px] text-[#939699]">updated {new Date(updatedAt).toLocaleTimeString()}</span>}
@@ -71,12 +71,6 @@ export function InstrumentQuotePanel({ symbol, name }: { symbol: string; name: s
                 Try demo
               </Link>
             </div>
-            {preview && (
-              <p className="mt-3 rounded-[3px] border border-[#f0dfb5] bg-[#fff9ed] px-3 py-2 text-[10.5px] leading-5 text-[#8a6d00]">
-                This deployment is serving the labelled development sample feed, so these prices are generated rather
-                than live. They are never presented as live quotes.
-              </p>
-            )}
           </>
         ) : (
           <div>

@@ -41,17 +41,16 @@ type State = {
   error: string;
   source: string;
   updatedAt: string;
-  /** True when /api/markets/ is serving the labelled development sample feed. */
-  preview: boolean;
 };
 
 /**
  * Polls /api/markets/. The API fails closed (503) when no upstream provider is
- * reachable, so this hook distinguishes "no data yet" from "no provider" and
- * never substitutes sample prices.
+ * reachable. This hook therefore distinguishes "still loading" from "no
+ * provider" and never fabricates a price to fill the gap: when there is no
+ * upstream, callers get an empty list and a reason to display.
  */
 export function useLiveMarkets(pollMs = 15_000) {
-  const [state, setState] = useState<State>({ quotes: [], live: false, loading: true, error: "", source: "", updatedAt: "", preview: false });
+  const [state, setState] = useState<State>({ quotes: [], live: false, loading: true, error: "", source: "", updatedAt: "" });
   const timer = useRef<number | null>(null);
   const mounted = useRef(true);
 
@@ -60,36 +59,13 @@ export function useLiveMarkets(pollMs = 15_000) {
       const res = await fetch("/api/markets/", { cache: "no-store" });
       const payload = await res.json();
       if (!mounted.current) return;
-      if (payload.preview === true) {
-        // Development sample feed: render the prices, but never as live data.
-        const previewData = (payload.data || {}) as Record<string, Record<string, unknown>>;
-        const quotes: LiveQuote[] = Object.entries(previewData).map(([symbol, record]) => ({
-          symbol,
-          name: String(record.name ?? symbol),
-          price: Number(record.price),
-          change: Number(record.change ?? 0),
-          changePercent: Number(record.changePercent ?? 0),
-          currency: String(record.currency ?? "USD"),
-          updatedAt: String(record.updatedAt ?? ""),
-        })).filter((quote) => Number.isFinite(quote.price) && quote.price > 0);
-        setState({
-          quotes,
-          live: false,
-          loading: false,
-          preview: true,
-          error: "",
-          source: String(payload.source ?? "PREVIEW SAMPLE FEED"),
-          updatedAt: String(payload.latestQuoteAt ?? ""),
-        });
-        return;
-      }
       if (!res.ok || payload.live !== true) {
         // `stale` means the provider answered but its timestamps are old (weekend
         // close, frozen feed). Say so instead of implying nothing is reachable.
         const reason = payload.stale
           ? `Prices have not updated since ${payload.latestQuoteAt ? new Date(payload.latestQuoteAt).toUTCString() : "an unknown time"}.`
           : payload.error || "Live market data is unavailable.";
-        setState((prev) => ({ ...prev, loading: false, live: false, error: reason, quotes: [] }));
+        setState({ quotes: [], live: false, loading: false, error: reason, source: String(payload.source ?? ""), updatedAt: "" });
         return;
       }
       const data = payload.data as Record<string, Record<string, unknown>>;
@@ -109,7 +85,6 @@ export function useLiveMarkets(pollMs = 15_000) {
         error: quotes.length ? "" : "No instruments were returned by the market provider.",
         source: String(payload.source ?? ""),
         updatedAt: String(payload.latestQuoteAt ?? new Date().toISOString()),
-        preview: false,
       });
     } catch {
       if (mounted.current) setState((prev) => ({ ...prev, loading: false, live: false, error: "Could not reach the market data service." }));

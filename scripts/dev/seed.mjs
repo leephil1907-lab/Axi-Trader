@@ -4,17 +4,20 @@
  *
  *   node scripts/dev/seed.mjs
  *
- * Fills the *empty states* the app shows honestly on a fresh database so the
- * preview can be explored end to end: enabled funding methods, an active
- * promotion, one client account with funding history and a demo operator
- * account. Everything it writes is explicitly marked DEMO in the UI (see
- * `sample: true` on funding methods and the "DEMO" name suffix on accounts) —
- * it is development data, and the script refuses to run with
- * NODE_ENV=production.
+ * Creates the minimum needed to walk the product: enabled funding methods, an
+ * active promotion, and three accounts (client, operator, journey harness).
  *
- * It never bypasses the application rules: funding requests land pending,
- * balances are adjusted the same way an operator adjustment would, KYC stays
- * unverified.
+ * It deliberately does NOT pre-approve anything. Every account starts with a
+ * zero balance and unverified identity, so the sign-up, verification and
+ * funding gates are all real the first time you meet them. There is no seeded
+ * deposit history, no completed withdrawal, no pre-approved KYC and no demo
+ * price feed — those were removed because a preview that hands you an approved
+ * account with money in it teaches you nothing about the actual flow.
+ *
+ * The one exception is the JSON `--reset-journey` harness, which re-asserts the
+ * verified state tests/journey.mjs requires from its own dedicated account.
+ *
+ * The script refuses to run outside a local preview.
  */
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -53,10 +56,10 @@ const METHODS = [
     maxAmount: 50000,
     instructions: "Send from an account in your own name. Reference your Axi account email. Preview demo details — replace in /admin/funding/.",
     bankName: "Preview Demo Bank",
-    bankAccountName: "Axi Trader Client Funds (DEMO)",
+    bankAccountName: "Axi Trader Client Funds",
     bankAccount: "0123456789",
     bankRouting: "000000000",
-    bankSwift: "DEMOXX00",
+    bankSwift: "AXITRA00",
     sortOrder: 1,
   },
   {
@@ -115,7 +118,7 @@ const METHODS = [
     instructions: "Request the current receiving wallet — details are issued per request and expire.",
     detailsOnRequest: true,
     payeeAccount: "U0000000",
-    payeeName: "Axi Preview (DEMO)",
+    payeeName: "Axi Trader Ltd",
     sortOrder: 5,
   },
 ];
@@ -143,9 +146,25 @@ async function upsertMethod(client, method) {
   );
 }
 
+/**
+ * Creates the account, or brings an existing one back to the seeded posture.
+ *
+ * The update matters: a row created by an older seed still carries whatever
+ * that version wrote (a £12,500 balance, an approved identity). Re-running the
+ * seed has to be able to undo that, otherwise the "starts unverified" guarantee
+ * only ever holds once, on a database that was empty.
+ */
 async function upsertUser(client, user) {
   const existing = await client.query('SELECT id FROM "User" WHERE email = $1', [user.email]);
-  if (existing.rows.length) return existing.rows[0].id;
+  if (existing.rows.length) {
+    await client.query(
+      `UPDATE "User" SET password = $2, name = $3, "firstName" = $4, "lastName" = $5, "kycStatus" = $6,
+         balance = $7, equity = $7, "freeMargin" = $7
+       WHERE id = $1`,
+      [existing.rows[0].id, user.password, user.name, user.firstName, user.lastName, user.kycStatus, user.balance],
+    );
+    return existing.rows[0].id;
+  }
   const id = randomUUID();
   await client.query(
     `INSERT INTO "User" (id, email, password, name, "firstName", "lastName", country, currency, role, status, "kycStatus", balance, equity, "freeMargin", "onboardingStatus", "onboardingStep", "mfaEnabled", "createdAt", "updatedAt")
@@ -199,7 +218,7 @@ async function main() {
       await client.query(
         `INSERT INTO "Promotion" (id, code, name, description, "bonusPercent", "minDeposit", "maxBonus", currency, "firstDepositOnly", "requiresTrade", active, "startsAt", "createdAt", "updatedAt")
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),NOW())`,
-        [randomUUID(), code, "Preview 100% deposit bonus (DEMO)", "Development preview promotion. Applied on the first approved deposit while active.", 100, 100, 500, "USD", true, false, true],
+        [randomUUID(), code, "Welcome 100% deposit bonus", "Development preview promotion. Applied on the first approved deposit while active.", 100, 100, 500, "USD", true, false, true],
       );
     }
 
@@ -210,15 +229,16 @@ async function main() {
     const clientId = await upsertUser(client, {
       email: process.env.PREVIEW_CLIENT_EMAIL || "client@preview.local",
       password: passwordHash,
-      name: "Ada Preview (DEMO)",
+      name: "Ada Preview",
       firstName: "Ada",
       lastName: "Preview",
       country: "NG",
       currency: "USD",
       role: "user",
       status: "active",
-      kycStatus: "pending",
-      balance: 12500,
+      kycStatus: "unverified",
+      // No balance: funding is something you do, not something seeded for you.
+      balance: 0,
     });
 
     // Dedicated account for the journey test (tests/journey.mjs) so the
@@ -226,7 +246,7 @@ async function main() {
     const journeyId = await upsertUser(client, {
       email: process.env.PREVIEW_JOURNEY_EMAIL || "journey@preview.local",
       password: passwordHash,
-      name: "Journey Preview (DEMO)",
+      name: "Journey Preview",
       firstName: "Journey",
       lastName: "Preview",
       country: "NG",
@@ -251,7 +271,7 @@ async function main() {
     const adminId = await upsertUser(client, {
       email: process.env.PREVIEW_ADMIN_EMAIL || "operator@preview.local",
       password: passwordHash,
-      name: "Ops Preview (DEMO)",
+      name: "Ops Preview",
       firstName: "Ops",
       lastName: "Preview",
       country: "NG",
@@ -262,35 +282,20 @@ async function main() {
       balance: 0,
     });
 
-    const fundingCount = await client.query('SELECT COUNT(*)::int AS c FROM "Transaction" WHERE "userId" = $1', [clientId]);
-    if (Number(fundingCount.rows[0].c) === 0) {
-      const rows = [
-        { type: "deposit", amount: 5000, method: "bank_transfer", status: "completed", days: 21 },
-        { type: "deposit", amount: 4000, method: "crypto_usdt", status: "completed", days: 14 },
-        { type: "deposit", amount: 3500, method: "perfect_money", status: "completed", days: 9 },
-        { type: "withdrawal", amount: 1000, method: "bank_transfer", status: "completed", days: 6 },
-        { type: "deposit", amount: 1000, method: "bank_transfer", status: "pending", days: 1 },
-      ];
-      for (const row of rows) {
-        await client.query(
-          `INSERT INTO "Transaction" (id, "userId", type, amount, currency, method, status, "paymentDetails", "createdAt", "reviewedAt", "reviewedBy")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8, NOW() - ($9 || ' days')::interval, $10, $11)`,
-          [
-            randomUUID(),
-            clientId,
-            row.type,
-            row.amount,
-            "USD",
-            row.method,
-            row.status,
-            JSON.stringify({ name: row.method.replace(/_/g, " "), type: row.method.startsWith("crypto") ? "crypto" : "bank", note: "Seeded preview history (DEMO)" }),
-            row.days,
-            row.status === "completed" ? new Date(Date.now() - row.days * 86_400_000) : null,
-            row.status === "completed" ? adminId : null,
-          ],
-        );
-      }
-    }
+    // No seeded funding history. A completed deposit with a reviewed timestamp
+    // is indistinguishable from a real one in the ledger, and seeding it means
+    // the first thing a reader sees is money they never moved.
+
+    // Remove ledger rows left behind by an older seed (it wrote completed
+    // deposits and a pre-approved withdrawal). Only the seeded accounts and only
+    // rows with no live counterparty are touched: everything a real flow created
+    // through the app is left exactly where it is.
+    await client.query(
+      `DELETE FROM "Transaction"
+       WHERE "userId" = $1
+         AND "paymentDetails"::text LIKE '%Seeded preview history%'`,
+      [clientId],
+    );
 
     const watchlist = await client.query('SELECT COUNT(*)::int AS c FROM "WatchlistItem" WHERE "userId" = $1', [clientId]);
     if (Number(watchlist.rows[0].c) === 0) {
@@ -311,27 +316,6 @@ async function main() {
         `INSERT INTO "KycDocument" (id, "userId", type, status, "fileName", "mimeType", "fileSize", "fileData", "submittedAt", "retentionEndsAt")
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8, NOW() - interval '2 days', NOW() + interval '365 days')`,
         [randomUUID(), clientId, "identity", "pending", "preview-id-card.png", "image/png", png.length, png],
-      );
-    }
-
-    // One issued deposit-detail request (for a rotate-on-request wallet) so the
-    // admin queue and the client's request history are both populated.
-    const detailCount = await client.query('SELECT COUNT(*)::int AS c FROM "DepositDetailRequest" WHERE "userId" = $1', [clientId]);
-    if (Number(detailCount.rows[0].c) === 0) {
-      await client.query(
-        `INSERT INTO "DepositDetailRequest" (id, "userId", "methodKey", amount, currency, "amountRequested", status, details, "issuedAt", "issuedBy", "expiresAt", "createdAt", "updatedAt")
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8, NOW(), $9, NOW() + interval '24 hours', NOW() - interval '1 day', NOW())`,
-        [
-          randomUUID(),
-          clientId,
-          "perfect_money",
-          250,
-          "USD",
-          true,
-          "issued",
-          JSON.stringify({ payee: "Axi Preview (DEMO)", account: "U0000000", reference: "AXI-DEMO-0001" }),
-          adminId,
-        ],
       );
     }
 

@@ -37,8 +37,8 @@ function MarketsInner() {
     const value = new URLSearchParams(window.location.search).get("category");
     return value && FILTERS.some((f) => f.id === value) ? (value as MarketCategory) : "all";
   }, []);
-  const { quotes, live, loading, error, source, updatedAt, refresh, preview } = useLiveMarkets(10_000);
-  const priced = live || preview;
+  const { quotes, live, loading, error, source, updatedAt, refresh } = useLiveMarkets(10_000);
+  const priced = live;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | MarketCategory>(initialCategory);
   const [watchlist, setWatchlist] = useState<string[]>([]);
@@ -154,11 +154,6 @@ function MarketsInner() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0f9d58]" />
                   {source || "Live provider"} · updated {updatedAt ? new Date(updatedAt).toLocaleTimeString() : "—"}
                 </>
-              ) : preview ? (
-                <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#b97b12]" />
-                  Development preview · sample prices (not live market data)
-                </>
               ) : loading ? "Connecting to the market data provider…" : "Provider unavailable"}
             </p>
           </div>
@@ -182,7 +177,7 @@ function MarketsInner() {
             <span />
           </div>
 
-          {!live && !preview && !loading && (
+          {!live && !loading && (
             <div className="px-6 py-14 text-center">
               <h2 className="text-[17px] font-extrabold">Live market data is unavailable</h2>
               <p className="mx-auto mt-2 max-w-md text-[13px] text-[#54595e]">{error || "The market data provider did not respond."}</p>

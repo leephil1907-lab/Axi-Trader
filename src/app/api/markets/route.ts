@@ -4,26 +4,6 @@ import { getLiveQuotes, isQuoteFresh, quoteRecord } from "@/lib/market-provider"
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  // 0. Development preview feed (PREVIEW_PRICE_FEED=1 only). Clearly labelled:
-  //    never reported as live, source names it a sample feed.
-  if (process.env.PREVIEW_PRICE_FEED === "1") {
-    const { quotes } = await getLiveQuotes();
-    const data: Record<string, Record<string, unknown>> = {};
-    for (const quote of quotes) data[quote.symbol] = quoteRecord(quote);
-    const newest = quotes.reduce((max, q) => Math.max(max, Date.parse(q.updatedAt) || 0), 0);
-    return NextResponse.json({
-      data,
-      live: false,
-      stale: false,
-      preview: true,
-      freshCount: 0,
-      latestQuoteAt: newest ? new Date(newest).toISOString() : null,
-      source: "PREVIEW SAMPLE FEED",
-      count: quotes.length,
-      notice: "Development preview sample feed. Not live market data.",
-    });
-  }
-
   // 1. Custom provider endpoint (configured deployments) takes precedence.
   const url = process.env.MARKET_DATA_URL;
   if (url) {
@@ -42,7 +22,16 @@ export async function GET() {
   try {
     const { quotes } = await getLiveQuotes();
     if (quotes.length === 0) {
-      return NextResponse.json({ error: "Live market data is temporarily unavailable", live: false }, { status: 503 });
+      return NextResponse.json(
+        {
+          error: "No market data provider has answered.",
+          detail:
+            "This deployment has no reachable upstream and will not substitute generated prices. Configure MARKET_DATA_URL or grant egress to the built-in provider.",
+          live: false,
+          stale: false,
+        },
+        { status: 503 },
+      );
     }
     const data: Record<string, Record<string, unknown>> = {};
     for (const quote of quotes) data[quote.symbol] = quoteRecord(quote);

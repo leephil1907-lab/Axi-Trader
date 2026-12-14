@@ -40,8 +40,8 @@ export async function GET() {
 
   return NextResponse.json({
     markets: {
-      live: quotes.length > 0 && process.env.PREVIEW_PRICE_FEED !== "1",
-      preview: process.env.PREVIEW_PRICE_FEED === "1",
+      // Live means a provider answered. There is no other kind of price.
+      live: quotes.length > 0,
       instruments: quotes.length,
       categories: Array.from(categories).sort(),
       latestQuoteAt: quotes[0]?.updatedAt ?? null,

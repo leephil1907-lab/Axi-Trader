@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { AxiLogo } from "@/components/AxiLogo";
-import { useEffect, useState } from "react";
-import { ChevronDown, Globe, Menu, Smartphone, X } from "lucide-react";
-import { CATEGORIES, INSTRUMENT_INFO, instrumentsIn } from "@/lib/markets-catalogue";
+import { Smartphone } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+
+export { SiteHeader };
 
 /** The Axi "three stroke" wordmark, rendered as inline SVG (no external asset). */
 export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]" }: { tone?: "red" | "white" | "dark"; className?: string }) {
@@ -16,163 +17,12 @@ export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]
     </span>
   );
 }
-const NAV: Array<{ label: string; href: string; children?: Array<{ label: string; href: string; note?: string }> }> = [
-  {
-    label: "Markets",
-    href: "/trade/markets/",
-    children: [
-      { label: "All markets", href: "/trade/markets/", note: `${INSTRUMENT_INFO.length} instruments` },
-      ...CATEGORIES.map((category) => ({
-        label: category.label,
-        href: `/trade/markets/${category.slug}/`,
-        note: `${instrumentsIn(category.id).length} ${category.unit}`,
-      })),
-      { label: "Live screener", href: "/markets/" },
-    ],
-  },
-  {
-    label: "Trade",
-    href: "/trade/",
-    children: [
-      { label: "Trade overview", href: "/trade/" },
-      { label: "Account types", href: "/trading-accounts/" },
-      { label: "Free demo account", href: "/demo-account/" },
-      { label: "Funded trader program", href: "/funded-trader-program/" },
-      { label: "Trading platforms", href: "/trading-platforms/" },
-      { label: "MetaTrader 4", href: "/trading-platforms/#metatrader-4" },
-      { label: "MetaTrader 5", href: "/trading-platforms/#metatrader-5" },
-      { label: "Copy trading", href: "/copy-trading/" },
-      { label: "MCP integration", href: "/trading-platforms/mcp/" },
-      { label: "Trading tools", href: "/trading-tools/" },
-    ],
-  },
-  {
-    label: "Education",
-    href: "/learn/",
-    children: [
-      { label: "Education tracks", href: "/learn/" },
-      { label: "Blog", href: "/blog/" },
-      { label: "Getting started", href: "/getting-started/" },
-      { label: "Help centre", href: "/helpcenter/" },
-      { label: "Platform tour", href: "/tour/" },
-    ],
-  },
-  {
-    label: "Partnerships",
-    href: "/partnerships/",
-    children: [
-      { label: "Partner programmes", href: "/partnerships/" },
-      { label: "Sponsorship", href: "/company/sponsorship/" },
-      { label: "Contact the team", href: "/contact/" },
-    ],
-  },
-  {
-    label: "Our Company",
-    href: "/about/",
-    children: [
-      { label: "About Axi", href: "/about/" },
-      { label: "Why Axi", href: "/#why" },
-      { label: "Funding methods", href: "/funding/" },
-      { label: "Legal documentation", href: "/legal/" },
-      { label: "Contact us", href: "/contact/" },
-    ],
-  },
-];
 
 export function RiskBar() {
   return (
     <div className="bg-[#090a0d] px-4 py-2 text-center text-[10px] leading-4 text-white/55">
       CFDs are complex instruments and come with a high risk of losing money rapidly due to leverage. You should consider whether you understand how CFDs work and whether you can afford to take the high risk of losing your money.
     </div>
-  );
-}
-
-export function SiteHeader({ active }: { active?: string }) {
-  const [open, setOpen] = useState(false);
-  const [mobileSub, setMobileSub] = useState<string | null>(null);
-  const [origin, setOrigin] = useState("");
-
-  useEffect(() => {
-    setOrigin(window.location.pathname);
-  }, []);
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-[#eef0f1] bg-white">
-      <div className="mx-auto flex h-[62px] max-w-[1440px] items-center gap-8 px-4 sm:px-6 lg:h-[70px] lg:px-10">
-        <Link href="/" aria-label="Axi home" className="shrink-0"><AxiMark /></Link>
-
-        <nav aria-label="Main" className="hidden items-center gap-2 xl:flex">
-          {NAV.map((item) => {
-            const isActive = active === item.label || (origin && item.href !== "/" && (item.href.split("#")[0].length > 1 && origin.startsWith(item.href.split("#")[0])) && item.href !== "/markets/");
-            return (
-              <div key={item.label} className="group relative">
-                <Link
-                  href={item.href}
-                  className={`flex items-center gap-1 rounded-[6px] px-3 py-2 text-[16px] font-medium transition ${isActive ? "text-[#e4002e]" : "text-[#131315] hover:text-[#54595e]"}`}
-                >
-                  {item.label}
-                  {item.children && <ChevronDown className="h-3 w-3 opacity-50" />}
-                </Link>
-                {item.children && (
-                  <div className="invisible absolute left-0 top-full w-[300px] translate-y-1 rounded-[8px] border border-[#eef0f1] bg-white p-2 opacity-0 shadow-[0_12px_32px_rgba(9,10,13,.12)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    {item.children.map((child) => (
-                      <Link key={child.href} href={child.href} className="flex items-center justify-between gap-3 rounded-[6px] px-3 py-2.5 text-[14px] font-normal text-[#131315] hover:bg-[#f9f9f9]">
-                        <span>{child.label}</span>
-                        {child.note && <span className="shrink-0 text-[10px] font-bold tabular-nums text-[#b4b6b6]">{child.note}</span>}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-[6px] px-2.5 py-2 text-[14px] font-medium text-[#393b40] sm:flex">
-            <Globe className="h-3.5 w-3.5" /> EN
-          </span>
-          <Link href="/login/" className="hidden rounded-[6px] bg-[#eef0f1] px-5 py-2.5 text-[14px] font-medium text-[#131315] transition hover:bg-[#e5e9ec] sm:block">Login</Link>
-          <Link href="/register/" className="hidden rounded-[6px] bg-[#e4002e] px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-[#b20024] sm:block">Open Account</Link>
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="rounded-[3px] p-2 lg:hidden">
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {open && (
-        <div className="border-t border-black/10 bg-white lg:hidden">
-          <div className="mx-auto max-w-[1320px] px-4 py-3">
-            {NAV.map((item) => (
-              <div key={item.label} className="border-b border-[#eef0f1] last:border-0">
-                <div className="flex items-center">
-                  <Link href={item.href} onClick={() => setOpen(false)} className="flex-1 py-3 text-sm font-bold text-[#131315]">{item.label}</Link>
-                  {item.children && (
-                    <button type="button" aria-label={`Show ${item.label} links`} onClick={() => setMobileSub(mobileSub === item.label ? null : item.label)} className="p-2 text-[#77797a]">
-                      <ChevronDown className={`h-4 w-4 transition ${mobileSub === item.label ? "rotate-180" : ""}`} />
-                    </button>
-                  )}
-                </div>
-                {item.children && mobileSub === item.label && (
-                  <div className="pb-2 pl-3">
-                    {item.children.map((child) => (
-                      <Link key={child.href} href={child.href} onClick={() => setOpen(false)} className="flex items-center justify-between gap-3 py-2 text-[13px] text-[#54595e]">
-                        <span>{child.label}</span>
-                        {child.note && <span className="text-[10px] font-bold text-[#b4b6b6]">{child.note}</span>}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link href="/login/" onClick={() => setOpen(false)} className="rounded-[6px] bg-[#eef0f1] py-3 text-center text-[14px] font-medium">Login</Link>
-              <Link href="/register/" onClick={() => setOpen(false)} className="rounded-[6px] bg-[#e4002e] py-3 text-center text-[14px] font-medium text-white">Open account</Link>
-            </div>
-          </div>
-        </div>
-      )}
-    </header>
   );
 }
 

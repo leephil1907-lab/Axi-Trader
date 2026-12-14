@@ -40,27 +40,24 @@ test("marketing claims are not hard-coded", () => {
   assert.match(page, /\/api\/stats\//);
 });
 
-test("an unreachable market provider must fail closed, never fall back to samples", () => {
+test("an unreachable market provider fails closed with no generated prices anywhere", () => {
   const provider = read("src/lib/market-provider.ts");
   const route = read("src/app/api/markets/route.ts");
-  // The only non-provider prices allowed are the development preview feed, and
-  // only when it is explicitly switched on with PREVIEW_PRICE_FEED=1.
-  assert.match(provider, /process\.env\.PREVIEW_PRICE_FEED === "1"/, "preview feed must be behind the env flag");
-  const sampleBranchStart = provider.indexOf("DEVELOPMENT PREVIEW FEED");
-  assert.ok(sampleBranchStart > 0, "preview feed is a documented, isolated block");
-  // Before that block the provider must not invent prices at all.
-  assert.doesNotMatch(provider.slice(0, sampleBranchStart), /fallbackPrice|synthetic|randomPrice/i);
-  // And the sample feed may only be reachable through the flag check that lives
-  // inside the documented block.
-  const flagChecks = provider.split("\n").filter((line) => line.includes("PREVIEW_PRICE_FEED === \"1\""));
-  assert.ok(flagChecks.length >= 1, "preview price feed is gated");
-  // The preview feed never claims to be live and is watermarked per quote.
-  assert.match(provider, /sample:\s*true/);
-  assert.match(route, /PREVIEW_PRICE_FEED === "1"/);
-  assert.match(route, /preview:\s*true/);
-  assert.match(route, /live:\s*false/);
-  // A provider outage still fails closed.
+  const hook = read("src/lib/useLiveMarkets.ts");
+
+  // There is no sample/preview/synthetic price path left in the codebase. This
+  // replaced an earlier, weaker assertion that merely required such a path to be
+  // behind an env flag: generated prices existed at all was the problem.
+  for (const [file, text] of [["provider", provider], ["route", route], ["hook", hook]]) {
+    assert.doesNotMatch(text, /PREVIEW_PRICE_FEED|previewQuotes|previewQuote\b|PREVIEW_BASE/, `${file} must contain no sample price feed`);
+    assert.doesNotMatch(text, /sample:\s*true|source:\s*"PREVIEW SAMPLE FEED"/, `${file} must not mint sample quotes`);
+  }
+
+  // The provider defines no price table of its own: every number comes from upstream.
+  assert.doesNotMatch(provider, /const PREVIEW_BASE|fallbackPrice|synthetic|randomPrice/i);
+  // A provider outage fails closed with a 5xx and no data payload.
   assert.match(route, /status: 503/);
+  assert.doesNotMatch(route, /preview:\s*true/);
 });
 
 test("trading requires verification and a configured execution gateway", () => {

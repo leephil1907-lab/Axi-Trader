@@ -6,6 +6,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { AxiMark, Kicker, PublicPage } from "@/components/SiteChrome";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { SectionHeading } from "@/components/home/SectionHeading";
+import { CategoryRail } from "@/components/home/CategoryRail";
 import { LiveMarketStrip } from "@/components/market/LiveMarketStrip";
 import { INSTRUMENT_INFO } from "@/lib/markets-catalogue";
 import { ARTICLES_SORTED } from "@/lib/articles";
@@ -51,6 +52,7 @@ export default function HomePage() {
             primary: { label: "Open account", href: "/register/" },
             secondary: { label: "View all markets", href: "/trade/markets/" },
             poster: "/media/axi/hero/climber-poster.jpg",
+            video: "/media/axi/hero/climber",
           },
           {
             eyebrow: "Axi copy trading",
@@ -60,6 +62,7 @@ export default function HomePage() {
             primary: { label: "How copy trading works", href: "/copy-trading/" },
             secondary: { label: "Open account", href: "/register/" },
             poster: "/media/axi/hero/traders-poster.jpg",
+            video: "/media/axi/hero/traders",
           },
           {
             eyebrow: "Introducing TradFi perpetuals",
@@ -121,6 +124,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <CategoryRail />
 
       {/* ---------- Platform picker with real configuration state ---------- */}
       <section className="bg-[#f9f9f9]">
