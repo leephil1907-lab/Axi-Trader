@@ -60,14 +60,35 @@ export function escapeHtml(value: string): string {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] as string));
 }
 
-function baseUrl(): string | null {
-  const configured = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
-  return configured.length > 0 ? configured : null;
+/**
+ * The canonical public origin used for every link and image in our email.
+ *
+ * This must never resolve to a developer machine. A localhost origin inside a
+ * delivered email is worse than a missing one: recipients cannot click the
+ * link, the logo does not load, and mailbox providers treat the mismatch
+ * between the sending domain and the link domain as a spam signal. That is
+ * exactly what Resend reports as "Ensure link URLs match sending domain" and
+ * "Host images on the sending domain".
+ *
+ * So a localhost or loopback value is treated as unset and replaced with the
+ * production origin, and an unset value falls back to it too. Only an explicit,
+ * non-local value can win.
+ */
+const PRODUCTION_ORIGIN = "https://axitrades.com";
+
+function isLocalOrigin(value: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?$/i.test(value);
 }
 
-function absolute(path: string): string | null {
+function baseUrl(): string {
+  const configured = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
+  if (configured.length === 0) return PRODUCTION_ORIGIN;
+  if (isLocalOrigin(configured)) return PRODUCTION_ORIGIN;
+  return configured;
+}
+
+function absolute(path: string): string {
   const base = baseUrl();
-  if (!base) return null;
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
