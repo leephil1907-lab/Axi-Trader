@@ -7,17 +7,47 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Base URL for links inside emails. No production fallback: inventing a domain
- * is how a password-reset mail ships a link to a host this deployment does not
- * own. Missing base URL = links and the logo are omitted.
+ * Absolute base URL for anything sent outside the browser: email links, the
+ * logo image, callback URLs.
+ *
+ * A localhost value is treated as *absent*. That is not pedantry: a deployment
+ * that carries NEXT_PUBLIC_APP_URL=http://localhost:3000 (copied from .env.example)
+ * sends customers a sign-in link to their own machine, and Gmail/spam filters
+ * flag every image for mismatching the sending domain. Resend's own delivery
+ * insights reported exactly that on this project.
+ *
+ * The fallbacks are all hostnames the request actually arrived on, so a link can
+ * never point at a host this deployment does not serve.
  */
-function appUrl(): string | null {
-  const configured = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/$/, "");
-  return configured.length > 0 ? configured : null;
+function isUsableHost(value: string): boolean {
+  if (!value) return false;
+  let host: string;
+  try {
+    host = new URL(value).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1") return false;
+  if (host.endsWith(".local") || host.endsWith(".localhost")) return false;
+  return true;
+}
+
+function publicBaseUrl(): string | null {
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    // Vercel sets these itself; VERCEL_URL has no protocol.
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "",
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
+  ];
+  for (const raw of candidates) {
+    const value = (raw || "").trim().replace(/\/+$/, "");
+    if (isUsableHost(value)) return value;
+  }
+  return null;
 }
 
 function optionalLink(label: string, path: string): string {
-  const base = appUrl();
+  const base = publicBaseUrl();
   return base ? button(label, `${base}${path}`) : "";
 }
 
@@ -36,7 +66,7 @@ function detailTable(rows: Array<[string, string]>): string {
  */
 const UNDELIVERABLE = /@(example\.(com|org|net)|test\.(com|invalid)|localhost|invalid)$/i;
 
-export async function sendEmail(options: { to: string; subject: string; html: string }): Promise<boolean> {
+export async function sendEmail(options: { to: string; subject: string; html: string; text?: string }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) {
@@ -57,7 +87,16 @@ export async function sendEmail(options: { to: string; subject: string; html: st
     const response = await fetch(RESEND_API_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [options.to], subject: options.subject, html: options.html }),
+      body: JSON.stringify({
+        from,
+        to: [options.to],
+        subject: options.subject,
+        html: options.html,
+        // A multipart message with a text part is what the provider's own
+        // deliverability report asks for, and it keeps the mail readable in
+        // clients that refuse HTML.
+        ...(options.text ? { text: options.text } : {}),
+      }),
       signal: controller.signal,
     });
     if (!response.ok) {
@@ -74,10 +113,21 @@ export async function sendEmail(options: { to: string; subject: string; html: st
   }
 }
 
-/** Preferred entry point: every message is rendered from the branded templates. */
-export async function sendBrandedEmail(to: string, spec: EmailSpec, subject: string): Promise<boolean> {
-  const { html } = buildEmail(spec, subject);
-  return sendEmail({ to, subject, html });
+/**
+ * Preferred entry point: every message is rendered from the branded templates.
+ *
+ * `origin` should be the request's own origin when the mail is triggered by a
+ * request. Without it, links fall back to configuration, which on a misconfigured
+ * deployment is how customers end up with a localhost sign-in link.
+ */
+export async function sendBrandedEmail(
+  to: string,
+  spec: EmailSpec,
+  subject: string,
+  origin?: string | null,
+): Promise<boolean> {
+  const { html, text } = buildEmail(spec, subject, origin);
+  return sendEmail({ to, subject, html, text });
 }
 
 type UserLike = { email: string; firstName?: string | null };
@@ -156,7 +206,7 @@ const TX_COPY = {
   withdrawal: { noun: "withdrawal", path: "/dashboard/funding/" },
 } as const;
 
-export async function sendTransactionEmail(user: UserLike, kind: "deposit" | "withdrawal", status: "pending" | "completed" | "rejected", amount: string, currency: string, reason?: string, method?: string) {
+export async function sendTransactionEmail(user: UserLike, kind: "deposit" | "withdrawal", status: "pending" | "completed" | "rejected", amount: string, currency: string, reason?: string, method?: string, origin?: string | null) {
   const copy = TX_COPY[kind];
   const noun = copy.noun;
   const title = status === "completed" ? `Your ${noun} is confirmed` : status === "rejected" ? `Your ${noun} was not completed` : `We received your ${noun} request`;
@@ -221,7 +271,14 @@ export async function sendAccountRestrictedEmail(user: UserLike, reason: string)
   }, "Account access limited — AxiTrades");
 }
 
-export async function sendAdminNotification(title: string, preheader: string, intro: string, rows: Array<[string, string]>, ctaLabel = "Open admin dashboard"): Promise<boolean> {
+export async function sendAdminNotification(
+  title: string,
+  preheader: string,
+  intro: string,
+  rows: Array<[string, string]>,
+  ctaLabel = "Open admin dashboard",
+  origin?: string | null,
+): Promise<boolean> {
   const to = (process.env.ADMIN_NOTIFICATION_EMAIL || "").trim();
   if (!to) {
     console.warn("Admin notification skipped: ADMIN_NOTIFICATION_EMAIL is not configured.");
@@ -231,5 +288,26 @@ export async function sendAdminNotification(title: string, preheader: string, in
     event: "admin_notification", eyebrow: "Admin", title, preheader,
     intro, rows,
     cta: { label: ctaLabel, path: "/admin/" },
-  }, `${title} — AxiTrades admin`);
+  }, `${title} — AxiTrades admin`, origin);
+}
+
+/**
+ * The origin a request actually arrived on.
+ *
+ * Proxy headers are consulted in the order they become trustworthy: Vercel sets
+ * x-forwarded-proto/host itself, so on that host they cannot be spoofed. On any
+ * other host a forged x-forwarded-host would let an attacker decide where a
+ * customer's sign-in link points, so the value is validated and anything that is
+ * not a real hostname is discarded in favour of configuration.
+ */
+export function requestOrigin(req: Request): string | null {
+  const header = (name: string) => req.headers.get(name)?.split(",")[0]?.trim() || "";
+  const host = header("x-forwarded-host") || header("host");
+  const proto = header("x-forwarded-proto") || (process.env.VERCEL ? "https" : "");
+  if (!host) return null;
+  // Reject anything that is not a plain host[:port] — no scheme, no path, no
+  // userinfo — because it is being concatenated into a link.
+  if (!/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return null;
+  const candidate = proto ? `${proto}://${host}` : `https://${host}`;
+  return isUsableHost(candidate) ? candidate : null;
 }

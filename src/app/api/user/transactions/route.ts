@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
-import { sendTransactionEmail, sendAdminNotification } from "@/lib/email";
+import { sendTransactionEmail, sendAdminNotification, requestOrigin } from "@/lib/email";
 import { alertOperators } from "@/lib/alerts";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
@@ -171,7 +171,11 @@ export async function POST(req: NextRequest) {
     const tx = await prisma.transaction.create({ data: { userId: decoded.userId, type, amount: numericAmount, currency: normalizedCurrency, method: normalizedMethod, status: "pending", promotionEnrollmentId, paymentDetails, senderAddress, txHash, instructionsExpireAt } });
     await writeAuditLog({ actorUserId: decoded.userId, action: `transaction.${type}.submitted`, resource: "transaction", resourceId: tx.id, ipAddress: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip"), userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id"), metadata: { amount: numericAmount, currency: normalizedCurrency, method: normalizedMethod, cryptoDeclared: Boolean(txHash), senderProvided: Boolean(senderAddress) } });
     const accountUser = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { email: true, firstName: true, name: true } });
-    if (accountUser) void sendTransactionEmail(accountUser, type, "pending", numericAmount.toFixed(2), normalizedCurrency);
+    // The request's own origin is passed through so the email link points at the
+    // deployment that served the request, never at configuration that may still
+    // say localhost.
+    const origin = requestOrigin(req);
+    if (accountUser) void sendTransactionEmail(accountUser, type, "pending", numericAmount.toFixed(2), normalizedCurrency, undefined, undefined, origin);
     // Every funding/withdrawal request lands in the admin's inbox with the
     // user's details so nothing waits silently for review.
     void alertOperators(type === "deposit" ? "New funding request" : "New withdrawal request", [
@@ -191,7 +195,9 @@ export async function POST(req: NextRequest) {
         ["Amount", `${numericAmount.toFixed(2)} ${normalizedCurrency}`],
         ["Method", `${fundingMethod.name} (${normalizedMethod})`],
         ["Transaction ID", tx.id],
-      ]
+      ],
+      "Open admin dashboard",
+      origin,
     );
 
     if (type === "deposit" && fundingMethod?.type === "card" && fundingMethod.stripeEnabled) {

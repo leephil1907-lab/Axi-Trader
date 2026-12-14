@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { sendBrandedEmail } from "@/lib/email";
+import { requestOrigin, sendBrandedEmail } from "@/lib/email";
 import { writeAuditLog } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +51,9 @@ export async function POST(req: NextRequest) {
       note: "This is an operator-initiated test, not a customer notification.",
     },
     "Axi delivery test",
+    // Send the operator a link to the host they are actually using, so the test
+    // proves the real deployment's links rather than a config value.
+    requestOrigin(req),
   );
 
   await writeAuditLog({

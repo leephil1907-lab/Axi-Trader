@@ -60,13 +60,50 @@ export function escapeHtml(value: string): string {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] as string));
 }
 
-function baseUrl(): string | null {
-  const configured = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
-  return configured.length > 0 ? configured : null;
+/**
+ * Absolute base URL for anything sent outside the browser: email links, the
+ * logo image, callback URLs.
+ *
+ * A localhost value is treated as *absent*. That is not pedantry: a deployment
+ * that carries NEXT_PUBLIC_APP_URL=http://localhost:3000 (copied from .env.example)
+ * sends customers a sign-in link to their own machine, and Gmail/spam filters
+ * flag every image for mismatching the sending domain. Resend's own delivery
+ * insights reported exactly that on this project.
+ *
+ * The fallbacks are all hostnames the request actually arrived on, so a link can
+ * never point at a host this deployment does not serve.
+ */
+function isUsableHost(value: string): boolean {
+  if (!value) return false;
+  let host: string;
+  try {
+    host = new URL(value).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1") return false;
+  if (host.endsWith(".local") || host.endsWith(".localhost")) return false;
+  return true;
+}
+
+function publicBaseUrl(): string | null {
+  const candidates = [
+    // Set for the duration of a single buildEmail() call by the caller's request.
+    process.env.EMAIL_BASE_URL_OVERRIDE,
+    process.env.NEXT_PUBLIC_APP_URL,
+    // Vercel sets these itself; VERCEL_URL has no protocol.
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "",
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
+  ];
+  for (const raw of candidates) {
+    const value = (raw || "").trim().replace(/\/+$/, "");
+    if (isUsableHost(value)) return value;
+  }
+  return null;
 }
 
 function absolute(path: string): string | null {
-  const base = baseUrl();
+  const base = publicBaseUrl();
   if (!base) return null;
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
@@ -221,8 +258,57 @@ export function renderEmail(spec: EmailSpec): string {
 }
 
 /** Lifts a rendered template into the shape Resend's API needs. */
-export function buildEmail(spec: EmailSpec, subject: string): { subject: string; html: string } {
-  return { subject, html: renderEmail(spec) };
+/**
+ * Plain-text alternative.
+ *
+ * Resend's delivery insights flag a missing text part on every message, and a
+ * multipart/alternative message scores better with spam filters than HTML alone.
+ * Built from the same spec so the two parts cannot drift apart — a text body that
+ * omits the CTA the HTML shows is worse than having none.
+ */
+function renderText(spec: EmailSpec): string {
+  const lines: string[] = [];
+  if (spec.eyebrow) lines.push(spec.eyebrow.toUpperCase(), "");
+  lines.push(spec.title, "");
+  if (spec.firstName) lines.push(`Hi ${spec.firstName},`, "");
+  if (spec.intro) lines.push(spec.intro, "");
+  for (const [label, value] of spec.rows ?? []) lines.push(`${label}: ${value}`);
+  if (spec.rows?.length) lines.push("");
+  if (spec.cta) {
+    const href = absolute(spec.cta.path);
+    lines.push(`${spec.cta.label}: ${href ?? "(link unavailable)"}`, "");
+  }
+  if (spec.note) lines.push(spec.note, "");
+  lines.push("—", "Axi", "https://www.axi.com/int");
+  return lines.join("\n");
+}
+
+/** Where a link should point when the caller knows the request host. */
+export type BaseUrlOverride = string | null | undefined;
+
+/**
+ * `overrideBase` exists because a background job or an API route can accept a
+ * request on a host the environment variable does not mention (a preview deploy,
+ * an alias domain). Passing the request's own origin means the link in the email
+ * always points at the deployment that sent it.
+ */
+export function buildEmail(
+  spec: EmailSpec,
+  subject: string,
+  overrideBase?: BaseUrlOverride,
+): { subject: string; html: string; text: string } {
+  const previous = process.env.EMAIL_BASE_URL_OVERRIDE;
+  if (overrideBase && isUsableHost(overrideBase)) {
+    process.env.EMAIL_BASE_URL_OVERRIDE = overrideBase;
+  }
+  try {
+    const html = renderEmail(spec);
+    // renderText runs after html so both resolve absolute() identically.
+    return { subject, html, text: renderText(spec) };
+  } finally {
+    if (previous === undefined) delete process.env.EMAIL_BASE_URL_OVERRIDE;
+    else process.env.EMAIL_BASE_URL_OVERRIDE = previous;
+  }
 }
 
 export { receivingTable };

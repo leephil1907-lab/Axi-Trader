@@ -3,7 +3,7 @@ import { getAccountUser } from "@/lib/session-user";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { writeAuditLog } from "@/lib/audit";
-import { sendAdminNotification } from "@/lib/email";
+import { requestOrigin, sendAdminNotification } from "@/lib/email";
 import { alertOperators } from "@/lib/alerts";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -156,6 +156,8 @@ export async function POST(req: NextRequest) {
       ["Amount", amount > 0 ? `${amount.toFixed(2)} ${currency}` : "Not specified"],
       ["Request", request.id],
     ],
+    "Open admin dashboard",
+    requestOrigin(req),
   );
 
   void alertOperators("Deposit details requested", [

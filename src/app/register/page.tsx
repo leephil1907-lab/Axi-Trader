@@ -293,7 +293,7 @@ export default function RegisterPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-12">
+      <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-12">
         {/* ------------------------------ form ------------------------------ */}
         <div>
           <ol className="mb-7 hidden list-none items-center gap-1 sm:flex" aria-label="Progress">
@@ -334,8 +334,9 @@ export default function RegisterPage() {
           {/* ---------------- STEP 1 ---------------- */}
           {step === 1 && (
             <form onSubmit={createAccount} noValidate className="rounded-[6px] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,.06)] sm:p-8">
-              <h1 className="text-[30px] font-normal leading-[1.05] tracking-[-.035em] sm:text-[36px]">
-                Create your <span className="text-[#e4002e]">account</span> in minutes.
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[.18em] text-[#939699]">Open an account</p>
+              <h1 className="mt-2.5 text-[26px] font-medium leading-[1.15] tracking-[-.025em] sm:text-[28px]">
+                Create your account
               </h1>
               <p className="mt-3 text-[13.5px] leading-6 text-[#54595e]">
                 Four short steps. You can finish identity verification later — funding stays locked until you do.
@@ -365,7 +366,7 @@ export default function RegisterPage() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="firstName" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">First name</label>
+                  <label htmlFor="firstName" className="text-[12px] font-medium text-[#54595e]">First name</label>
                   <input
                     id="firstName" data-field="firstName" autoComplete="given-name" value={firstName}
                     onChange={(event) => { setFirstName(event.target.value); clearIssue("firstName"); }}
@@ -374,7 +375,7 @@ export default function RegisterPage() {
                   <FieldError message={issueFor("firstName")} />
                 </div>
                 <div>
-                  <label htmlFor="lastName" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Last name</label>
+                  <label htmlFor="lastName" className="text-[12px] font-medium text-[#54595e]">Last name</label>
                   <input
                     id="lastName" data-field="lastName" autoComplete="family-name" value={lastName}
                     onChange={(event) => { setLastName(event.target.value); clearIssue("lastName"); }}
@@ -385,7 +386,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="email" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Email address</label>
+                <label htmlFor="email" className="text-[12px] font-medium text-[#54595e]">Email address</label>
                 <div className="relative mt-2">
                   <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939699]" />
                   <input
@@ -400,7 +401,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="password" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Password</label>
+                <label htmlFor="password" className="text-[12px] font-medium text-[#54595e]">Password</label>
                 <div className="relative mt-2">
                   <input
                     id="password" data-field="password" type={showPassword ? "text" : "password"} autoComplete="new-password"
@@ -440,7 +441,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="confirmPassword" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Confirm password</label>
+                <label htmlFor="confirmPassword" className="text-[12px] font-medium text-[#54595e]">Confirm password</label>
                 <input
                   id="confirmPassword" data-field="confirmPassword" type={showPassword ? "text" : "password"} autoComplete="new-password"
                   value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); clearIssue("confirmPassword"); }}
@@ -450,7 +451,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="phone" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Mobile number</label>
+                <label htmlFor="phone" className="text-[12px] font-medium text-[#54595e]">Mobile number</label>
                 <div className="mt-2 flex gap-2">
                   <select
                     aria-label="Country calling code"
@@ -510,7 +511,7 @@ export default function RegisterPage() {
 
               <button
                 type="submit" disabled={busy || restricted}
-                className="mt-6 flex h-[54px] w-full items-center justify-center gap-2 rounded-[3px] bg-[#e4002e] text-[13px] font-extrabold uppercase tracking-[.12em] text-white transition hover:bg-[#c4002a] disabled:cursor-not-allowed disabled:opacity-45"
+                className="mt-6 flex h-[48px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#e4002e] text-[13.5px] font-semibold text-white transition hover:bg-[#b20024] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? "Creating your account…" : "Create account"}
                 {!busy && <ArrowRight className="h-4 w-4" />}
@@ -545,7 +546,7 @@ export default function RegisterPage() {
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-[#fdf0f2] text-[#e4002e]"><ShieldCheck className="h-5 w-5" /></span>
                 <div>
                   <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#e4002e]">Step 2 of 4</p>
-                  <h1 className="text-[26px] font-normal leading-tight tracking-[-.03em] sm:text-[30px]">Secure your account.</h1>
+                  <h1 className="text-[24px] font-medium leading-tight tracking-[-.025em] sm:text-[26px]">Secure your account</h1>
                 </div>
               </div>
               <p className="mt-4 text-[13.5px] leading-6 text-[#54595e]">
@@ -554,7 +555,7 @@ export default function RegisterPage() {
               </p>
 
               <form onSubmit={verifyCode} noValidate className="mt-6">
-                <label htmlFor="code" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Verification code</label>
+                <label htmlFor="code" className="text-[12px] font-medium text-[#54595e]">Verification code</label>
                 <input
                   id="code" ref={codeInput} data-field="code" value={code}
                   onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); clearIssue("code"); }}

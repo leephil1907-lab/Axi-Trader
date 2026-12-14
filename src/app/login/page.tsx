@@ -3,8 +3,8 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
-import { AxiLogo } from "@/components/AxiLogo";
+import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { AuthAlert, AuthDivider, AuthLabel, AuthPrimaryButton, AuthSecondaryButton, AuthShell, authInputClass } from "@/components/auth/AuthShell";
 import { GoogleGlyph } from "@/components/GoogleGlyph";
 import { setClientUser } from "@/lib/client-auth";
 
@@ -203,254 +203,280 @@ export default function LoginPage() {
     }
   }
 
-  const inputClass =
-    "h-[52px] w-full rounded-[3px] border border-[#c4c8cc] bg-white px-4 text-[14px] outline-none transition focus:border-[#131315] focus:ring-1 focus:ring-[#131315]";
+  const screenLabel = stage === "credentials" ? "Sign in" : "Verification";
 
   return (
-    <main className="min-h-screen bg-[#131315] text-[#131315]">
-      <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-        {/* ------------------------------ brand side ------------------------------ */}
-        <section className="relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-between xl:p-16">
-          <div aria-hidden className="pointer-events-none absolute -left-24 top-1/3 h-[420px] w-[420px] rounded-full bg-[#e4002e]/25 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-[320px] w-[320px] rounded-full bg-[#e4002e]/15 blur-3xl" />
-          <div className="relative text-white"><AxiLogo href="/" className="h-[26px] w-auto" /></div>
-          <div className="relative text-white">
-            <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-white/45">{"///"} Client portal</p>
-            <h1 className="mt-4 max-w-[480px] text-[40px] font-normal leading-[1.05] tracking-[-.04em] xl:text-[52px]">
-              Back to the markets, in one step.
-            </h1>
-            <p className="mt-5 max-w-[420px] text-[14px] leading-7 text-white/55">
-              Live prices, your positions and funding in one place. Sign in with your email and password, then confirm it is you.
-            </p>
-            <ul className="mt-8 space-y-3 text-[12.5px] text-white/60">
-              <li className="flex items-center gap-2.5"><ShieldCheck className="h-4 w-4 text-[#f5c842]" /> Two-factor on every sign-in from a new device</li>
-              <li className="flex items-center gap-2.5"><LockKeyhole className="h-4 w-4 text-[#f5c842]" /> Sessions in httpOnly cookies, revocable instantly</li>
-              <li className="flex items-center gap-2.5"><Mail className="h-4 w-4 text-[#f5c842]" /> An email whenever a new device signs in</li>
-            </ul>
-          </div>
-          <p className="relative max-w-[420px] text-[11px] leading-5 text-white/30">
-            Over-the-counter derivatives are leveraged products and carry a high level of risk to your capital. Trading is not suitable for everyone.
-          </p>
-        </section>
+    <AuthShell
+      eyebrow={screenLabel}
+      title={stage === "credentials" ? "Sign in to Axi" : "Confirm it is you"}
+      subtitle={
+        stage === "credentials" ? (
+          <>
+            New to Axi?{" "}
+            <Link href="/register/" className="font-medium text-[#e4002e] hover:underline">
+              Open an account
+            </Link>
+          </>
+        ) : factor === "code" ? (
+          <>We sent a 6-digit code to <strong className="font-medium text-[#131315]">{mfa?.sentTo || "your email"}</strong>.</>
+        ) : factor === "totp" ? (
+          "Enter the current code from your authenticator app."
+        ) : (
+          "Enter one of the backup codes you saved when you set up your authenticator."
+        )
+      }
+      footer={
+        <>
+          By continuing you agree to the{" "}
+          <Link href="/legal/" className="text-[#54595e] underline underline-offset-2 hover:text-[#131315]">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/legal/#risk" className="text-[#54595e] underline underline-offset-2 hover:text-[#131315]">
+            risk disclosure
+          </Link>
+          .
+        </>
+      }
+    >
+      {stage === "credentials" ? (
+        <div className="space-y-5">
+          {notice ? <AuthAlert tone="success">{notice}</AuthAlert> : null}
+          {error ? (
+            <AuthAlert tone="error">
+              {error}
+              {error.toLowerCase().includes("locked") ? (
+                <>
+                  {" "}
+                  You can{" "}
+                  <Link href="/forgot-password/" className="font-semibold underline">
+                    reset your password
+                  </Link>{" "}
+                  to regain access.
+                </>
+              ) : null}
+            </AuthAlert>
+          ) : null}
 
-        {/* ------------------------------ form side ------------------------------ */}
-        <section className="flex flex-col bg-white">
-          <div className="flex items-center justify-between border-b border-[#eef0f1] px-6 py-4 lg:hidden">
-            <span className="text-[#131315]"><AxiLogo href="/" className="h-[24px] w-auto" /></span>
-            {/* The reference site puts the primary CTA in the mobile header on every
-                page, including the signed-out ones. Same treatment here. */}
-            <Link href="/register/" className="rounded-[3px] bg-[#e4002e] px-4 py-2 text-[12px] font-bold text-white">Open account</Link>
-          </div>
+          <form onSubmit={submitCredentials} noValidate className="space-y-4">
+            <div>
+              <AuthLabel htmlFor="email">Email address</AuthLabel>
+              <input
+                id="email"
+                ref={firstField}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                className={authInputClass}
+              />
+            </div>
 
-          <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-6 py-10">
-            {stage === "credentials" ? (
-              <>
-                <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#e4002e]">Client portal</p>
-                <h2 className="mt-3 text-[32px] font-normal leading-[1.1] tracking-[-.035em]">Sign in to continue.</h2>
-                <p className="mt-2 text-[13px] leading-6 text-[#54595e]">
-                  New to Axi?{" "}
-                  <Link href="/register/" className="font-bold text-[#e4002e] underline">Open an account</Link>{" "}
-                  — it takes a few minutes.
-                </p>
-
-                {notice && (
-                  <div role="status" className="mt-5 rounded-[4px] border border-[#cde7d4] bg-[#eef7f0] px-4 py-3 text-[12.5px] leading-5 text-[#16884a]">{notice}</div>
-                )}
-                {error && (
-                  <div role="alert" className="mt-5 flex items-start gap-2.5 rounded-[4px] border border-[#efc5c8] bg-[#fff5f5] px-4 py-3 text-[12.5px] font-medium leading-5 text-[#9f1722]">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>
-                      {error}
-                      {error.toLowerCase().includes("locked") && (
-                        <>
-                          {" "}You can <Link href="/forgot-password/" className="font-bold underline">reset your password</Link> to regain access.
-                        </>
-                      )}
-                    </span>
-                  </div>
-                )}
-
-                <form onSubmit={submitCredentials} noValidate className="mt-6">
-                  <label htmlFor="email" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Email address</label>
-                  <input
-                    id="email" ref={firstField} type="email" autoComplete="email" inputMode="email"
-                    value={email} onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com" className={`mt-2 ${inputClass}`}
-                  />
-
-                  <div className="mt-4 flex items-center justify-between">
-                    <label htmlFor="password" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Password</label>
-                    <Link href="/forgot-password/" className="text-[11.5px] font-bold text-[#e4002e] hover:underline">Forgot password?</Link>
-                  </div>
-                  <div className="relative mt-2">
-                    <input
-                      id="password" type={showPassword ? "text" : "password"} autoComplete="current-password"
-                      value={password} onChange={(event) => setPassword(event.target.value)}
-                      className={`${inputClass} pr-12`}
-                    />
-                    <button
-                      type="button" onClick={() => setShowPassword((value) => !value)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-1 top-1 grid h-[44px] w-[44px] place-items-center rounded-[3px] text-[#54595e] hover:bg-[#f4f5f6]"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-
-                  <label htmlFor="rememberDevice" className="mt-4 flex cursor-pointer items-center gap-2.5 text-[12.5px] text-[#242528]">
-                    <input
-                      id="rememberDevice" type="checkbox" checked={rememberDevice}
-                      onChange={(event) => setRememberDevice(event.target.checked)}
-                      className="h-4 w-4 accent-[#e4002e]"
-                    />
-                    Remember this device for 30 days
-                  </label>
-
-                  <button
-                    type="submit" disabled={busy}
-                    className="mt-6 flex h-[54px] w-full items-center justify-center gap-2 rounded-[3px] bg-[#e4002e] text-[13px] font-extrabold uppercase tracking-[.12em] text-white transition hover:bg-[#c4002a] disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    {busy ? "Signing in…" : "Sign in"}{!busy && <ArrowRight className="h-4 w-4" />}
-                  </button>
-                </form>
-
-                {googleReady && (
-                  <>
-                    <div className="my-5 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#939699]">
-                      <span className="h-px flex-1 bg-[#eef0f1]" /> or <span className="h-px flex-1 bg-[#eef0f1]" />
-                    </div>
-                    <a
-                      href="/api/auth/google/start/"
-                      className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[3px] border border-[#c4c8cc] text-[13px] font-bold text-[#131315] transition hover:border-[#131315]"
-                    >
-                      <GoogleGlyph /> Continue with Google
-                    </a>
-                  </>
-                )}
-
-                <p className="mt-6 text-[11px] leading-5 text-[#939699]">
-                  Over-the-counter derivatives are leveraged products and carry a high level of risk. Make sure you understand the risks before trading.
-                </p>
-              </>
-            ) : (
-              <>
+            <div>
+              <AuthLabel
+                htmlFor="password"
+                action={
+                  <Link href="/forgot-password/" className="text-[12px] font-medium text-[#e4002e] hover:underline">
+                    Forgot password?
+                  </Link>
+                }
+              >
+                Password
+              </AuthLabel>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className={`${authInputClass} pr-11`}
+                />
                 <button
                   type="button"
-                  onClick={() => { setStage("credentials"); setError(""); setNotice(""); setMfa(null); }}
-                  className="mb-5 inline-flex w-fit items-center gap-1.5 text-[12px] font-semibold text-[#54595e] hover:text-[#131315]"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-0.5 top-0.5 grid h-[44px] w-[44px] place-items-center rounded-[3px] text-[#939699] hover:text-[#131315]"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" /> Use a different account
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
-
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[#fdf0f2] text-[#e4002e]"><KeyRound className="h-5 w-5" /></span>
-                <h2 className="mt-4 text-[30px] font-normal leading-[1.1] tracking-[-.035em]">Confirm it is you.</h2>
-                <p className="mt-2 text-[13px] leading-6 text-[#54595e]">
-                  {factor === "code" && <>We sent a 6-digit code to <strong className="text-[#131315]">{mfa?.sentTo || "your email"}</strong>.</>}
-                  {factor === "totp" && "Enter the current code from your authenticator app."}
-                  {factor === "recovery" && "Enter one of the backup codes you saved when you set up your authenticator."}
-                </p>
-
-                {notice && <div role="status" className="mt-4 rounded-[4px] border border-[#cde7d4] bg-[#eef7f0] px-4 py-3 text-[12.5px] leading-5 text-[#16884a]">{notice}</div>}
-                {error && (
-                  <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-[4px] border border-[#efc5c8] bg-[#fff5f5] px-4 py-3 text-[12.5px] font-medium leading-5 text-[#9f1722]">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                <form onSubmit={submitMfa} noValidate className="mt-6">
-                  {factor === "code" && (
-                    <input
-                      ref={codeField} value={code}
-                      onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                      inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" aria-label="Six-digit code"
-                      className="h-[64px] w-full rounded-[3px] border border-[#c4c8cc] bg-white text-center font-mono text-[28px] tracking-[.5em] outline-none focus:border-[#131315]"
-                    />
-                  )}
-                  {factor === "totp" && (
-                    <input
-                      value={totp} onChange={(event) => setTotp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                      inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" aria-label="Authenticator code"
-                      className="h-[64px] w-full rounded-[3px] border border-[#c4c8cc] bg-white text-center font-mono text-[28px] tracking-[.5em] outline-none focus:border-[#131315]"
-                    />
-                  )}
-                  {factor === "recovery" && (
-                    <>
-                      <label htmlFor="recovery" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Backup code</label>
-                      <input
-                        id="recovery" value={recovery} onChange={(event) => setRecovery(event.target.value)}
-                        autoComplete="one-time-code" placeholder="xxxx-xxxx"
-                        className={`mt-2 ${inputClass} font-mono tracking-[.2em]`}
-                      />
-                    </>
-                  )}
-
-                  <label htmlFor="rememberDeviceMfa" className="mt-4 flex cursor-pointer items-center gap-2.5 text-[12.5px] text-[#242528]">
-                    <input
-                      id="rememberDeviceMfa" type="checkbox" checked={rememberDevice}
-                      onChange={(event) => setRememberDevice(event.target.checked)}
-                      className="h-4 w-4 accent-[#e4002e]"
-                    />
-                    Remember this device for 30 days
-                  </label>
-
-                  <button
-                    type="submit" disabled={busy}
-                    className="mt-5 flex h-[54px] w-full items-center justify-center gap-2 rounded-[3px] bg-[#e4002e] text-[13px] font-extrabold uppercase tracking-[.12em] text-white transition hover:bg-[#c4002a] disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    {busy ? "Checking…" : "Verify and sign in"}{!busy && <ArrowRight className="h-4 w-4" />}
-                  </button>
-                </form>
-
-                <div className="mt-5 space-y-3 border-t border-[#eef0f1] pt-4 text-[12.5px]">
-                  {factor === "code" && (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <button type="button" onClick={resend} disabled={resendIn > 0 || busy} className="font-bold text-[#e4002e] disabled:text-[#939699]">
-                        {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
-                      </button>
-                      {mfa?.smsAvailable && (
-                        <button type="button" onClick={useSms} disabled={busy} className="font-bold text-[#54595e] hover:text-[#131315]">
-                          Send by SMS
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    {factor !== "code" && (
-                      <button type="button" onClick={() => { setFactor("code"); setError(""); }} className="font-semibold text-[#e4002e]">Use an emailed code</button>
-                    )}
-                    {factor !== "totp" && mfa?.totpAvailable && (
-                      <button type="button" onClick={() => { setFactor("totp"); setError(""); }} className="font-semibold text-[#54595e]">Authenticator app</button>
-                    )}
-                    {factor !== "recovery" && mfa?.recoveryAvailable && (
-                      <button type="button" onClick={() => { setFactor("recovery"); setError(""); }} className="font-semibold text-[#54595e]">Backup code</button>
-                    )}
-                  </div>
-                  {previewCode && factor === "code" && (
-                    <p className="rounded-[4px] border border-[#e3e7ea] bg-[#f7f9fa] px-3 py-2.5 text-[11.5px] leading-5 text-[#54595e]">
-                      <strong className="font-bold">Preview environment:</strong> your code is{" "}
-                      <span className="font-mono text-[13px] font-bold tracking-[.2em] text-[#131315]">{previewCode}</span>.{" "}
-                      <button type="button" onClick={() => setCode(previewCode)} className="font-bold text-[#e4002e] underline">Use this code</button>
-                    </p>
-                  )}
-                  {mfa?.delivery === "log" && !previewCode && (
-                    <p className="rounded-[4px] border border-[#e3e7ea] bg-[#f7f9fa] px-3 py-2.5 text-[11.5px] leading-5 text-[#54595e]">
-                      <strong className="font-bold">Preview environment:</strong> no email provider is configured, so the code appears in the server log.
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-
-            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#eef0f1] pt-5 text-[11.5px] font-medium text-[#54595e]">
-              <Link href="/register/" className="hover:text-[#131315]">Open account</Link>
-              <Link href="/helpcenter/" className="hover:text-[#131315]">Help centre</Link>
-              <Link href="/legal/" className="hover:text-[#131315]">Legal</Link>
-              <span className="ml-auto text-[#939699]">EN · Global</span>
+              </div>
             </div>
+
+            <label htmlFor="rememberDevice" className="flex cursor-pointer items-center gap-2.5 text-[12.5px] text-[#54595e]">
+              <input
+                id="rememberDevice"
+                type="checkbox"
+                checked={rememberDevice}
+                onChange={(event) => setRememberDevice(event.target.checked)}
+                className="h-4 w-4 rounded-[3px] accent-[#e4002e]"
+              />
+              Remember this device for 30 days
+            </label>
+
+            <AuthPrimaryButton disabled={busy}>
+              {busy ? "Signing in…" : "Sign in"}
+              {!busy ? <ArrowRight className="h-4 w-4" /> : null}
+            </AuthPrimaryButton>
+          </form>
+
+          {googleReady ? (
+            <>
+              <AuthDivider />
+              <a href="/api/auth/google/start/" className="block">
+                <AuthSecondaryButton>
+                  <GoogleGlyph />
+                  Continue with Google
+                </AuthSecondaryButton>
+              </a>
+            </>
+          ) : null}
+
+          <p className="pt-1 text-center text-[12px] text-[#54595e]">
+            Open an account{" "}
+            <Link href="/register/" className="font-medium text-[#e4002e] hover:underline">
+              here
+            </Link>
+            .
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <button
+            type="button"
+            onClick={() => {
+              setStage("credentials");
+              setError("");
+              setNotice("");
+              setMfa(null);
+            }}
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#54595e] hover:text-[#131315]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Use a different account
+          </button>
+
+          {notice ? <AuthAlert tone="success">{notice}</AuthAlert> : null}
+          {error ? (
+            <AuthAlert tone="error">
+              <span className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </span>
+            </AuthAlert>
+          ) : null}
+
+          <form onSubmit={submitMfa} noValidate className="space-y-4">
+            {factor === "code" ? (
+              <input
+                ref={codeField}
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                aria-label="Six-digit code"
+                className="h-[56px] w-full rounded-[4px] border border-[#d8dbde] bg-white text-center font-mono text-[24px] tracking-[.4em] text-[#131315] outline-none transition focus:border-[#131315] focus:ring-1 focus:ring-[#131315]"
+              />
+            ) : null}
+            {factor === "totp" ? (
+              <input
+                value={totp}
+                onChange={(event) => setTotp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                aria-label="Authenticator code"
+                className="h-[56px] w-full rounded-[4px] border border-[#d8dbde] bg-white text-center font-mono text-[24px] tracking-[.4em] text-[#131315] outline-none transition focus:border-[#131315] focus:ring-1 focus:ring-[#131315]"
+              />
+            ) : null}
+            {factor === "recovery" ? (
+              <div>
+                <AuthLabel htmlFor="recovery">Backup code</AuthLabel>
+                <input
+                  id="recovery"
+                  value={recovery}
+                  onChange={(event) => setRecovery(event.target.value)}
+                  autoComplete="one-time-code"
+                  placeholder="xxxx-xxxx"
+                  className={`${authInputClass} font-mono tracking-[.2em]`}
+                />
+              </div>
+            ) : null}
+
+            <label htmlFor="rememberDeviceMfa" className="flex cursor-pointer items-center gap-2.5 text-[12.5px] text-[#54595e]">
+              <input
+                id="rememberDeviceMfa"
+                type="checkbox"
+                checked={rememberDevice}
+                onChange={(event) => setRememberDevice(event.target.checked)}
+                className="h-4 w-4 rounded-[3px] accent-[#e4002e]"
+              />
+              Remember this device for 30 days
+            </label>
+
+            <AuthPrimaryButton disabled={busy}>
+              {busy ? "Checking…" : "Verify and sign in"}
+              {!busy ? <ArrowRight className="h-4 w-4" /> : null}
+            </AuthPrimaryButton>
+          </form>
+
+          <div className="space-y-3 border-t border-[#eceef1] pt-4 text-[12.5px]">
+            {factor === "code" ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={resend}
+                  disabled={resendIn > 0 || busy}
+                  className="font-medium text-[#e4002e] disabled:text-[#939699]"
+                >
+                  {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+                </button>
+                {mfa?.smsAvailable ? (
+                  <button type="button" onClick={useSms} disabled={busy} className="font-medium text-[#54595e] hover:text-[#131315]">
+                    Send by SMS
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {factor !== "code" ? (
+                <button type="button" onClick={() => { setFactor("code"); setError(""); }} className="font-medium text-[#e4002e]">
+                  Use an emailed code
+                </button>
+              ) : null}
+              {factor !== "totp" && mfa?.totpAvailable ? (
+                <button type="button" onClick={() => { setFactor("totp"); setError(""); }} className="font-medium text-[#54595e] hover:text-[#131315]">
+                  Authenticator app
+                </button>
+              ) : null}
+              {factor !== "recovery" && mfa?.recoveryAvailable ? (
+                <button type="button" onClick={() => { setFactor("recovery"); setError(""); }} className="font-medium text-[#54595e] hover:text-[#131315]">
+                  Backup code
+                </button>
+              ) : null}
+            </div>
+            {previewCode && factor === "code" ? (
+              <p className="rounded-[4px] border border-[#e3e7ea] bg-[#f7f9fa] px-3 py-2.5 text-[11.5px] leading-5 text-[#54595e]">
+                <strong className="font-semibold">Preview environment:</strong> your code is{" "}
+                <span className="font-mono text-[13px] font-bold tracking-[.2em] text-[#131315]">{previewCode}</span>.{" "}
+                <button type="button" onClick={() => setCode(previewCode)} className="font-semibold text-[#e4002e] underline">
+                  Use this code
+                </button>
+              </p>
+            ) : null}
+            {mfa?.delivery === "log" && !previewCode ? (
+              <p className="rounded-[4px] border border-[#e3e7ea] bg-[#f7f9fa] px-3 py-2.5 text-[11.5px] leading-5 text-[#54595e]">
+                <strong className="font-semibold">Preview environment:</strong> no email provider is configured, so the code appears
+                in the server log.
+              </p>
+            ) : null}
           </div>
-        </section>
-      </div>
-    </main>
+        </div>
+      )}
+    </AuthShell>
   );
 }
