@@ -8,7 +8,7 @@ import {
   Sparkles, UploadCloud, UserRound,
 } from "lucide-react";
 import { AxiLogo } from "@/components/AxiLogo";
-import { COUNTRIES } from "@/lib/countries";
+import { COUNTRIES, flagOf } from "@/lib/countries";
 import {
   ACCOUNT_TYPES, BASE_CURRENCIES, EMPLOYMENT_OPTIONS, EXPERIENCE_OPTIONS,
   INCOME_OPTIONS, KNOWLEDGE_QUESTIONS, PLATFORMS, SOURCE_OF_FUNDS_OPTIONS,
@@ -317,7 +317,11 @@ export default function OnboardingPage() {
                 <label htmlFor="nationality" className={labelClass}>Nationality</label>
                 <select id="nationality" value={form.nationality} onChange={(event) => set("nationality", event.target.value)} className={`mt-2 ${inputClass} ${fieldError.nationality ? "border-[#e4002e]" : ""}`}>
                   <option value="">Select nationality</option>
-                  {COUNTRIES.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
+                  {COUNTRIES.map((entry) => (
+                    <option key={entry.code} value={entry.name}>
+                      {flagOf(entry.code)} {entry.name}
+                    </option>
+                  ))}
                 </select>
                 {fieldError.nationality && <p className="mt-1 text-[11.5px] text-[#c0001f]">{fieldError.nationality}</p>}
               </div>

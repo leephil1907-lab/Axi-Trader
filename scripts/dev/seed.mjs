@@ -225,21 +225,9 @@ async function main() {
     const password = process.env.PREVIEW_DEMO_PASSWORD || "Preview123!";
     const passwordHash = await hash(password, 10);
 
-    // Client account with a funded balance so wallet/positions screens render.
-    const clientId = await upsertUser(client, {
-      email: process.env.PREVIEW_CLIENT_EMAIL || "client@preview.local",
-      password: passwordHash,
-      name: "Ada Preview",
-      firstName: "Ada",
-      lastName: "Preview",
-      country: "NG",
-      currency: "USD",
-      role: "user",
-      status: "active",
-      kycStatus: "unverified",
-      // No balance: funding is something you do, not something seeded for you.
-      balance: 0,
-    });
+    // No client demo account. Real accounts are created only through /register/,
+    // which enforces the MFA step, the password policy and the consent record.
+    // Seeding one here produced an account with no real sign-up behind it.
 
     // Dedicated account for the journey test (tests/journey.mjs) so the
     // registration rate limit is never exhausted by repeated test runs.
@@ -286,44 +274,10 @@ async function main() {
     // is indistinguishable from a real one in the ledger, and seeding it means
     // the first thing a reader sees is money they never moved.
 
-    // Remove ledger rows left behind by an older seed (it wrote completed
-    // deposits and a pre-approved withdrawal). Only the seeded accounts and only
-    // rows with no live counterparty are touched: everything a real flow created
-    // through the app is left exactly where it is.
-    await client.query(
-      `DELETE FROM "Transaction"
-       WHERE "userId" = $1
-         AND "paymentDetails"::text LIKE '%Seeded preview history%'`,
-      [clientId],
-    );
-
-    const watchlist = await client.query('SELECT COUNT(*)::int AS c FROM "WatchlistItem" WHERE "userId" = $1', [clientId]);
-    if (Number(watchlist.rows[0].c) === 0) {
-      for (const symbol of ["EURUSD", "XAUUSD", "BTCUSD", "US500", "USOIL"]) {
-        await client.query('INSERT INTO "WatchlistItem" (id, "userId", symbol, "createdAt") VALUES ($1,$2,$3,NOW())', [randomUUID(), clientId, symbol]);
-      }
-    }
-
-    // A pending KYC document so the verification screen and the operator queue
-    // show a real item. Bytes are stored in the database like real uploads.
-    const kycCount = await client.query('SELECT COUNT(*)::int AS c FROM "KycDocument" WHERE "userId" = $1', [clientId]);
-    if (Number(kycCount.rows[0].c) === 0) {
-      const png = Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAGQAAAAyCAYAAACqNX6+AAAAP0lEQVR4nO3QMQEAAAjDMMC/56EBH3UyQKNs2ZIkSR5s27YkSR5s27YkSR5s27YkSR5s27YkSR5s27YkSZKk4QMFhQH9DGKT5wAAAABJRU5ErkJggg==",
-        "base64",
-      );
-      await client.query(
-        `INSERT INTO "KycDocument" (id, "userId", type, status, "fileName", "mimeType", "fileSize", "fileData", "submittedAt", "retentionEndsAt")
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8, NOW() - interval '2 days', NOW() + interval '365 days')`,
-        [randomUUID(), clientId, "identity", "pending", "preview-id-card.png", "image/png", png.length, png],
-      );
-    }
-
     await client.query("COMMIT");
 
     console.log("Preview seed complete.");
     console.table([
-      { role: "client", email: process.env.PREVIEW_CLIENT_EMAIL || "client@preview.local", password },
       { role: "operator", email: process.env.PREVIEW_ADMIN_EMAIL || "operator@preview.local", password },
       { role: "journey", email: process.env.PREVIEW_JOURNEY_EMAIL || "journey@preview.local", password },
     ]);

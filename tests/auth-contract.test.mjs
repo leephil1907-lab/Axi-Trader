@@ -131,7 +131,15 @@ test("the sign-up page is a four-step wizard with a visible progress state", () 
   assert.match(page, /strength/);
   // Country is chosen first, because it decides entity and products.
   assert.match(page, /Country of residence/);
-  assert.match(page, /Unavailable/, "restricted countries are marked in the picker");
+  // The picker is a shared component: it renders the full ISO list, marks
+  // restricted jurisdictions instead of hiding them, and is what every country
+  // chooser on the site uses.
+  const picker = read("src/components/CountrySelect.tsx");
+  assert.match(picker, /Unavailable/, "restricted countries are marked, not hidden");
+  assert.match(picker, /COUNTRIES/, "the picker reads the shared country dataset");
+  const data = read("src/lib/countries-data.ts");
+  assert.match(data, /dial: string/, "each country carries a dialling code");
+  assert.ok((data.match(/code: "/g) ?? []).length >= 240, "the list is the full ISO set, not a sample");
 });
 
 test("password reset cannot complete without the second factor", () => {

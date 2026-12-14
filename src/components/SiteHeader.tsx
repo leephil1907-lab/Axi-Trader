@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Globe, Menu, X } from "lucide-react";
+import { Banknote, ChevronDown, Globe, LayoutDashboard, LogOut, Menu, ShieldCheck, User, Wallet, X } from "lucide-react";
 import { AxiMark } from "@/components/SiteChrome";
 import { CATEGORIES, INSTRUMENT_INFO, instrumentsIn } from "@/lib/markets-catalogue";
 import { useLiveMarkets } from "@/lib/useLiveMarkets";
@@ -153,8 +153,52 @@ function NavPrices({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-export function SiteHeader({ active }: { active?: string }) {
+/**
+ * Who is signed in, if anyone.
+ *
+ * Re-read on every route change so that signing out in one tab and navigating in
+ * another cannot leave a stale "My account" button on screen. A 401 is the
+ * normal anonymous answer, not an error worth surfacing.
+ */
+type Viewer = { firstName?: string | null; name?: string; email?: string; role?: string } | null;
+
+function useSession(initialViewer?: Viewer) {
   const pathname = usePathname();
+  const [user, setUser] = useState<Viewer>(initialViewer ?? null);
+  const [loading, setLoading] = useState(initialViewer === undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    // A readable hint cookie mirrors whether a session exists, so the header can
+    // skip its skeleton for anonymous visitors without waiting on a round trip.
+    // It carries no identity and grants nothing: the /api/auth/me/ call below is
+    // still the only thing that decides who is signed in. If the hint says yes
+    // and the fetch comes back 401, the user state wins and the hint is cleared.
+    const hinted = document.cookie.split("; ").some((entry) => entry.startsWith("axi_authed=1"));
+    if (!hinted) setLoading(false);
+    fetch("/api/auth/me/", { cache: "no-store", credentials: "same-origin" })
+      .then(async (res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!cancelled) setUser(payload?.user ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
+  return { user, loading };
+}
+
+export function SiteHeader({ active, viewer }: { active?: string; viewer?: Viewer }) {
+  const pathname = usePathname();
+  const { user, loading: sessionLoading } = useSession(viewer ? viewer : undefined);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSub, setMobileSub] = useState<string | null>(null);
@@ -357,12 +401,81 @@ export function SiteHeader({ active }: { active?: string }) {
           >
             <Globe className="h-3.5 w-3.5" /> EN
           </Link>
-          <Link href="/login/" className="hidden rounded-[6px] bg-[#eef0f1] px-4 py-2.5 text-[13.5px] font-medium text-[#131315] transition hover:bg-[#e5e9ec] sm:block">
-            Login
-          </Link>
-          <Link href="/register/" className="hidden rounded-[6px] bg-[#e4002e] px-4 py-2.5 text-[13.5px] font-medium text-white transition hover:bg-[#b20024] sm:block">
-            Open Account
-          </Link>
+          {sessionLoading ? (
+            /* Reserve the space so the header does not jump when the session resolves. */
+            <span aria-hidden className="hidden h-9 w-[132px] animate-pulse rounded-[6px] bg-[#f4f5f6] sm:block" />
+          ) : user ? (
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((current) => !current)}
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                aria-controls="account-menu"
+                className="flex items-center gap-2 rounded-[6px] bg-[#eef0f1] py-1.5 pl-1.5 pr-3 text-[13.5px] font-medium text-[#131315] transition hover:bg-[#e5e9ec]"
+              >
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-[#e4002e] text-[11px] font-extrabold uppercase text-white">
+                  {(user.firstName || user.name || user.email || "A").slice(0, 1)}
+                </span>
+                <span className="max-w-[104px] truncate">{user.firstName || user.name || "My account"}</span>
+                <ChevronDown className={`h-3 w-3 opacity-60 transition ${accountOpen ? "rotate-180" : ""}`} />
+              </button>
+              {accountOpen && (
+                <div
+                  id="account-menu"
+                  role="menu"
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setAccountOpen(false);
+                  }}
+                  className="absolute right-0 top-[calc(100%+6px)] w-[236px] animate-[navIn_.14s_ease-out] rounded-[8px] border border-[#eef0f1] bg-white p-1.5 shadow-[0_16px_44px_rgba(9,10,13,.14)]"
+                >
+                  <div className="border-b border-[#eef0f1] px-3 py-2.5">
+                    <p className="truncate text-[12.5px] font-bold text-[#131315]">{user.name || user.firstName || "Account"}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-[#939699]">{user.email}</p>
+                  </div>
+                  {[
+                    { label: "Dashboard", href: "/dashboard/", icon: LayoutDashboard },
+                    { label: "Deposit funds", href: "/deposit/", icon: Wallet },
+                    { label: "Withdraw", href: "/withdraw/", icon: Banknote },
+                    { label: "Account settings", href: "/settings/", icon: User },
+                    ...(user.role === "admin" ? [{ label: "Admin console", href: "/admin/", icon: ShieldCheck }] : []),
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2.5 rounded-[5px] px-3 py-2 text-[13px] text-[#131315] hover:bg-[#f9f9f9]"
+                    >
+                      <item.icon className="h-3.5 w-3.5 text-[#939699]" />
+                      {item.label}
+                    </Link>
+                  ))}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={async () => {
+                      await fetch("/api/auth/logout/", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+                      window.location.href = "/";
+                    }}
+                    className="mt-1 flex w-full items-center gap-2.5 rounded-[5px] border-t border-[#eef0f1] px-3 py-2 pt-2.5 text-left text-[13px] text-[#b20024] hover:bg-[#fff4f5]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <Link href="/login/" className="hidden rounded-[6px] bg-[#eef0f1] px-4 py-2.5 text-[13.5px] font-medium text-[#131315] transition hover:bg-[#e5e9ec] sm:block">
+                Login
+              </Link>
+              <Link href="/register/" className="hidden rounded-[6px] bg-[#e4002e] px-4 py-2.5 text-[13.5px] font-medium text-white transition hover:bg-[#b20024] sm:block">
+                Open Account
+              </Link>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setMobileOpen((value) => !value)}
@@ -428,13 +541,47 @@ export function SiteHeader({ active }: { active?: string }) {
                 </div>
               );
             })}
-            <div className="mt-4 grid grid-cols-2 gap-2 pb-6">
-              <Link href="/login/" onClick={() => setMobileOpen(false)} className="rounded-[6px] bg-[#eef0f1] py-3 text-center text-[14px] font-medium text-[#131315]">
-                Login
-              </Link>
-              <Link href="/register/" onClick={() => setMobileOpen(false)} className="rounded-[6px] bg-[#e4002e] py-3 text-center text-[14px] font-medium text-white">
-                Open account
-              </Link>
+            <div className="mt-4 pb-6">
+              {user ? (
+                <>
+                  <div className="mb-3 flex items-center gap-3 rounded-[6px] bg-[#f9f9f9] p-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e4002e] text-[13px] font-extrabold uppercase text-white">
+                      {(user.firstName || user.name || user.email || "A").slice(0, 1)}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13.5px] font-bold text-[#131315]">{user.name || user.firstName || "Account"}</span>
+                      <span className="block truncate text-[11px] text-[#939699]">{user.email}</span>
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link href="/dashboard/" onClick={() => setMobileOpen(false)} className="rounded-[6px] bg-[#131315] py-3 text-center text-[13.5px] font-medium text-white">
+                      Dashboard
+                    </Link>
+                    <Link href="/deposit/" onClick={() => setMobileOpen(false)} className="rounded-[6px] bg-[#e4002e] py-3 text-center text-[13.5px] font-medium text-white">
+                      Deposit
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await fetch("/api/auth/logout/", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+                      window.location.href = "/";
+                    }}
+                    className="mt-2 w-full rounded-[6px] border border-[#eef0f1] py-3 text-center text-[13.5px] font-medium text-[#b20024]"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link href="/login/" onClick={() => setMobileOpen(false)} className="rounded-[6px] bg-[#eef0f1] py-3 text-center text-[14px] font-medium text-[#131315]">
+                    Login
+                  </Link>
+                  <Link href="/register/" onClick={() => setMobileOpen(false)} className="rounded-[6px] bg-[#e4002e] py-3 text-center text-[14px] font-medium text-white">
+                    Open account
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>

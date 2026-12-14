@@ -58,3 +58,35 @@ export async function getAdminUser(req: NextRequest): Promise<AccountUser | null
   const user = await getAccountUser(req);
   return user && user.role === "admin" ? user : null;
 }
+
+/**
+ * The signed-in viewer for a server component.
+ *
+ * Server components have no NextRequest, so this builds the one field the
+ * session resolver reads (the cookie header) and runs the exact same checks.
+ * It exists so the header can render the account state on the first paint:
+ * without it the server always emits "Login / Open Account", and a signed-in
+ * visitor watches those buttons flash and disappear on every navigation.
+ */
+export async function getViewer(): Promise<{ firstName: string | null; name: string; email: string; role: string } | null> {
+  try {
+    const { cookies } = await import("next/headers");
+    const { SESSION_COOKIE } = await import("./session");
+    const token = cookies().get(SESSION_COOKIE)?.value;
+    if (!token) return null;
+    const { NextRequest } = await import("next/server");
+    const request = new NextRequest("http://localhost/", { headers: { cookie: `${SESSION_COOKIE}=${token}` } });
+    const session = await resolveSession(request);
+    if (!session) return null;
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { firstName: true, name: true, email: true, role: true, status: true },
+    });
+    if (!user || user.status !== "active" || user.role !== session.role) return null;
+    return { firstName: user.firstName, name: user.name, email: user.email, role: user.role };
+  } catch {
+    // A missing table, an expired token or a cold connection all mean the same
+    // thing to the header: nobody is signed in.
+    return null;
+  }
+}

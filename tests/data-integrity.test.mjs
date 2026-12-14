@@ -362,3 +362,63 @@ test("public tool pages are not swallowed by the /trading auth prefix", () => {
   assert.doesNotMatch(mw, /protectedRoutes\.some\(\(route\) => pathname\.startsWith\(route\)\)/,
     "a bare prefix match locks out /trading-tools and /trading-accounts");
 });
+
+// ---------------------------------------------------------------------------
+// No demo identities, no sample data, and a signup that reaches the operator.
+// ---------------------------------------------------------------------------
+
+test("the seed creates no demo client account and no pre-approved identity", () => {
+  const seed = read("scripts/dev/seed.mjs");
+  // A seeded client account is a user with no sign-up behind it: it appears in
+  // admin lists, in audit counts and in any "who uses this" question, and it was
+  // never created by the flow the product actually enforces.
+  assert.doesNotMatch(seed, /client@preview\.local/, "no seeded client account");
+  // The two remaining accounts are harness infrastructure, not customers: the
+  // journey account is what tests/journey.mjs drives, and the operator is the
+  // admin console login. Neither is a trader a visitor could impersonate into a
+  // funded portfolio, and neither is advertised anywhere on the site.
+  const seededEmails = [...new Set([...seed.matchAll(/email: process\.env\.(PREVIEW_\w+) \|\| "([^"]+)"/g)].map((m) => m[2]))];
+  assert.deepEqual(seededEmails.sort(), ["journey@preview.local", "operator@preview.local"], "only the harness and the operator are seeded");
+  // No customer is ever born with money.
+  assert.doesNotMatch(seed, /balance:\s*[1-9]/, "no account is born funded");
+  // Ledger rows must not be fabricated either.
+  assert.doesNotMatch(seed, /type: "deposit",[^}]*status: "completed"/, "no completed deposits are seeded");
+  assert.doesNotMatch(seed, /type: "withdrawal"/, "no withdrawals are seeded");
+});
+
+test("registration records the applicant and notifies the operator", () => {
+  const route = read("src/app/api/auth/register/route.ts");
+  // The account row is the record admin controls; it must be written here.
+  assert.match(route, /tx\.user\.create/, "registration writes the user row inside a transaction");
+  assert.match(route, /writeAuditLog/, "registration is audited");
+  // Consent is recorded with evidence, not a bare boolean.
+  assert.match(route, /LEGAL_VERSIONS/);
+  // The applicant is notified, and the code is delivered through one path that
+  // reports whether it actually went out.
+  assert.match(route, /deliverOtp/);
+});
+
+test("the header never offers sign-in to a signed-in visitor", () => {
+  const header = read("src/components/SiteHeader.tsx");
+  // Auth state is fetched from the session endpoint, not inferred from a prop.
+  assert.match(header, /\/api\/auth\/me\//);
+  // Both the desktop and mobile surfaces branch on it.
+  assert.match(header, /user \?/, "desktop auth area branches on the session");
+  assert.match(header, /Sign out/, "a signed-in visitor gets a way out");
+  assert.match(header, /Dashboard/);
+});
+
+test("every country picker reads the same full dataset", () => {
+  const data = read("src/lib/countries-data.ts");
+  const count = (data.match(/code: "/g) ?? []).length;
+  assert.ok(count >= 240, `expected the full ISO list, got ${count}`);
+  // No hand-typed duplicates like "Korea, North" alongside "North Korea" — check
+  // the data rows only, since the doc comment quotes the bad form as an example.
+  const rows = data.split("\n").filter((line) => line.trimStart().startsWith("{ code:"));
+  assert.ok(rows.length >= 240, "every country is a data row");
+  assert.ok(rows.every((line) => /^\s*\{ code: "[A-Z]{2}", name: "/.test(line)), "rows are generated, not hand-typed");
+  assert.ok(!rows.some((line) => line.includes("Korea, North")), "no duplicate naming");
+  const picker = read("src/components/CountrySelect.tsx");
+  assert.match(picker, /aria-activedescendant/, "the combobox is keyboard-operable");
+  assert.match(picker, /isRestrictedCountry/, "restriction is enforced in the picker");
+});

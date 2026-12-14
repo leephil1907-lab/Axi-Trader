@@ -7,7 +7,7 @@ import {
   ArrowLeft, ArrowRight, Check, ChevronDown, Eye, EyeOff, Mail, Phone, Search,
   ShieldCheck, ShieldAlert, Sparkles, X,
 } from "lucide-react";
-import { COUNTRIES } from "@/lib/countries";
+import { CountrySelect } from "@/components/CountrySelect";
 import {
   DIAL_CODES, EXPERIENCE_OPTIONS, LEGAL_VERSIONS, RESTRICTED_SET,
   isRestrictedCountry, isValidPhone,
@@ -73,8 +73,7 @@ export default function RegisterPage() {
 
   // Step 1
   const [country, setCountry] = useState("");
-  const [countryQuery, setCountryQuery] = useState("");
-  const [countryOpen, setCountryOpen] = useState(false);
+  const [countryCode, setCountryCode] = useState("NG");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -139,8 +138,6 @@ export default function RegisterPage() {
 
   useEffect(() => { if (step === 2) codeInput.current?.focus(); }, [step]);
 
-  const filteredCountries = COUNTRIES.filter((entry) => entry.toLowerCase().includes(countryQuery.trim().toLowerCase()));
-  const offeredCountries = filteredCountries.slice(0, 60);
 
   /* ------------------------------ step 1 ------------------------------ */
   function validateStep1(): boolean {
@@ -345,65 +342,19 @@ export default function RegisterPage() {
               </p>
 
               {/* country */}
-              <div className="mt-7">
-                <label htmlFor="country" className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#54595e]">Country of residence</label>
-                <div className="relative mt-2">
-                  <button
-                    type="button"
-                    data-field="country"
-                    aria-expanded={countryOpen}
-                    aria-controls="country-list"
-                    onClick={() => setCountryOpen((open) => !open)}
-                    className={`${fieldBase} flex items-center justify-between text-left ${issueFor("country") ? "border-[#e4002e]" : "border-[#c4c8cc] focus:border-[#131315] focus:ring-[#131315]"}`}
-                  >
-                    <span className={country ? "" : "text-[#939699]"}>{country || "Select where you live"}</span>
-                    <ChevronDown className={`h-4 w-4 text-[#939699] transition ${countryOpen ? "rotate-180" : ""}`} />
-                  </button>
-                  {countryOpen && (
-                    <div className="absolute z-20 mt-1 w-full rounded-[4px] border border-[#c4c8cc] bg-white shadow-lg">
-                      <div className="relative border-b border-[#eef0f1] p-2">
-                        <Search className="absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#939699]" />
-                        <input
-                          autoFocus
-                          value={countryQuery}
-                          onChange={(event) => setCountryQuery(event.target.value)}
-                          placeholder="Search countries"
-                          className="h-10 w-full rounded-[3px] border border-[#eef0f1] pl-8 pr-3 text-[13px] outline-none focus:border-[#131315]"
-                        />
-                      </div>
-                      <ul id="country-list" role="listbox" className="max-h-[260px] overflow-auto p-1">
-                        {offeredCountries.map((entry) => {
-                          const blocked = isRestrictedCountry(entry) || RESTRICTED_SET.has(entry);
-                          return (
-                            <li key={entry}>
-                              <button
-                                type="button"
-                                role="option"
-                                aria-selected={entry === country}
-                                disabled={blocked}
-                                onClick={() => {
-                                  setCountry(entry);
-                                  setCountryQuery("");
-                                  setCountryOpen(false);
-                                  clearIssue("country");
-                                  if (blocked) setBanner(`We cannot open accounts for residents of ${entry}.`);
-                                  else setBanner("");
-                                }}
-                                className={`flex w-full items-center justify-between rounded-[3px] px-3 py-2 text-left text-[13px] ${
-                                  blocked ? "cursor-not-allowed text-[#b4b6b6]" : entry === country ? "bg-[#fdf0f2] font-bold text-[#e4002e]" : "hover:bg-[#f9f9f9]"
-                                }`}
-                              >
-                                {entry}
-                                {blocked && <span className="text-[9px] font-extrabold uppercase tracking-wider">Unavailable</span>}
-                              </button>
-                            </li>
-                          );
-                        })}
-                        {offeredCountries.length === 0 && <li className="px-3 py-6 text-center text-[12px] text-[#939699]">No country matches “{countryQuery}”.</li>}
-                      </ul>
-                    </div>
-                  )}
-                </div>
+              <div className="mt-7" data-field="country">
+                <CountrySelect
+                  id="register-country"
+                  value={countryCode}
+                  onChange={(picked) => {
+                    setCountryCode(picked.code);
+                    setCountry(picked.name);
+                    if (picked.dial) setDialCode(picked.dial);
+                    clearIssue("country");
+                  }}
+                  label="Country of residence"
+                  showDial
+                />
                 <FieldError message={issueFor("country")} />
                 {restricted && (
                   <p className="mt-2 rounded-[4px] border border-[#f0dfb5] bg-[#fff9ed] px-3 py-2 text-[12px] leading-5 text-[#8a5b10]">

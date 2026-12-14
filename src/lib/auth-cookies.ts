@@ -11,17 +11,30 @@ import { SESSION_COOKIE } from "./session";
  *   cookie there would never be stored, making sign-in silently fail.
  */
 export function setSessionCookie(response: NextResponse, token: string, expiresAt: Date): void {
+  const maxAge = Math.max(60, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
   response.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: Math.max(60, Math.floor((expiresAt.getTime() - Date.now()) / 1000)),
+    maxAge,
+  });
+  // A readable sibling of the httpOnly session cookie. Its ONLY job is to let the
+  // header skip its loading skeleton for anonymous visitors. It carries no
+  // identity, is not trusted for authorization, and every authorization decision
+  // still goes through the signed session cookie above.
+  response.cookies.set("axi_authed", "1", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge,
   });
 }
 
 export function clearSessionCookie(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
+  response.cookies.set("axi_authed", "", { httpOnly: false, path: "/", maxAge: 0 });
 }
 
 /** The same cookie name the pre-MFA flow used, so nothing is orphaned. */
