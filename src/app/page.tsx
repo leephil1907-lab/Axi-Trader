@@ -20,7 +20,7 @@ function fmtPrice(price: number) {
 
 /** Live market ticker strip — real provider quotes only. */
 function MarketStrip() {
-  const { quotes, live, loading, error } = useLiveMarkets(20_000);
+  const { quotes, live, loading, error, preview, source } = useLiveMarkets(20_000);
   const featured = useMemo(() => {
     const order = ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD", "US500", "US30", "NAS100", "BTCUSD", "USOIL", "XAGUSD"];
     const bySymbol = new Map(quotes.map((q) => [q.symbol, q]));
@@ -40,7 +40,7 @@ function MarketStrip() {
     );
   }
 
-  if (!live || featured.length === 0) {
+  if ((!live && !preview) || featured.length === 0) {
     return (
       <section aria-label="Market prices" className="border-y border-[#eef0f1] bg-white">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6 lg:px-8">
@@ -56,7 +56,8 @@ function MarketStrip() {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-3">
           <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#54595e]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0f9d58]" /> Live prices
+            <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-[#0f9d58]" : "bg-[#b97b12]"}`} />
+            {live ? "Live prices" : `${source || "Preview"} · sample prices`}
           </p>
           <Link href="/markets/" className="text-[14px] font-medium text-[#e4002e]">View all markets</Link>
         </div>
@@ -484,7 +485,8 @@ export default function HomePage() {
 
 /** Instrument coverage by asset class, counted from the live provider response. */
 function MarketCoverage({ categories }: { categories: string[] }) {
-  const { quotes, live, loading } = useLiveMarkets(60_000);
+  const { quotes, live, preview, loading } = useLiveMarkets(60_000);
+  const priced = live || preview;
 
   const rows = useMemo(() => {
     const order = ["forex", "metals", "energy", "indices", "crypto", "shares"] as const;
@@ -508,7 +510,7 @@ function MarketCoverage({ categories }: { categories: string[] }) {
 
         {loading ? (
           <p className="mt-8 flex items-center gap-2 text-[13px] text-[#54595e]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#e4002e]" /> Loading the live instrument list…</p>
-        ) : !live || rows.length === 0 ? (
+        ) : !priced || rows.length === 0 ? (
           <p className="mt-8 text-[13px] text-[#54595e]">The instrument list appears once the market data provider responds. We do not publish a static list that the platform cannot price.</p>
         ) : (
           <div className="mt-8 overflow-x-auto rounded-[5px] border border-[#eef0f1]">

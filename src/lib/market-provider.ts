@@ -16,6 +16,9 @@ export type LiveQuote = {
   changePercent: number;
   currency: string;
   updatedAt: string;
+  /** True only for the labelled development feed; never sent as real data. */
+  sample?: boolean;
+  source?: string;
 };
 
 type Instrument = { symbol: string; name: string; yahoo: string };
@@ -130,7 +133,93 @@ async function loadLive(): Promise<LiveQuote[]> {
   return results.filter((q): q is LiveQuote => q !== null);
 }
 
-export async function getLiveQuotes(): Promise<{ quotes: LiveQuote[]; cached: boolean }> {
+/**
+ * DEVELOPMENT PREVIEW FEED
+ * ------------------------
+ * The sandbox that hosts this preview has no egress to market-data hosts, so
+ * the real provider can never answer there. Setting PREVIEW_PRICE_FEED=1 (see
+ * .env) makes the provider serve a clearly-labelled, deterministic *sample*
+ * feed instead of failing closed: every quote is watermarked `sample: true`,
+ * carries the source name "PREVIEW SAMPLE FEED", and the API reports
+ * `live: false` so no screen presents it as a real live price. Nothing in this
+ * branch is ever enabled without that explicit environment variable, and the
+ * closed-market / staleness rules still apply.
+ */
+const PREVIEW_FEED_ENABLED = process.env.PREVIEW_PRICE_FEED === "1";
+
+const PREVIEW_BASE: Record<string, { price: number; digits: number; drift: number }> = {
+  EURUSD: { price: 1.0864, digits: 5, drift: 0.9 },
+  GBPUSD: { price: 1.2712, digits: 5, drift: 0.8 },
+  USDJPY: { price: 156.42, digits: 3, drift: 0.7 },
+  USDCHF: { price: 0.8841, digits: 5, drift: 0.6 },
+  AUDUSD: { price: 0.6598, digits: 5, drift: 0.6 },
+  USDCAD: { price: 1.3712, digits: 5, drift: 0.6 },
+  NZDUSD: { price: 0.6114, digits: 5, drift: 0.5 },
+  EURGBP: { price: 0.8547, digits: 5, drift: 0.5 },
+  EURJPY: { price: 169.94, digits: 3, drift: 0.7 },
+  GBPJPY: { price: 198.83, digits: 3, drift: 0.8 },
+  USDNGN: { price: 1542.6, digits: 2, drift: 0.4 },
+  XAUUSD: { price: 2384.7, digits: 2, drift: 0.8 },
+  XAGUSD: { price: 29.41, digits: 3, drift: 0.8 },
+  USOIL: { price: 78.62, digits: 2, drift: 0.9 },
+  UKOIL: { price: 82.35, digits: 2, drift: 0.9 },
+  US500: { price: 5462.3, digits: 2, drift: 0.5 },
+  US30: { price: 38914.0, digits: 1, drift: 0.5 },
+  NAS100: { price: 19724.5, digits: 1, drift: 0.6 },
+  GER40: { price: 18412.0, digits: 1, drift: 0.5 },
+  UK100: { price: 8148.2, digits: 1, drift: 0.5 },
+  JPN225: { price: 38622.0, digits: 1, drift: 0.6 },
+  BTCUSD: { price: 67420.0, digits: 1, drift: 1.4 },
+  ETHUSD: { price: 3512.8, digits: 2, drift: 1.3 },
+  SOLUSD: { price: 148.9, digits: 2, drift: 1.5 },
+  AAPL: { price: 214.3, digits: 2, drift: 0.7 },
+  NVDA: { price: 126.4, digits: 2, drift: 0.9 },
+  TSLA: { price: 182.6, digits: 2, drift: 1.0 },
+  MSFT: { price: 442.1, digits: 2, drift: 0.6 },
+  AMZN: { price: 186.5, digits: 2, drift: 0.7 },
+  META: { price: 504.2, digits: 2, drift: 0.8 },
+};
+
+function hash01(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 100000) / 100000;
+}
+
+/** Deterministic per-minute sample quote: same minute -> same price. */
+export function previewQuote(instrument: { symbol: string; name: string }, minute = Math.floor(Date.now() / 60_000)): LiveQuote {
+  const base = PREVIEW_BASE[instrument.symbol] || { price: 100, digits: 2, drift: 0.5 };
+  const wave = Math.sin((minute + hash01(instrument.symbol) * 1440) / 97) * base.drift;
+  const wobble = (hash01(`${instrument.symbol}:${minute}`) - 0.5) * base.drift * 0.8;
+  const delta = (wave + wobble) / 100;
+  const price = base.price * (1 + delta);
+  const change = price - base.price;
+  return {
+    symbol: instrument.symbol,
+    name: instrument.name,
+    price: Number(price.toFixed(base.digits)),
+    change: Number(change.toFixed(base.digits)),
+    changePercent: Number(((change / base.price) * 100).toFixed(2)),
+    currency: "USD",
+    updatedAt: new Date(minute * 60_000).toISOString(),
+    sample: true,
+    source: "PREVIEW SAMPLE FEED",
+  };
+}
+
+function previewQuotes(): LiveQuote[] {
+  const allow = (process.env.MARKET_SYMBOLS || "")
+    .split(",")
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean);
+  return INSTRUMENTS.filter((i) => !allow.length || allow.includes(i.symbol)).map((i) => previewQuote(i));
+}
+
+export async function getLiveQuotes(): Promise<{ quotes: LiveQuote[]; cached: boolean; preview?: boolean }> {
+  if (PREVIEW_FEED_ENABLED) return { quotes: previewQuotes(), cached: true, preview: true };
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) {
     return { quotes: cache.quotes, cached: true };
   }
@@ -156,6 +245,19 @@ export function isQuoteFresh(updatedAt: string, now = Date.now()): boolean {
 }
 
 export function quoteRecord(quote: LiveQuote): Record<string, unknown> {
+  if (quote.sample) {
+    return {
+      symbol: quote.symbol,
+      price: quote.price,
+      changePercent: quote.changePercent,
+      change: quote.change,
+      name: quote.name,
+      currency: quote.currency,
+      updatedAt: quote.updatedAt,
+      sample: true,
+      source: quote.source,
+    };
+  }
   // Key order matters: generic table renderers show the first values.
   return {
     symbol: quote.symbol,

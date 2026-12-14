@@ -6,6 +6,8 @@ import { writeAuditLog } from "@/lib/audit";
 import { sendAdminNotification } from "@/lib/email";
 import { alertOperators } from "@/lib/alerts";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -45,7 +47,7 @@ export async function GET(req: NextRequest) {
 
   const now = Date.now();
   return NextResponse.json({
-    requests: requests.map((row) => {
+    requests: requests.map((row: Row) => {
       const issued = row.status === "issued" && Boolean(row.details);
       const expired = row.expiresAt ? row.expiresAt.getTime() < now : false;
       return {

@@ -24,6 +24,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [hideBalance, setHideBalance] = useState(false);
+  // Resume prompt: a half-onboarded account is pointed back at the wizard from
+  // the dashboard, whichever page it landed on after signing in.
+  const [onboarding, setOnboarding] = useState<{ remaining: string[]; resumeUrl: string | null; done: boolean } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -74,7 +77,33 @@ export default function DashboardPage() {
   }, [quotes]);
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center bg-[#f9f9f9]"><div className="h-9 w-9 animate-spin rounded-full border-2 border-[#e4002e] border-t-transparent" /></div>;
+    // A skeleton, not a spinner: this is the server-rendered first paint, so it
+    // should already look like the dashboard that is about to replace it.
+    return (
+      <div className="min-h-screen bg-[#f9f9f9]">
+        <section className="bg-[#090a0d] px-4 py-8 text-white sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1400px]">
+            <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/45">Client portal</p>
+            <h1 className="mt-2 text-[28px] font-extrabold tracking-[-.03em]">Your dashboard</h1>
+            <p className="mt-2 text-[13px] text-white/55">Loading your balance, positions and watchlist…</p>
+          </div>
+        </section>
+        <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {["Balance", "Equity", "Free margin", "Floating P&L"].map((label) => (
+              <div key={label} className="rounded-[4px] border border-[#eef0f1] bg-white p-5">
+                <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#939699]">{label}</p>
+                <div className="mt-3 h-6 w-24 animate-pulse rounded bg-[#eef0f1]" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div className="h-64 animate-pulse rounded-[4px] border border-[#eef0f1] bg-white" />
+            <div className="h-64 animate-pulse rounded-[4px] border border-[#eef0f1] bg-white" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -103,6 +132,20 @@ export default function DashboardPage() {
 
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 lg:px-8">
         {error && <div className="mb-5 rounded-[3px] border border-[#efc5c8] bg-[#fff5f5] px-4 py-3 text-[13px] text-[#9f1722]">{error}</div>}
+
+        {onboarding && !onboarding.done && onboarding.resumeUrl && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-[#e4002e]/25 bg-[#fdf7f8] px-4 py-3">
+            <div>
+              <p className="text-[12px] font-bold text-[#131315]">Finish setting up your account</p>
+              <p className="mt-0.5 text-[11.5px] text-[#54595e]">
+                {onboarding.remaining.length ? onboarding.remaining.join(" · ") : "One last step to unlock funding."}
+              </p>
+            </div>
+            <Link href={onboarding.resumeUrl} className="rounded-[3px] bg-[#e4002e] px-4 py-2 text-[11px] font-extrabold uppercase tracking-[.1em] text-white hover:bg-[#c4002a]">
+              Continue setup
+            </Link>
+          </div>
+        )}
 
         {kycStatus !== "verified" && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-[#f0dfb5] bg-[#fff9ed] px-4 py-3">

@@ -4,6 +4,8 @@ import { calculateBonus } from "@/lib/promotions";
 import { sendTransactionEmail } from "@/lib/email";
 import { writeAuditLog } from "@/lib/audit";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export async function completeTransaction(id: string, reviewer = "payment_provider") {
   const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const transaction = await tx.transaction.findUnique({ where: { id }, include: { promotionEnrollment: { include: { promotion: true } }, bonusLedger: true } });
@@ -27,10 +29,10 @@ export async function completeTransaction(id: string, reviewer = "payment_provid
     let nextBalance = transaction.type === "deposit" ? user.balance + amount : user.balance - amount;
     const enrollment = transaction.promotionEnrollment;
     if (transaction.type === "deposit" && enrollment && enrollment.status === "active" && !enrollment.qualifyingDepositId) {
-      const promotion = enrollment.promotion;
+      const promotion: Row = enrollment.promotion;
       const now = new Date();
-      const countries = (promotion.eligibleCountries || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
-      const accounts = (promotion.eligibleAccountTypes || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
+      const countries = (promotion.eligibleCountries || "").split(",").map((v: string) => v.trim().toLowerCase()).filter(Boolean);
+      const accounts = (promotion.eligibleAccountTypes || "").split(",").map((v: string) => v.trim().toLowerCase()).filter(Boolean);
       const eligible = promotion.active && promotion.startsAt <= now && (!promotion.endsAt || promotion.endsAt >= now) && transaction.currency.toUpperCase() === promotion.currency.toUpperCase() && amount >= promotion.minDeposit && (!countries.length || countries.includes((user.country || "").toLowerCase())) && (!accounts.length || accounts.includes(user.accountType.toLowerCase()));
       const alreadyDeposited = promotion.firstDepositOnly ? Boolean(await tx.transaction.findFirst({ where: { userId: user.id, type: "deposit", status: "completed", id: { not: id } }, select: { id: true } })) : false;
       if (eligible && !alreadyDeposited) {

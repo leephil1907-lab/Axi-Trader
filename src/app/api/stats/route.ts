@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getLiveQuotes } from "@/lib/market-provider";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -33,12 +35,13 @@ export async function GET() {
   }
 
   const enabledMethodTypes = methodTypes.status === "fulfilled"
-    ? Array.from(new Set(methodTypes.value.map((m) => m.type)))
+    ? Array.from(new Set(methodTypes.value.map((m: Row) => m.type)))
     : [];
 
   return NextResponse.json({
     markets: {
-      live: quotes.length > 0,
+      live: quotes.length > 0 && process.env.PREVIEW_PRICE_FEED !== "1",
+      preview: process.env.PREVIEW_PRICE_FEED === "1",
       instruments: quotes.length,
       categories: Array.from(categories).sort(),
       latestQuoteAt: quotes[0]?.updatedAt ?? null,
@@ -46,7 +49,7 @@ export async function GET() {
     funding: {
       methodTypes: enabledMethodTypes.sort(),
       regions: countries.status === "fulfilled"
-        ? Array.from(new Set(countries.value.flatMap((c) => (c.countries || "").split(",").map((v) => v.trim().toUpperCase()).filter(Boolean)))).sort()
+        ? Array.from(new Set(countries.value.flatMap((c: Row) => String(c.countries || "").split(",").map((v: string) => v.trim().toUpperCase()).filter(Boolean)))).sort()
         : [],
     },
     responseMs: Date.now() - startedAt,

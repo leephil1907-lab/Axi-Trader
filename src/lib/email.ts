@@ -72,15 +72,25 @@ export async function sendBrandedEmail(to: string, spec: EmailSpec, subject: str
 
 type UserLike = { email: string; firstName?: string | null };
 
-export async function sendWelcomeEmail(user: UserLike) {
+export async function sendWelcomeEmail(user: UserLike, context?: { platform?: string | null; server?: string | null; accountType?: string | null }) {
+  const platform = context?.platform ? context.platform.toUpperCase() : null;
+  // The platform server name is what a client types into MT4/MT5 to connect. It
+  // is configuration (MT_SERVER_NAME), never invented here.
+  const server = (process.env.MT_SERVER_NAME || "").trim() || null;
+  const rows: Array<[string, string]> = [["Next step", "Finish your profile"], ["Verification", "Not started"]];
+  if (context?.accountType) rows.unshift(["Account type", context.accountType]);
+  if (platform) rows.push(["Platform", platform]);
+  if (server) rows.push(["Server", server]);
   return sendBrandedEmail(user.email, {
     event: "welcome", eyebrow: "Account", title: "Welcome to AxiTrades",
     preheader: "Your account is open. Here is what to do next.",
     firstName: user.firstName,
-    intro: "Your trading account has been created. Sign in to review your account details and complete verification so funding and trading can be enabled.",
-    rows: [["Next step", "Confirm your email"], ["Verification", "Not started"]],
-    cta: { label: "Open your account", path: "/dashboard/" },
-    note: "Deposits and withdrawals stay pending until they are verified. Nothing is credited automatically.",
+    intro: server
+      ? `Your trading account has been created. Sign in to finish your profile, then use the details below to sign in to ${platform || "MT5"}.`
+      : "Your trading account has been created. Sign in to finish your profile, then verify your identity so funding and trading can be enabled.",
+    rows,
+    cta: { label: "Sign in and continue", path: "/login/" },
+    note: "Deposits and withdrawals stay locked until your identity is verified. Nothing is credited automatically.",
   }, "Welcome to AxiTrades");
 }
 
@@ -118,13 +128,16 @@ export async function sendPasswordChangedEmail(user: UserLike) {
 }
 
 export async function sendPasswordResetEmail(user: UserLike, code: string) {
+  const link = `/reset-password/?email=${encodeURIComponent(user.email)}&code=${encodeURIComponent(code)}`;
   return sendBrandedEmail(user.email, {
     event: "password_reset", eyebrow: "Security", title: "Reset your password",
-    preheader: "Use this code to choose a new password. It expires in 15 minutes.",
+    preheader: "Use this link or code to choose a new password. It expires in 15 minutes.",
     firstName: user.firstName, code,
-    intro: "Enter this code on the password reset page to choose a new password. It expires in 15 minutes and can only be used once.",
-    cta: { label: "Reset password", path: `/reset-password/?email=${encodeURIComponent(user.email)}` },
-    note: "If you did not request this, ignore this email — your password stays unchanged.",
+    intro: "Open the link and confirm the code shown here, or type it on the reset page. The code expires in 15 minutes and can only be used once.",
+    // The time-limited link carries the code so a single tap starts the flow; the
+    // code is also printed as a block for anyone opening the mail on another device.
+    cta: { label: "Reset password", path: link },
+    note: "A second factor is required before the password changes. If you did not request this, ignore this email — your password stays unchanged.",
   }, "Your password reset code — AxiTrades");
 }
 

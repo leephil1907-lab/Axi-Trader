@@ -30,6 +30,8 @@ type SecurityPayload = {
   lastLogin: string | null;
   kycStatus: string;
   linkedProviders: Array<{ provider: string; email: string | null; emailVerified: boolean; createdAt: string }>;
+  mfa: { enabled: boolean; methods: Array<{ id: string; type: string; label: string; destination: string | null; lastUsedAt: string | null; createdAt: string }> };
+  trustedDevices: Array<{ id: string; label: string | null; userAgent: string | null; ipAddress: string | null; lastSeenAt: string; expiresAt: string }>;
   sessions: SessionRow[];
 };
 
@@ -66,6 +68,32 @@ export default function SecurityPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function revokeDevice(deviceId: string) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const res = await apiFetch("/api/user/security/", { method: "POST", body: JSON.stringify({ action: "revoke_device", deviceId }) });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || "Could not forget that device");
+      setNotice(body.message || "Device forgotten.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not forget that device");
+    } finally { setBusy(false); }
+  }
+
+  async function revokeDevices() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const res = await apiFetch("/api/user/security/", { method: "POST", body: JSON.stringify({ action: "revoke_all_devices" }) });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || "Could not forget your devices");
+      setNotice(body.message || "All remembered devices were forgotten.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not forget your devices");
+    } finally { setBusy(false); }
+  }
 
   async function changePassword(event: React.FormEvent) {
     event.preventDefault();
@@ -117,7 +145,20 @@ export default function SecurityPage() {
   }
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center bg-[#f9f9f9]"><div className="h-9 w-9 animate-spin rounded-full border-2 border-[#e4002e] border-t-transparent" /></div>;
+    // Server-rendered skeleton so the page has real structure before hydration.
+    return (
+      <AxiAppShell active="Security">
+        <div className="mx-auto max-w-[1080px] px-4 py-8 sm:px-6 lg:px-8">
+          <h1 className="text-[26px] font-extrabold tracking-[-.03em]">Security</h1>
+          <p className="mt-1 text-[13px] text-[#54595e]">Loading your sessions, second factor and remembered devices…</p>
+          <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="h-56 animate-pulse rounded-[4px] border border-[#eef0f1] bg-white" />
+            <div className="h-56 animate-pulse rounded-[4px] border border-[#eef0f1] bg-white" />
+          </div>
+          <div className="mt-5 h-40 animate-pulse rounded-[4px] border border-[#eef0f1] bg-white" />
+        </div>
+      </AxiAppShell>
+    );
   }
 
   const otherSessions = data?.sessions.filter((s) => !s.current) || [];
@@ -169,7 +210,7 @@ export default function SecurityPage() {
                   <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-[6px] bg-[#e4002e] px-5 text-[14px] font-medium text-white hover:bg-[#b20024] disabled:opacity-60">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Change password
                   </button>
-                  <p className="text-[11px] leading-5 text-[#939699]">Changing your password signs out every other device.</p>
+                  <p className="text-[11px] leading-5 text-[#939699]">Changing your password signs out every other session and forgets every remembered device.</p>
                 </form>
               )}
             </div>
@@ -186,6 +227,7 @@ export default function SecurityPage() {
                 ["Identity verification", (data?.kycStatus || "not_started").replace("_", " ")],
                 ["Last sign-in", data?.lastLogin ? new Date(data.lastLogin).toLocaleString() : "No sign-in recorded"],
                 ["Sign-in method", data?.hasPassword ? "Email and password" : "Google"],
+                ["Two-factor", data?.mfa.enabled ? `Enabled · ${data.mfa.methods.map((m) => (m.type === "totp" ? "authenticator" : "SMS")).join(", ") || "email"} ` : "Not enabled"],
                 ["Linked providers", data?.linkedProviders.length ? data.linkedProviders.map((p) => p.provider).join(", ") : "None"],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-4 px-5 py-3.5">
@@ -199,6 +241,57 @@ export default function SecurityPage() {
             </div>
           </section>
         </div>
+
+        {/* remembered devices */}
+        <section className="mt-5 rounded-[3px] border border-[#eef0f1] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f1] px-5 py-4">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-4 w-4 text-[#e4002e]" />
+              <div>
+                <h2 className="text-[15px] font-extrabold">Remembered devices</h2>
+                <p className="mt-0.5 text-[11px] text-[#54595e]">
+                  {data?.trustedDevices.length || 0} device{(data?.trustedDevices.length || 0) === 1 ? "" : "s"} can sign in without a code for 30 days
+                </p>
+              </div>
+            </div>
+            {Boolean(data?.trustedDevices.length) && (
+              <button
+                type="button"
+                onClick={() => void revokeDevices()}
+                disabled={busy}
+                className="rounded-[3px] border border-[#c4c8cc] px-3 py-2 text-[11.5px] font-bold text-[#54595e] hover:border-[#131315] hover:text-[#131315] disabled:opacity-50"
+              >
+                Forget all devices
+              </button>
+            )}
+          </div>
+          {(data?.trustedDevices.length || 0) === 0 ? (
+            <p className="px-5 py-6 text-[12.5px] leading-6 text-[#54595e]">
+              No device is remembered. Every sign-in asks for a verification code — the safest default.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#eef0f1]">
+              {data?.trustedDevices.map((device) => (
+                <li key={device.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-[12.5px] font-bold">{device.label || device.userAgent || "Unknown device"}</p>
+                    <p className="text-[11px] text-[#939699]">
+                      {device.ipAddress ? `${device.ipAddress} · ` : ""}last seen {new Date(device.lastSeenAt).toLocaleString()} · expires {new Date(device.expiresAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void revokeDevice(device.id)}
+                    disabled={busy}
+                    className="text-[11.5px] font-bold text-[#e4002e] disabled:opacity-50"
+                  >
+                    Forget
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         {/* sessions */}
         <section className="mt-5 rounded-[3px] border border-[#eef0f1] bg-white">

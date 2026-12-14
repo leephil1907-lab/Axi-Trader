@@ -1,5 +1,46 @@
 # Changelog
 
+## 2026-12-14 — visual audit, offline-capable runtime, full-product tour
+
+A start-to-finish pass over every screen, with two goals: the site must render
+and be clickable in a network-locked preview, and nothing may be shown that the
+system cannot back up.
+
+### Fixed
+- **Build worked only with internet access.** `next/font/google` failed the build
+  when Google Fonts was unreachable; the layout now uses the self-hosted brand
+  face (`public/fonts`) with a preload, and drops the Google preconnects.
+- **`prisma generate` failure broke installs and dev.** `postinstall` now falls
+  back to `scripts/prisma-engine-fallback.mjs`; `src/lib/prisma.ts` detects the
+  shim and uses the pg-backed data layer (`scripts/dev-pg-prisma.mjs`) so every
+  route stays functional. Real installs still get real Prisma.
+- **`npm start` did not work with `output: "standalone"`.** It now runs
+  `.next/standalone/server.js`; `next start` is kept as `start:next`.
+- **`npm test` could not find its files** (`node --test tests/`). It now runs
+  `node --test tests/*.test.mjs` — 45 checks pass.
+- **Registration answered 200 but the smoke suite expected 201.** The route now
+  returns `201 Created`, matching the documented contract.
+- **TypeScript errors in 8 files** (`implicit any`, wrong `Prisma` namespace,
+  untyped transaction callback) made `tsc --noEmit` fail. All are resolved.
+- **15 screens 404'd for the market feed** in the preview. The dev-only
+  `PREVIEW_PRICE_FEED=1` sample feed is labelled everywhere it appears and is
+  never reported as `live: true`.
+- **Railway config** bypassed migrations (`db push`) and health-checked
+  `/api/auth/me` (which 401s). It now runs `prisma migrate deploy`, health-checks
+  `/api/health/`, and uses `npm ci`.
+
+### Added
+- **`/tour/`** — a chaptered visual map of all 40 screens with live status
+  probes (`/api/preview/route-status/`), linked from the footer.
+- **`scripts/dev/preview-setup.sh` + `scripts/dev/seed.mjs`** — one command for a
+  local PostgreSQL, the full migration history, enabled funding methods, an
+  active promotion and labelled demo client/operator accounts. Refuses to run
+  outside a local preview.
+- **`tests/journey.mjs`** — a 55-step product journey (register → workspace →
+  deposit → operator approval → balance movement → withdrawal cap → sign-out)
+  executed over real HTTP.
+
+
 ## 2026-12-11 — reference-aligned rebuild, real data only
 
 Aligned the product with the axi.com reference structure and removed every place

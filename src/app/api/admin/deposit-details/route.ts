@@ -5,6 +5,8 @@ import { writeAuditLog } from "@/lib/audit";
 import { sendAdminNotification } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -38,7 +40,7 @@ export async function GET(req: NextRequest) {
   // An expired-but-issued request must not look actionable.
   const now = Date.now();
   return NextResponse.json({
-    requests: requests.map((row) => ({
+    requests: requests.map((row: Row) => ({
       ...row,
       effectiveStatus:
         row.status === "issued" && row.expiresAt && row.expiresAt.getTime() < now ? "expired" : row.status,

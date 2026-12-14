@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
@@ -42,10 +36,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Brand face is self-hosted (public/fonts/AxiSaansVF.woff2) so the UI
+            never depends on Google Fonts being reachable at build or runtime. */}
+        <link rel="preload" href="/fonts/AxiSaansVF.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="font-axi-body antialiased">
         {children}

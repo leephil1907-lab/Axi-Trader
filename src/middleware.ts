@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 const protectedRoutes = [
   "/dashboard", "/trading", "/deposit", "/withdraw", "/wallet", "/settings",
-  "/verify", "/accounts", "/positions", "/watchlist",
+  "/verify", "/accounts", "/positions", "/watchlist", "/onboarding",
 ];
 const adminRoutes = ["/admin"];
 

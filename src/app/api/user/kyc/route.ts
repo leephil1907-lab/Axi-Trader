@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAccountUser } from "@/lib/session-user";
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest) {
 
   const retentionEndsAt = new Date(Date.now() + RETENTION_DAYS * 24 * 60 * 60_000);
 
-  const document = await prisma.$transaction(async (tx) => {
+  const document = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const created = await tx.kycDocument.create({
       data: {
         userId: account.id,

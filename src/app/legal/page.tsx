@@ -24,6 +24,15 @@ const SECTIONS = [
     ],
   },
   {
+    id: "eligibility",
+    title: "Eligibility and restricted jurisdictions",
+    body: [
+      "Accounts are only opened for individuals aged 18 or over who are resident in a jurisdiction this deployment is permitted to serve. The country selected at sign-up determines the legal entity, the client agreement and the available products.",
+      "Applications from residents of the following jurisdictions are refused at registration and cannot be opened through support: Iran, North Korea, Syria, Cuba, Sudan, South Sudan, Belarus, Myanmar, Yemen, Libya, Somalia, Afghanistan, Venezuela and Russia. The list is maintained by the operating entity and may change; the registration API enforces the current version rather than relying on the page you are reading.",
+      "If you are resident in a jurisdiction not listed here but are unsure whether the operating entity can serve you, contact support before depositing any funds.",
+    ],
+  },
+  {
     id: "complaints",
     title: "Complaints handling",
     body: [
@@ -54,7 +63,8 @@ const SECTIONS = [
     id: "privacy",
     title: "Privacy summary",
     body: [
-      "Account data is stored server-side in PostgreSQL. Passwords are hashed with bcrypt and never stored or returned in plain text.",
+      "Account data is stored server-side in PostgreSQL. Passwords are hashed with bcrypt and never stored or returned in plain text. Sign-up requires a one-time code sent to your email before the account becomes usable, and sign-in requires a second factor whenever one is enabled.",
+      "Terms and Privacy consent is recorded with a timestamp, IP address and document version at the moment of registration. Marketing consent is optional and recorded separately.",
       "Identity documents you upload are stored as binary data in the database and served only to you or an authorised reviewer through an authenticated, non-cached route. Documents are marked for retention-limited deletion after the configured retention window.",
       "A SHA-256 digest of each session token is stored to make sign-out effective; the token itself is never persisted. Audit records capture security-relevant actions such as sign-in, funding submissions and administrative decisions.",
       "The platform does not sell personal data. Payment card details are handled by the payment provider; they never pass through or are stored on this application's servers.",

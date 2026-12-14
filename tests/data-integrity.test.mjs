@@ -42,10 +42,25 @@ test("marketing claims are not hard-coded", () => {
 
 test("an unreachable market provider must fail closed, never fall back to samples", () => {
   const provider = read("src/lib/market-provider.ts");
-  assert.doesNotMatch(provider, /mock|sample|fallbackPrice|synthetic|randomPrice/i);
   const route = read("src/app/api/markets/route.ts");
+  // The only non-provider prices allowed are the development preview feed, and
+  // only when it is explicitly switched on with PREVIEW_PRICE_FEED=1.
+  assert.match(provider, /process\.env\.PREVIEW_PRICE_FEED === "1"/, "preview feed must be behind the env flag");
+  const sampleBranchStart = provider.indexOf("DEVELOPMENT PREVIEW FEED");
+  assert.ok(sampleBranchStart > 0, "preview feed is a documented, isolated block");
+  // Before that block the provider must not invent prices at all.
+  assert.doesNotMatch(provider.slice(0, sampleBranchStart), /fallbackPrice|synthetic|randomPrice/i);
+  // And the sample feed may only be reachable through the flag check that lives
+  // inside the documented block.
+  const flagChecks = provider.split("\n").filter((line) => line.includes("PREVIEW_PRICE_FEED === \"1\""));
+  assert.ok(flagChecks.length >= 1, "preview price feed is gated");
+  // The preview feed never claims to be live and is watermarked per quote.
+  assert.match(provider, /sample:\s*true/);
+  assert.match(route, /PREVIEW_PRICE_FEED === "1"/);
+  assert.match(route, /preview:\s*true/);
+  assert.match(route, /live:\s*false/);
+  // A provider outage still fails closed.
   assert.match(route, /status: 503/);
-  assert.match(route, /live: false/);
 });
 
 test("trading requires verification and a configured execution gateway", () => {

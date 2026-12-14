@@ -9,13 +9,18 @@ export type NormalizedQuote = {
   updatedAt: string;
 };
 
-/** Normalises /api/markets/ into a flat list of live quotes, or [] when unavailable. */
+/**
+ * Normalises /api/markets/ into a flat list of quotes, or [] when unavailable.
+ * The development preview feed (PREVIEW_PRICE_FEED=1) is accepted here because
+ * it is explicitly labelled in the UI ("sample prices") and never counted as a
+ * live price.
+ */
 export async function fetchQuotes(): Promise<NormalizedQuote[]> {
   try {
     const res = await fetch("/api/markets/", { cache: "no-store" });
     if (!res.ok) return [];
     const payload = await res.json();
-    if (payload.live !== true || !payload.data) return [];
+    if ((payload.live !== true && payload.preview !== true) || !payload.data) return [];
     return Object.entries(payload.data as Record<string, Record<string, unknown>>)
       .map(([symbol, record]) => ({
         symbol,

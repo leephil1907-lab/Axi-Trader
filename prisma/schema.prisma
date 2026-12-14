@@ -24,6 +24,17 @@ model User {
   role        String   @default("user")
   status      String   @default("active")
   kycStatus   String   @default("not_started")
+  // Onboarding: profile (step 3) and KYC (step 4) can be deferred — the account
+  // is usable the moment step 2 is done, and funding stays locked until verified.
+  onboardingStatus String @default("profile_pending")
+  onboardingStep   Int    @default(3)
+  // Login security. mfaEnabled is only true once a method is *confirmed*.
+  mfaEnabled       Boolean @default(false)
+  mfaEnforcedAt    DateTime?
+  failedLoginCount Int     @default(0)
+  lockedUntil      DateTime?
+  emailVerifiedAt  DateTime?
+  marketingOptIn   Boolean @default(false)
   balance     Float    @default(0)
   equity      Float    @default(0)
   margin      Float    @default(0)
@@ -46,6 +57,12 @@ model User {
   sessions     Session[]
   watchlist    WatchlistItem[]
   oauthAccounts OAuthAccount[]
+  mfaMethods   MfaMethod[]
+  mfaRecoveryCodes MfaRecoveryCode[]
+  trustedDevices TrustedDevice[]
+  profile      UserProfile?
+  legalAcceptances LegalAcceptance[]
+  opsChallenges OpsChallenge[]
 }
 
 model PasswordResetToken {
@@ -327,4 +344,119 @@ model OAuthAccount {
 
   @@unique([provider, providerAccountId])
   @@index([userId])
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sign-up / sign-in security                                                 */
+/* -------------------------------------------------------------------------- */
+
+/// One issued email/SMS one-time passcode. Only a hash is stored. Used for the
+/// sign-up MFA step, resends at login, and step-up checks on sensitive actions.
+model OpsChallenge {
+  id         String    @id @default(cuid())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    String    // signup_mfa | login_mfa | step_up | verify_email
+  channel    String    // email | sms
+  destination String   // masked in every response
+  codeHash   String
+  // Only populated when AUTH_PREVIEW_CODES=1 outside production, so an automated
+  // preview test can read the delivered code without an email provider. In any
+  // real deployment this column stays NULL and the code exists only as a hash.
+  codeCipher String?
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  resendCount Int      @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+/// A confirmed second factor. TOTP secrets are encrypted at rest (AES-256-GCM);
+/// SMS factors carry only a destination number.
+model MfaMethod {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String    // totp | sms
+  label       String    @default("")
+  destination String?   // E.164 for SMS
+  secretCipher String?  // encrypted TOTP secret
+  confirmedAt DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Single-use backup codes for an authenticator user. Stored hashed.
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, usedAt])
+}
+
+/// "Remember this device": a cookie holds a random token, the row holds its
+/// hash. Revocable individually (device list) and wiped by password changes.
+model TrustedDevice {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  label      String?
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+}
+
+/// Step 3: profile & suitability. Separate from User so the compliance record
+/// is explicit and versioned by updatedAt.
+model UserProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateOfBirth     DateTime?
+  nationality     String?
+  addressLine1    String?
+  addressLine2    String?
+  city            String?
+  postcode        String?
+  employmentStatus String?
+  sourceOfFunds   String?
+  annualIncome    String?
+  tradingExperience String?
+  knowledgeScore  Int?
+  accountType     String   @default("standard")
+  platform        String   @default("mt5")
+  baseCurrency    String   @default("USD")
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+/// Explicit, timestamped record of the documents a user accepted and which
+/// version — a checkbox alone is not proof of consent.
+model LegalAcceptance {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document  String   // terms | privacy | risk | marketing
+  version   String
+  ipAddress String?
+  userAgent String?
+  acceptedAt DateTime @default(now())
+
+  @@index([userId, document])
 }

@@ -11,13 +11,34 @@ export const dynamic = "force-dynamic";
 
 async function auth(req: NextRequest) {
   const user = await getAccountUser(req);
-  return user ? { userId: user.id, role: user.role } : null;
+  return user ? { userId: user.id, role: user.role, kycStatus: user.kycStatus } : null;
 }
 
 export async function POST(req: NextRequest) {
   try {
     const decoded = await auth(req);
     if (!decoded) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    // Funding is a regulated activity: money may only move for an identity that
+    // has been verified. This is enforced here rather than in the UI, because a
+    // disabled button is not a control. The account can still browse, trade on
+    // demo state and complete verification; it simply cannot deposit or withdraw.
+    if (decoded.kycStatus !== "verified") {
+      await writeAuditLog({
+        actorUserId: decoded.userId, action: "funding.blocked_unverified", resource: "transaction",
+        outcome: "denied", ipAddress: (req.headers.get("x-forwarded-for") || "").split(",")[0]?.trim() || "unknown",
+        userAgent: req.headers.get("user-agent"), metadata: { kycStatus: decoded.kycStatus },
+      });
+      return NextResponse.json(
+        {
+          error: "Verify your identity before funding your account. Approval usually takes minutes, and never more than two business days.",
+          code: "KYC_REQUIRED",
+          kycStatus: decoded.kycStatus,
+          verifyUrl: "/verify/",
+        },
+        { status: 403 },
+      );
+    }
+
     const rl = await rateLimit("user-transactions", decoded.userId, 20, 60 * 60_000);
     if (!rl.allowed) return NextResponse.json({ error: "Too many funding requests. Try again later." }, { status: 429, headers: { "Retry-After": String(Math.max(1, Math.ceil((rl.resetAt.getTime() - Date.now()) / 1000))) } });
 

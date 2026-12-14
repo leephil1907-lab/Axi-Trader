@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { telegramConfigured } from "@/lib/alerts";
 import { executionConfigured } from "@/lib/broker";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 /**
  * Live integration health, checked against each provider rather than inferred
  * from the presence of an environment variable.
@@ -105,12 +107,12 @@ export async function GET(req: NextRequest) {
   const bankMethods = await prisma.fundingMethod.findMany({ where: { type: "bank" }, select: { key: true, enabled: true, bankAccount: true, payeeAccount: true } });
 
   const receiving = [
-    ...cryptoMethods.map((m) => ({
+    ...cryptoMethods.map((m: Row) => ({
       key: m.key, name: m.name, kind: "crypto" as const, enabled: m.enabled, network: m.network,
       configured: Boolean(m.walletAddress && m.walletAddress.trim()),
       detail: m.walletAddress && m.walletAddress.trim() ? "Address stored" : "No address — deposits refused for this method",
     })),
-    ...bankMethods.map((m) => ({
+    ...bankMethods.map((m: Row) => ({
       key: m.key, name: m.key, kind: "bank" as const, enabled: m.enabled, network: null,
       configured: Boolean((m.bankAccount || m.payeeAccount || "").trim()),
       detail: (m.bankAccount || m.payeeAccount || "").trim() ? "Account stored" : "No account — deposits refused for this method",

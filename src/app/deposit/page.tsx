@@ -53,6 +53,7 @@ export default function DepositPage() {
   const [promoCode, setPromoCode] = useState("");
   const [promotions, setPromotions] = useState<Array<Record<string, unknown>>>([]);
   const [error, setError] = useState("");
+  const [kycBlocked, setKycBlocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -176,6 +177,14 @@ export default function DepositPage() {
     return () => { cancelled = true; window.clearInterval(timer); };
   }, [isRequestBased, method, issued, step]);
 
+  const verifyBanner = kycBlocked ? (
+    <div role="alert" className="mb-5 rounded-[5px] border border-[#f0dfb5] bg-[#fff9ed] px-4 py-3.5 text-[13px] leading-6 text-[#8a5b10]">
+      <p className="font-bold">Verify your identity to fund your account.</p>
+      <p className="mt-1">Deposits and withdrawals are locked until your identity is approved. Electronic checks usually finish in minutes; manual review is targeted within 1–2 business days.</p>
+      <Link href="/verify/" className="mt-2 inline-flex items-center gap-1.5 rounded-[3px] bg-[#131315] px-4 py-2 text-[11px] font-extrabold uppercase tracking-[.1em] text-white">Verify identity</Link>
+    </div>
+  ) : null;
+
   const submit = async () => {
     setError("");
     if (!method) return setError("Select a payment method.");
@@ -201,6 +210,11 @@ export default function DepositPage() {
         }),
       });
       const data = await res.json();
+      if (res.status === 403 && data.code === "KYC_REQUIRED") {
+        // Surface the compliance gate as an action, not a generic failure.
+        setKycBlocked(true);
+        throw new Error(data.error || "Verify your identity before funding your account.");
+      }
       if (!res.ok) throw new Error(data.error || "Deposit request failed");
       if (data.url) { window.location.assign(data.url); return; }
       setDone(true);
@@ -492,6 +506,7 @@ export default function DepositPage() {
                 )}
 
                 {error && <p className="mt-4 text-sm font-semibold text-red-600">{error}</p>}
+                {verifyBanner}
 
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setStep(3)} className="rounded-xl border px-5 py-3 font-bold">Back</button>
@@ -527,7 +542,7 @@ export default function DepositPage() {
             <p className="mt-2 text-xs leading-5 text-[#6d6963]">
               If a transfer is delayed, keep the transaction hash or provider reference — support will ask for it.
             </p>
-            <Link href="/help/" className="mt-3 inline-flex text-xs font-bold text-[#e4002e]">Contact support</Link>
+            <Link href="/helpcenter/" className="mt-3 inline-flex text-xs font-bold text-[#e4002e]">Browse the help centre</Link>
           </section>
         </aside>
       </main>

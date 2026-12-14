@@ -7,6 +7,8 @@ import { writeAuditLog } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { sendPasswordChangedEmail } from "@/lib/email";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 /**
  * Account security for the signed-in client.
  *
@@ -31,14 +33,16 @@ export async function GET(req: NextRequest) {
   const currentToken = req.cookies.get(SESSION_COOKIE)?.value || "";
   const currentHash = currentToken ? hashToken(currentToken) : "";
 
-  const [sessions, google, user] = await Promise.all([
+  const [sessions, google, user, mfaMethods, devices] = await Promise.all([
     prisma.session.findMany({
       where: { userId: account.id, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
       select: { id: true, tokenHash: true, userAgent: true, ipAddress: true, createdAt: true, expiresAt: true },
     }),
     prisma.oAuthAccount.findMany({ where: { userId: account.id }, select: { provider: true, email: true, emailVerified: true, createdAt: true } }),
-    prisma.user.findUnique({ where: { id: account.id }, select: { password: true, lastLogin: true, kycStatus: true } }),
+    prisma.user.findUnique({ where: { id: account.id }, select: { password: true, lastLogin: true, kycStatus: true, mfaEnabled: true } }),
+    prisma.mfaMethod.findMany({ where: { userId: account.id }, orderBy: { createdAt: "asc" }, select: { id: true, type: true, label: true, destination: true, confirmedAt: true, lastUsedAt: true, createdAt: true } }),
+    prisma.trustedDevice.findMany({ where: { userId: account.id, revokedAt: null, expiresAt: { gt: new Date() } }, orderBy: { lastSeenAt: "desc" }, select: { id: true, label: true, userAgent: true, ipAddress: true, lastSeenAt: true, expiresAt: true } }),
   ]);
 
   return NextResponse.json({
@@ -46,7 +50,32 @@ export async function GET(req: NextRequest) {
     lastLogin: user?.lastLogin ?? null,
     kycStatus: user?.kycStatus ?? "not_started",
     linkedProviders: google,
-    sessions: sessions.map((row) => ({
+    // A second factor is only listed once confirmed; unconfirmed enrolments never
+    // count as protection.
+    mfa: {
+      enabled: Boolean(user?.mfaEnabled),
+      methods: mfaMethods
+        .filter((method: Row) => method.confirmedAt)
+        .map((method: Row) => ({
+          id: method.id,
+          type: method.type,
+          label: method.label,
+          destination: method.destination,
+          lastUsedAt: method.lastUsedAt,
+          createdAt: method.createdAt,
+        })),
+    },
+    // "Remember this device" grants are surfaced individually so they can be
+    // revoked without changing the password.
+    trustedDevices: devices.map((row: Row) => ({
+      id: row.id,
+      label: row.label,
+      userAgent: row.userAgent,
+      ipAddress: row.ipAddress,
+      lastSeenAt: row.lastSeenAt,
+      expiresAt: row.expiresAt,
+    })),
+    sessions: sessions.map((row: Row) => ({
       id: row.id,
       fingerprint: fingerprint(row.tokenHash),
       userAgent: row.userAgent,
@@ -100,6 +129,9 @@ export async function PATCH(req: NextRequest) {
     // Every other session dies with the old password.
     prisma.session.deleteMany({ where: { userId: user.id, ...(currentToken ? { tokenHash: { not: hashToken(currentToken) } } : {}) } }),
     prisma.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } }),
+    // Remembered devices are tied to the old credential; a password change
+    // invalidates them too, so a stolen device token cannot outlive the reset.
+    prisma.trustedDevice.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
   ]);
 
   await writeAuditLog({ actorUserId: user.id, action: "security.password_change", resource: "user", resourceId: user.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), requestId: req.headers.get("x-request-id") });
@@ -124,6 +156,20 @@ export async function POST(req: NextRequest) {
     const result = await prisma.session.deleteMany({ where: { userId: account.id, tokenHash: { not: currentHash } } });
     await writeAuditLog({ actorUserId: account.id, action: "security.sessions_revoked", resource: "session", resourceId: account.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), metadata: { revoked: result.count } });
     return NextResponse.json({ ok: true, revoked: result.count });
+  }
+
+  if (body.action === "revoke_device" && typeof body.deviceId === "string") {
+    const device = await prisma.trustedDevice.findFirst({ where: { id: body.deviceId, userId: account.id } });
+    if (!device) return NextResponse.json({ error: "Device not found" }, { status: 404 });
+    await prisma.trustedDevice.update({ where: { id: device.id }, data: { revokedAt: new Date() } });
+    await writeAuditLog({ actorUserId: account.id, action: "security.device_revoked", resource: "trusted_device", resourceId: device.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent") });
+    return NextResponse.json({ ok: true, message: "That device will need a verification code the next time it signs in." });
+  }
+
+  if (body.action === "revoke_all_devices") {
+    const result = await prisma.trustedDevice.updateMany({ where: { userId: account.id, revokedAt: null }, data: { revokedAt: new Date() } });
+    await writeAuditLog({ actorUserId: account.id, action: "security.devices_revoked", resource: "trusted_device", resourceId: account.id, outcome: "success", ipAddress: ip, userAgent: req.headers.get("user-agent"), metadata: { revoked: result.count } });
+    return NextResponse.json({ ok: true, revoked: result.count, message: "All remembered devices were forgotten. Each will need a code next time." });
   }
 
   if (body.action === "revoke" && typeof body.sessionId === "string") {

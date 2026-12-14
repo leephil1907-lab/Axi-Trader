@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, RefreshCw, Search, Star, TrendingDown, TrendingUp } from "lucide-react";
 import AssetIcon from "@/components/AssetIcon";
@@ -29,18 +29,32 @@ function fmt(price: number) {
 }
 
 function MarketsInner() {
-  const params = useSearchParams();
-  const { quotes, live, loading, error, source, updatedAt, refresh } = useLiveMarkets(10_000);
+  // Read ?category= from location.search instead of useSearchParams(): that hook
+  // forces the whole page into a Suspense boundary and, in a standalone build,
+  // the server sends an empty body for it (no HTML at all before JS loads).
+  const initialCategory = useMemo<"all" | MarketCategory>(() => {
+    if (typeof window === "undefined") return "all";
+    const value = new URLSearchParams(window.location.search).get("category");
+    return value && FILTERS.some((f) => f.id === value) ? (value as MarketCategory) : "all";
+  }, []);
+  const { quotes, live, loading, error, source, updatedAt, refresh, preview } = useLiveMarkets(10_000);
+  const priced = live || preview;
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | MarketCategory>("all");
+  const [filter, setFilter] = useState<"all" | MarketCategory>(initialCategory);
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [signedIn, setSignedIn] = useState(false);
   const [watchError, setWatchError] = useState("");
 
+  // Keep ?category= authoritative when the reader follows a link that changes it.
   useEffect(() => {
-    const requested = params.get("category");
-    if (requested && requested in CATEGORY_LABELS) setFilter(requested as MarketCategory);
-  }, [params]);
+    const apply = () => {
+      const value = new URLSearchParams(window.location.search).get("category");
+      setFilter(value && FILTERS.some((f) => f.id === value) ? (value as MarketCategory) : "all");
+    };
+    apply();
+    window.addEventListener("popstate", apply);
+    return () => window.removeEventListener("popstate", apply);
+  }, []);
 
   useEffect(() => {
     // Watchlist is account-level when signed in; anonymous visitors can still browse.
@@ -118,7 +132,7 @@ function MarketsInner() {
                     filter === item.id ? "border-[#e4002e] bg-[#e4002e] text-white" : disabled ? "border-[#eef0f1] text-[#b4b6b6]" : "border-[#c4c8cc] text-[#242528] hover:border-[#131315]"
                   }`}
                 >
-                  {item.label} {live && <span className="ml-1 opacity-60">{count}</span>}
+                  {item.label} {priced && <span className="ml-1 opacity-60">{count}</span>}
                 </button>
               );
             })}
@@ -139,6 +153,11 @@ function MarketsInner() {
                 <>
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0f9d58]" />
                   {source || "Live provider"} · updated {updatedAt ? new Date(updatedAt).toLocaleTimeString() : "—"}
+                </>
+              ) : preview ? (
+                <>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#b97b12]" />
+                  Development preview · sample prices (not live market data)
                 </>
               ) : loading ? "Connecting to the market data provider…" : "Provider unavailable"}
             </p>
@@ -163,7 +182,7 @@ function MarketsInner() {
             <span />
           </div>
 
-          {!live && !loading && (
+          {!live && !preview && !loading && (
             <div className="px-6 py-14 text-center">
               <h2 className="text-[17px] font-extrabold">Live market data is unavailable</h2>
               <p className="mx-auto mt-2 max-w-md text-[13px] text-[#54595e]">{error || "The market data provider did not respond."}</p>
@@ -203,7 +222,7 @@ function MarketsInner() {
             );
           })}
 
-          {live && rows.length === 0 && (
+          {priced && rows.length === 0 && (
             <div className="px-6 py-14 text-center text-[13px] text-[#54595e]">No instruments match that search in this asset class.</div>
           )}
         </div>
@@ -217,9 +236,5 @@ function MarketsInner() {
 }
 
 export default function MarketsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-white" />}>
-      <MarketsInner />
-    </Suspense>
-  );
+  return <MarketsInner />;
 }

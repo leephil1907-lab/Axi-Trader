@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAccountUser } from "@/lib/session-user";
 
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export const dynamic = "force-dynamic";
 
 const SYMBOL_PATTERN = /^[A-Z0-9._-]{2,20}$/;
@@ -17,7 +19,7 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: "asc" },
     select: { symbol: true, createdAt: true },
   });
-  return NextResponse.json({ symbols: items.map((item) => item.symbol), stored: "database" });
+  return NextResponse.json({ symbols: items.map((item: Row) => item.symbol), stored: "database" });
 }
 
 export async function POST(req: NextRequest) {
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
     update: {},
   });
   const items = await prisma.watchlistItem.findMany({ where: { userId: account.id }, orderBy: { createdAt: "asc" }, select: { symbol: true } });
-  return NextResponse.json({ symbols: items.map((item) => item.symbol) }, { status: 201 });
+  return NextResponse.json({ symbols: items.map((item: Row) => item.symbol) }, { status: 201 });
 }
 
 export async function DELETE(req: NextRequest) {
@@ -51,5 +53,5 @@ export async function DELETE(req: NextRequest) {
 
   await prisma.watchlistItem.deleteMany({ where: { userId: account.id, symbol } });
   const items = await prisma.watchlistItem.findMany({ where: { userId: account.id }, orderBy: { createdAt: "asc" }, select: { symbol: true } });
-  return NextResponse.json({ symbols: items.map((item) => item.symbol) });
+  return NextResponse.json({ symbols: items.map((item: Row) => item.symbol) });
 }

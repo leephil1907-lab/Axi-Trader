@@ -128,3 +128,23 @@
 @media (max-width: 640px) {
   .container-axi { width: min(100% - 28px, 1280px); }
 }
+
+/* Honour the OS "reduce motion" setting: the marquee ticker, hover lifts and
+   framer-motion transitions all become instantaneous. Content is unchanged. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keyboard focus must always be visible. The reference design is light-on-white
+   in places, so focus uses the brand red with an offset ring rather than the
+   browser default (which disappears against the red CTA bands). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--axi-500);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

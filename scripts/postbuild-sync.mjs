@@ -7,6 +7,11 @@ import fs from "node:fs";
 for (const [from, to] of [
   ["public", ".next/standalone/public"],
   [".next/static", ".next/standalone/.next/static"],
+  // src/lib/prisma.ts falls back to scripts/dev-pg-prisma.mjs with a path
+  // relative to src/lib. In the standalone bundle that file is not traced, so a
+  // preview build that cannot download Prisma engines would boot without a data
+  // layer. Copy the scripts directory alongside the server output.
+  ["scripts", ".next/standalone/scripts"],
 ]) {
   try {
     fs.rmSync(to, { recursive: true, force: true });
@@ -14,6 +19,19 @@ for (const [from, to] of [
     console.log(`standalone asset synced: ${from} -> ${to}`);
   } catch (e) {
     console.warn(`postbuild sync skipped for ${from}: ${e.message}`);
+  }
+}
+// Local preview parity: the standalone server resolves env files from its own
+// directory, so a preview run would otherwise lose DB/JWT settings. Only files
+// that are already git-ignored are copied; nothing is created.
+for (const file of [".env", ".env.local"]) {
+  try {
+    if (fs.existsSync(file)) {
+      fs.copyFileSync(file, `.next/standalone/${file}`);
+      console.log(`standalone env synced: ${file}`);
+    }
+  } catch (e) {
+    console.warn(`standalone env sync skipped for ${file}: ${e.message}`);
   }
 }
 console.log("standalone assets synced");

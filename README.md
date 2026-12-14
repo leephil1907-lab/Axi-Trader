@@ -162,3 +162,51 @@ above, run migrations against the production database, then start it.
 Migrations are ordered so that `migrate deploy` works on an empty database —
 there is no `db push` step that could create a schema the history does not know
 about.
+
+---
+
+## Visual tour of every screen
+
+`/tour/` is a chaptered map of the whole product — discover → decide → learn →
+support → sign up → client workspace → operator console. Every card is a real
+link and each one is status-checked against the running deployment when the page
+loads (`/api/preview/route-status/`), so a broken screen shows up there instead
+of hiding.
+
+You can reach it from the footer link **Visual tour (all screens)**.
+
+## Development preview environment
+
+Some sandboxes cannot reach `binaries.prisma.sh`, `query1.finance.yahoo.com` or
+Google Fonts. The repo stays fully functional there:
+
+| Missing network capability | What the app does instead |
+| --- | --- |
+| Prisma engine download (`prisma generate`) | `postinstall` falls back to `scripts/prisma-engine-fallback.mjs`, which writes an offline client shim; `src/lib/prisma.ts` then uses the pg-backed data layer in `scripts/dev-pg-prisma.mjs` (same API surface: queries, nested includes, `$transaction`, `$queryRaw`). A normal install uses real Prisma — the fallback never runs. |
+| Google Fonts at build time | `src/app/layout.tsx` no longer imports `next/font/google`. The brand face is self-hosted from `public/fonts/AxiSansVF.woff2`. |
+| Market data host unreachable | `PREVIEW_PRICE_FEED=1` (dev only) serves a deterministic sample feed that is **always** labelled "PREVIEW SAMPLE FEED" / "sample prices" and never reported as live. Unset it and the API fails closed with a 503 as before. |
+| Empty database | `npm run preview:db` starts a local PostgreSQL, applies `prisma/migrations`, and seeds labelled demo data; `npm run preview:seed` only reseeds. |
+
+```bash
+npm run preview:db      # database + demo client/operator accounts
+npm run dev             # http://localhost:3000 (or use the live preview)
+npm run test:journey    # 55-step client + operator flow over real HTTP
+```
+
+Preview credentials created by the seed (local only — the script refuses to run
+with `NODE_ENV=production` or a non-local app URL):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Client | `client@preview.local` | `Preview123!` |
+| Operator | `operator@preview.local` | `Preview123!` |
+| Journey test | `journey@preview.local` | `Preview123!` |
+
+## Tests
+
+```bash
+npm test                            # 45 static/contract checks
+npm run build                       # production build (verified with the offline fallback too)
+npm run smoke                       # 29 HTTP security/contract checks against a running server
+npm run test:journey                # full product journey, once the preview is seeded
+```
