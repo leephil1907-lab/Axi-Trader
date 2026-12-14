@@ -228,15 +228,15 @@ export default function DepositPage() {
   // ---------------------------------------------------------------- done view
   if (done) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#f7f5f1] p-5">
-        <div className="w-full max-w-md rounded-3xl border border-[#e5e1da] bg-white p-8 text-center shadow-sm">
+      <div className="grid min-h-screen place-items-center bg-[#f4f5f6] p-5">
+        <div className="w-full max-w-md rounded-[6px] border border-[#eef0f1] bg-white p-8 text-center shadow-sm">
           <Check className="mx-auto h-16 w-16 text-[#16884a]" />
           <h1 className="mt-4 text-2xl font-black">Funding request recorded</h1>
           <p className="mt-2 text-sm text-[#6d6963]">
             It is <strong>pending</strong>. Your balance has not changed and will not change until the payment is
             verified and reviewed.
           </p>
-          <Link href="/dashboard/" className="mt-6 inline-flex rounded-xl bg-[#131315] px-5 py-3 font-bold text-white">
+          <Link href="/dashboard/" className="mt-6 inline-flex rounded-[3px] bg-[#131315] px-5 py-3 font-bold text-white">
             Back to dashboard
           </Link>
         </div>
@@ -245,8 +245,8 @@ export default function DepositPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f5f1] text-[#131315]">
-      <header className="sticky top-0 z-50 border-b border-[#e5e1da] bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[#f4f5f6] text-[#131315]">
+      <header className="sticky top-0 z-50 border-b border-[#eef0f1] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
           <Link href="/dashboard/" className="rounded-lg p-2 hover:bg-[#f3f0eb]" aria-label="Back to dashboard"><ArrowLeft size={19} /></Link>
           <div>
@@ -258,7 +258,7 @@ export default function DepositPage() {
       </header>
 
       <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 lg:grid-cols-[1fr_340px]">
-        <section className="overflow-hidden rounded-3xl border border-[#e5e1da] bg-white shadow-sm">
+        <section className="overflow-hidden rounded-[6px] border border-[#eef0f1] bg-white shadow-sm">
           <div className="px-6 pt-6">
             <div className="flex items-center justify-between">
               <div>
@@ -278,13 +278,13 @@ export default function DepositPage() {
               <div>
                 <label className="text-xs font-bold uppercase text-[#817b74]">Country / Region</label>
                 <div className="relative mt-2">
-                  <button type="button" onClick={() => setCountryOpen(!countryOpen)} className="flex w-full items-center gap-3 rounded-xl border border-[#dcd7d0] bg-white px-4 py-3.5 text-left">
+                  <button type="button" onClick={() => setCountryOpen(!countryOpen)} className="flex w-full items-center gap-3 rounded-[3px] border border-[#dcd7d0] bg-white px-4 py-3.5 text-left">
                     <Globe2 size={18} className="text-[#817b74]" />
                     <span className="flex-1 font-semibold">{countryName(country)} <span className="text-xs text-[#817b74]">({country})</span></span>
                     <ChevronDown size={18} className={`transition ${countryOpen ? "rotate-180" : ""}`} />
                   </button>
                   {countryOpen && (
-                    <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-2xl border border-[#e5e1da] bg-white shadow-xl">
+                    <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-[5px] border border-[#eef0f1] bg-white shadow-xl">
                       <div className="border-b border-[#eef0f1] p-3">
                         <input autoFocus value={countrySearch} onChange={(e) => setCountrySearch(e.target.value)} placeholder="Search country or region" className="w-full rounded-lg border border-[#dcd7d0] px-3 py-2.5 outline-none focus:border-[#e4002e]" />
                       </div>
@@ -300,7 +300,7 @@ export default function DepositPage() {
                   )}
                 </div>
                 <p className="mt-2 text-xs text-[#817b74]">Methods are filtered by your region and the payment configuration enabled for it.</p>
-                <button disabled={loading} onClick={() => setStep(2)} className="mt-5 w-full rounded-xl bg-[#131315] py-3.5 font-bold text-white disabled:opacity-50">
+                <button disabled={loading} onClick={() => setStep(2)} className="mt-5 w-full rounded-[3px] bg-[#131315] py-3.5 font-bold text-white disabled:opacity-50">
                   Continue <ArrowRight size={16} className="inline" />
                 </button>
               </div>
@@ -313,16 +313,16 @@ export default function DepositPage() {
                 {loading ? (
                   <p className="py-8 text-sm text-[#817b74]"><Loader2 className="inline animate-spin" size={16} /> Loading available methods…</p>
                 ) : methods.length === 0 ? (
-                  <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+                  <div className="mt-3 rounded-[5px] border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
                     <AlertTriangle className="mr-2 inline" size={17} />
                     No funding method is enabled for {countryName(country)}/{currency}. An operator configures these in Admin → Funding methods.
                   </div>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {methods.map((candidate) => (
-                      <button type="button" key={candidate.id} onClick={() => { setMethod(candidate); setDetailRequest(null); setRequestMessage(""); }} className={`w-full rounded-2xl border p-4 text-left transition ${method?.id === candidate.id ? "border-[#e4002e] bg-[#fff4f5] ring-1 ring-[#e4002e]" : "border-[#e5e1da] hover:border-[#bdb6ad]"}`}>
+                      <button type="button" key={candidate.id} onClick={() => { setMethod(candidate); setDetailRequest(null); setRequestMessage(""); }} className={`w-full rounded-[5px] border p-4 text-left transition ${method?.id === candidate.id ? "border-[#e4002e] bg-[#fff4f5] ring-1 ring-[#e4002e]" : "border-[#eef0f1] hover:border-[#c4c8cc]"}`}>
                         <div className="flex items-center gap-4">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f7f5f1]"><BrandMark method={candidate} size={34} /></div>
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-[#f4f5f6]"><BrandMark method={candidate} size={34} /></div>
                           <div className="flex-1">
                             <b>{candidate.name}</b>
                             <p className="text-[11px] text-[#817b74]">
@@ -330,15 +330,15 @@ export default function DepositPage() {
                               {candidate.type === "crypto" && candidate.asset ? ` · ${candidate.asset}${candidate.network ? ` (${candidate.network})` : ""}` : ""}
                             </p>
                           </div>
-                          <div className={`h-4 w-4 rounded-full border-2 ${method?.id === candidate.id ? "border-[#e4002e] bg-[#e4002e]" : "border-[#bdb6ad]"}`} />
+                          <div className={`h-4 w-4 rounded-full border-2 ${method?.id === candidate.id ? "border-[#e4002e] bg-[#e4002e]" : "border-[#c4c8cc]"}`} />
                         </div>
                       </button>
                     ))}
                   </div>
                 )}
                 <div className="mt-5 flex gap-2">
-                  <button onClick={() => setStep(1)} className="rounded-xl border px-5 py-3 font-bold">Back</button>
-                  <button disabled={!method} onClick={() => setStep(3)} className="flex-1 rounded-xl bg-[#131315] py-3 font-bold text-white disabled:opacity-50">Continue</button>
+                  <button onClick={() => setStep(1)} className="rounded-[3px] border px-5 py-3 font-bold">Back</button>
+                  <button disabled={!method} onClick={() => setStep(3)} className="flex-1 rounded-[3px] bg-[#131315] py-3 font-bold text-white disabled:opacity-50">Continue</button>
                 </div>
               </div>
             )}
@@ -347,9 +347,9 @@ export default function DepositPage() {
             {step === 3 && (
               <div>
                 <label className="text-xs font-bold uppercase text-[#817b74]">Amount</label>
-                <div className="mt-2 flex overflow-hidden rounded-xl border border-[#dcd7d0]">
+                <div className="mt-2 flex overflow-hidden rounded-[3px] border border-[#dcd7d0]">
                   <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="flex-1 px-4 py-4 text-lg font-bold outline-none" />
-                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="border-l border-[#dcd7d0] bg-[#f7f5f1] px-4 font-bold">
+                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="border-l border-[#dcd7d0] bg-[#f4f5f6] px-4 font-bold">
                     <option>USD</option><option>EUR</option><option>GBP</option>
                   </select>
                 </div>
@@ -357,15 +357,15 @@ export default function DepositPage() {
                   <p className="mt-2 text-xs text-[#817b74]">Limits: {method.minAmount ?? "no minimum"} – {method.maxAmount ?? "no maximum"} {currency}</p>
                 )}
                 {promo && bonus > 0 && (
-                  <div className="mt-5 rounded-2xl border border-[#f0dfb5] bg-[#fff9ed] p-4">
+                  <div className="mt-5 rounded-[5px] border border-[#f0dfb5] bg-[#fff9ed] p-4">
                     <div className="flex gap-2"><Gift size={17} className="text-[#e4002e]" /><div><b className="text-sm">{promo.name}</b><p className="text-xs text-[#6d6963]">{promo.bonusPercent}% bonus · minimum {promo.minDeposit} {currency}</p></div></div>
                     <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Promo code" className="mt-3 w-full rounded-lg border px-3 py-2.5" />
                     <p className="mt-2 text-xs font-bold text-[#16884a]">Estimated bonus: +{bonus.toFixed(2)} {currency}</p>
                   </div>
                 )}
                 <div className="mt-5 flex gap-2">
-                  <button onClick={() => setStep(2)} className="rounded-xl border px-5 py-3 font-bold">Back</button>
-                  <button disabled={!Number.isFinite(value) || value <= 0} onClick={() => setStep(4)} className="flex-1 rounded-xl bg-[#131315] py-3 font-bold text-white disabled:opacity-50">Review</button>
+                  <button onClick={() => setStep(2)} className="rounded-[3px] border px-5 py-3 font-bold">Back</button>
+                  <button disabled={!Number.isFinite(value) || value <= 0} onClick={() => setStep(4)} className="flex-1 rounded-[3px] bg-[#131315] py-3 font-bold text-white disabled:opacity-50">Review</button>
                 </div>
               </div>
             )}
@@ -374,7 +374,7 @@ export default function DepositPage() {
             {step === 4 && method && (
               <div>
                 <p className="text-xs font-bold uppercase text-[#817b74]">Review &amp; pay</p>
-                <div className="mt-3 divide-y rounded-2xl border">
+                <div className="mt-3 divide-y rounded-[5px] border">
                   <div className="flex justify-between p-4"><span className="text-sm text-[#817b74]">Region</span><b>{countryName(country)}</b></div>
                   <div className="flex justify-between p-4"><span className="text-sm text-[#817b74]">Method</span><div className="flex items-center gap-2"><BrandMark method={method} size={22} /><b>{method.name}</b></div></div>
                   <div className="flex justify-between p-4"><span className="text-sm text-[#817b74]">Deposit</span><b>{value.toFixed(2)} {currency}</b></div>
@@ -383,7 +383,7 @@ export default function DepositPage() {
 
                 {/* ---- card ---- */}
                 {method.type === "card" && (
-                  <div className="mt-4 rounded-2xl bg-[#f7f5f1] p-4 text-sm">
+                  <div className="mt-4 rounded-[5px] bg-[#f4f5f6] p-4 text-sm">
                     You will be redirected to the payment provider&apos;s secure checkout. The provider confirms the
                     payment server-side; your balance is credited only after review.
                   </div>
@@ -391,7 +391,7 @@ export default function DepositPage() {
 
                 {/* ---- crypto: address + declaration ---- */}
                 {isCrypto && (
-                  <div className="mt-4 rounded-2xl bg-[#f7f5f1] p-4">
+                  <div className="mt-4 rounded-[5px] bg-[#f4f5f6] p-4">
                     {!method.walletAddress && (
                       <p className="rounded-lg border border-[#efc5c8] bg-[#fff5f5] p-3 text-[12px] leading-5 text-[#9f1722]">
                         <b>No receiving address is configured for this network.</b> Do not send funds to any address you
@@ -401,7 +401,7 @@ export default function DepositPage() {
                     {method.walletAddress ? (
                       <>
                         <div className="flex gap-4">
-                          <div className="h-fit rounded-xl border bg-white p-2.5"><QRCodeSVG value={method.walletAddress} size={124} level="M" /></div>
+                          <div className="h-fit rounded-[3px] border bg-white p-2.5"><QRCodeSVG value={method.walletAddress} size={124} level="M" /></div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2"><BrandMark method={method} size={26} /><b className="text-sm">{method.asset || "Crypto"}{method.network ? ` · ${method.network}` : ""}</b></div>
                             <p className="mt-1 text-xs text-[#6d6963]">Send only {method.asset || "the same asset"} on {method.network || "the configured network"}. Sending another asset on another network is unrecoverable.</p>
@@ -413,13 +413,13 @@ export default function DepositPage() {
                         </div>
                       </>
                     ) : (
-                      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                      <div className="rounded-[3px] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                         <AlertTriangle className="mr-1 inline" size={15} />
                         This crypto method has no receiving address configured. Do not send funds — an operator must set the address first.
                       </div>
                     )}
 
-                    <div className="mt-4 space-y-3 border-t border-[#e5e1da] pt-4">
+                    <div className="mt-4 space-y-3 border-t border-[#eef0f1] pt-4">
                       <div>
                         <label htmlFor="txHash" className="text-[11px] font-bold uppercase text-[#817b74]">Transaction hash (optional now, required to verify)</label>
                         <input id="txHash" value={txHash} onChange={(e) => setTxHash(e.target.value.trim())} placeholder="0x… or the network transaction id" className="mt-1.5 w-full rounded-lg border border-[#dcd7d0] px-3 py-2.5 font-mono text-xs outline-none focus:border-[#e4002e]" />
@@ -436,7 +436,7 @@ export default function DepositPage() {
 
                 {/* ---- instant transfer: details on request ---- */}
                 {isRequestBased && (
-                  <div className="mt-4 rounded-2xl bg-[#f7f5f1] p-4">
+                  <div className="mt-4 rounded-[5px] bg-[#f4f5f6] p-4">
                     <div className="flex items-center gap-2"><Wallet size={17} className="text-[#e4002e]" /><b className="text-sm">Receiving details are issued on request</b></div>
                     <p className="mt-1 text-xs text-[#6d6963]">
                       For {method.name} the receiving account is not published. Request it and an operator issues it to
@@ -480,7 +480,7 @@ export default function DepositPage() {
 
                 {/* ---- bank with published details ---- */}
                 {method.type === "bank" && !isRequestBased && (
-                  <div className="mt-4 space-y-1 rounded-2xl bg-[#f7f5f1] p-4 text-xs">
+                  <div className="mt-4 space-y-1 rounded-[5px] bg-[#f4f5f6] p-4 text-xs">
                     {[["Bank", method.bankName], ["Account name", method.bankAccountName], ["Account number", method.bankAccount], ["Routing", method.bankRouting], ["SWIFT / BIC", method.bankSwift]]
                       .filter(([, v]) => v)
                       .map(([label, v]) => (
@@ -495,7 +495,7 @@ export default function DepositPage() {
 
                 {/* ---- other published payee ---- */}
                 {method.type === "other" && method.payeeAccount && (
-                  <div className="mt-4 rounded-2xl bg-[#f7f5f1] p-4">
+                  <div className="mt-4 rounded-[5px] bg-[#f4f5f6] p-4">
                     <div className="flex items-center gap-2"><BrandMark method={method} size={26} /><b className="text-sm">Pay with {method.name}</b></div>
                     <div className="mt-3 flex gap-2">
                       <code className="flex-1 break-all rounded-lg border bg-white p-3 text-xs">{method.payeeAccount}</code>
@@ -509,11 +509,11 @@ export default function DepositPage() {
                 {verifyBanner}
 
                 <div className="mt-5 flex gap-2">
-                  <button onClick={() => setStep(3)} className="rounded-xl border px-5 py-3 font-bold">Back</button>
+                  <button onClick={() => setStep(3)} className="rounded-[3px] border px-5 py-3 font-bold">Back</button>
                   <button
                     disabled={paying || (isRequestBased && !issued)}
                     onClick={() => void submit()}
-                    className="flex-1 rounded-xl bg-[#e4002e] py-3 font-bold text-white disabled:opacity-50"
+                    className="flex-1 rounded-[3px] bg-[#e4002e] py-3 font-bold text-white disabled:opacity-50"
                   >
                     {paying ? <><Loader2 size={16} className="mr-1 inline animate-spin" /> Submitting…</> : method.type === "card" ? "Pay with card" : "Submit funding request"}
                   </button>
@@ -529,7 +529,7 @@ export default function DepositPage() {
 
         {/* Sidebar */}
         <aside className="space-y-4">
-          <section className="rounded-3xl border border-[#e5e1da] bg-white p-5">
+          <section className="rounded-[6px] border border-[#eef0f1] bg-white p-5">
             <h2 className="text-sm font-black">How crediting works</h2>
             <ol className="mt-3 space-y-3 text-xs text-[#6d6963]">
               <li><b className="text-[#131315]">1. Submit.</b> Your request is stored as pending. Balance unchanged.</li>
@@ -537,7 +537,7 @@ export default function DepositPage() {
               <li><b className="text-[#131315]">3. Credit.</b> Balance updates once, with an audit record. Repeat approvals do nothing.</li>
             </ol>
           </section>
-          <section className="rounded-3xl border border-[#e5e1da] bg-white p-5">
+          <section className="rounded-[6px] border border-[#eef0f1] bg-white p-5">
             <h2 className="text-sm font-black">Need help?</h2>
             <p className="mt-2 text-xs leading-5 text-[#6d6963]">
               If a transfer is delayed, keep the transaction hash or provider reference — support will ask for it.

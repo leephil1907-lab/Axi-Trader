@@ -37,9 +37,15 @@ const CHAPTERS: Chapter[] = [
     accent: "#e4002e",
     screens: [
       { path: "/", name: "Home", note: "Hero film, market strip, product grid, platform story.", access: "public" },
-      { path: "/markets/", name: "Markets", note: "Every instrument family with searchable quotes.", access: "public" },
+      { path: "/trade/", name: "Trade overview", note: "The trade hub: account tiers, six asset classes, execution status.", access: "public" },
+      { path: "/trade/markets/", name: "Markets index", note: "Every priced instrument, grouped by class.", access: "public" },
+      { path: "/trade/markets/forex/", name: "Forex markets", note: "Category page with the live strip and all pairs.", access: "public" },
+      { path: "/trade/markets/forex/eurusd/", name: "Instrument page", note: "Live quote, session hours, what moves it — one per instrument.", access: "public" },
+      { path: "/markets/", name: "Market screener", note: "Searchable, filterable quotes with a watchlist.", access: "public" },
       { path: "/pricing/", name: "Pricing", note: "Spreads and commissions, published honestly.", access: "public" },
-      { path: "/platforms/", name: "Platforms", note: "MT4, MT5, web trader and the mobile app.", access: "public" },
+      { path: "/trading-platforms/", name: "Platforms", note: "App, MT4, MT5 and copy trading with real connection state.", access: "public" },
+      { path: "/trading-platforms/mcp/", name: "MCP integration", note: "AI integration explained with its scopes and limits.", access: "public" },
+      { path: "/demo-account/", name: "Demo account", note: "A read-only tour, not a fill-manufacturing simulator.", access: "public" },
     ],
   },
   {
@@ -50,6 +56,7 @@ const CHAPTERS: Chapter[] = [
     screens: [
       { path: "/trading-accounts/", name: "Account types", note: "Standard vs Pro, with the real requirements.", access: "public" },
       { path: "/copy-trading/", name: "Copy trading", note: "Real strategy feed or an honest empty state.", access: "public" },
+      { path: "/funded-trader-program/", name: "Funded trader program", note: "Five stages, no invented statistics.", access: "public" },
       { path: "/trading-tools/", name: "Trading tools", note: "Calculators, session clock and holiday calendar.", access: "public" },
       { path: "/trading-tools/calculators/", name: "Position calculators", note: "Margin, pip value and profit maths.", access: "public" },
       { path: "/trading-tools/holidays/", name: "Market holidays", note: "Exchange-timezone aware closures.", access: "public" },
@@ -62,8 +69,10 @@ const CHAPTERS: Chapter[] = [
     accent: "#0f9d58",
     screens: [
       { path: "/learn/", name: "Learn", note: "Trading education tracks for every level.", access: "public" },
-      { path: "/blog/", name: "Blog", note: "Editorial and market insight.", access: "public" },
+      { path: "/blog/", name: "Blog", note: "Eight articles on mechanics, platform behaviour and risk.", access: "public" },
+      { path: "/blog/understanding-leverage-and-margin/", name: "Article page", note: "Long-form article route with related reading.", access: "public" },
       { path: "/partnerships/", name: "Partnerships", note: "Introducing broker and affiliate programmes.", access: "public" },
+      { path: "/company/sponsorship/", name: "Sponsorship", note: "What a sponsorship is, and what it is not.", access: "public" },
       { path: "/about/", name: "About", note: "The company story and the people behind it.", access: "public" },
       { path: "/getting-started/", name: "Getting started", note: "The five steps from sign-up to first trade.", access: "public" },
     ],

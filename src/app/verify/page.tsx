@@ -72,65 +72,65 @@ export default function VerifyPage() {
 
   const statusBanner =
     status === "verified" ? (
-      <div className="p-4 rounded-2xl bg-green-50 border border-green-200 text-sm text-green-900 flex gap-2"><ShieldCheck size={18} className="shrink-0 mt-0.5" />Your identity is verified. Live trading is unlocked once a broker execution gateway is connected.</div>
+      <div className="p-4 rounded-[5px] bg-green-50 border border-green-200 text-sm text-green-900 flex gap-2"><ShieldCheck size={18} className="shrink-0 mt-0.5" />Your identity is verified. Live trading is unlocked once a broker execution gateway is connected.</div>
     ) : status === "pending" ? (
-      <div className="p-4 rounded-2xl bg-[#fff9ed] border border-[#f0dfb5] text-sm text-[#6d5a1f] flex gap-2"><AlertTriangle size={18} className="shrink-0 mt-0.5" />Your documents are under review. We will update your status once compliance has decided.</div>
+      <div className="p-4 rounded-[5px] bg-[#fff9ed] border border-[#f0dfb5] text-sm text-[#6d5a1f] flex gap-2"><AlertTriangle size={18} className="shrink-0 mt-0.5" />Your documents are under review. We will update your status once compliance has decided.</div>
     ) : status === "rejected" ? (
-      <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800 flex gap-2"><AlertTriangle size={18} className="shrink-0 mt-0.5" />Your last submission was not approved. Please upload a clearer, valid document below.</div>
+      <div className="p-4 rounded-[5px] bg-red-50 border border-red-200 text-sm text-red-800 flex gap-2"><AlertTriangle size={18} className="shrink-0 mt-0.5" />Your last submission was not approved. Please upload a clearer, valid document below.</div>
     ) : (
-      <div className="p-4 rounded-2xl bg-[#F5F2ED] text-sm text-[#6B6560]">Upload an identity document to start verification. Approval is done by compliance review — never automatic.</div>
+      <div className="p-4 rounded-[5px] bg-[#f4f5f6] text-sm text-[#54595e]">Upload an identity document to start verification. Approval is done by compliance review — never automatic.</div>
     );
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      <header className="sticky top-0 z-50 bg-white border-b border-[#D9D3CB] px-4 py-3">
+      <header className="sticky top-0 z-50 bg-white border-b border-[#eef0f1] px-4 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => window.history.back()} className="p-2 -ml-2 rounded-lg hover:bg-[#F5F2ED]" aria-label="Go back"><ArrowLeft size={20} /></button>
+          <button onClick={() => window.history.back()} className="p-2 -ml-2 rounded-lg hover:bg-[#f4f5f6]" aria-label="Go back"><ArrowLeft size={20} /></button>
           <h1 className="text-lg font-bold">Identity Verification</h1>
         </div>
       </header>
 
       <main className="flex-1 px-4 py-5 max-w-xl w-full mx-auto pb-24">
         {loading ? (
-          <p className="p-8 text-center text-sm text-[#6B6560]">Loading verification status…</p>
+          <p className="p-8 text-center text-sm text-[#54595e]">Loading verification status…</p>
         ) : (
           <>
             {statusBanner}
             {error && <p className="mt-4 text-sm font-semibold text-red-600">{error}</p>}
-            {done && <div className="mt-4 p-4 rounded-2xl bg-green-50 border border-green-200 text-sm text-green-900 flex gap-2"><Check size={18} className="shrink-0 mt-0.5" />Document received. Your status is now pending review.</div>}
+            {done && <div className="mt-4 p-4 rounded-[5px] bg-green-50 border border-green-200 text-sm text-green-900 flex gap-2"><Check size={18} className="shrink-0 mt-0.5" />Document received. Your status is now pending review.</div>}
 
             {status !== "verified" && (
-              <section className="mt-6 p-5 bg-[#F5F2ED] rounded-2xl">
+              <section className="mt-6 p-5 bg-[#f4f5f6] rounded-[5px]">
                 <h2 className="font-black">Submit a document</h2>
-                <label className="block mt-4 text-xs font-bold uppercase text-[#6B6560]">Document type</label>
-                <select value={docType} onChange={(e) => setDocType(e.target.value)} className="w-full mt-2 px-4 py-3 rounded-xl border bg-white text-sm font-semibold">
+                <label className="block mt-4 text-xs font-bold uppercase text-[#54595e]">Document type</label>
+                <select value={docType} onChange={(e) => setDocType(e.target.value)} className="w-full mt-2 px-4 py-3 rounded-[3px] border bg-white text-sm font-semibold">
                   {DOC_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
-                <label className="block mt-4 text-xs font-bold uppercase text-[#6B6560]">File (JPG, PNG or PDF · max 5 MB)</label>
-                <label className="mt-2 flex items-center gap-3 p-4 bg-white rounded-xl border border-dashed border-[#c9c4bb] cursor-pointer">
+                <label className="block mt-4 text-xs font-bold uppercase text-[#54595e]">File (JPG, PNG or PDF · max 5 MB)</label>
+                <label className="mt-2 flex items-center gap-3 p-4 bg-white rounded-[3px] border border-dashed border-[#c9c4bb] cursor-pointer">
                   <UploadCloud size={20} className="text-[#e4002e] shrink-0" />
                   <span className="text-sm font-semibold truncate">{file ? file.name : "Choose a file…"}</span>
                   <input type="file" accept=".jpg,.jpeg,.png,.pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
                 </label>
-                <button onClick={submit} disabled={uploading || !file} className="mt-4 w-full py-3.5 rounded-xl bg-[#1A1A1A] text-white font-bold text-sm disabled:opacity-50">
+                <button onClick={submit} disabled={uploading || !file} className="mt-4 w-full py-3.5 rounded-[3px] bg-[#131315] text-white font-bold text-sm disabled:opacity-50">
                   {uploading ? "Uploading…" : "Submit for review"}
                 </button>
-                <p className="mt-3 text-[11px] leading-5 text-[#9B9590]">Documents are stored with your account record for compliance review only.</p>
+                <p className="mt-3 text-[11px] leading-5 text-[#939699]">Documents are stored with your account record for compliance review only.</p>
               </section>
             )}
 
             <section className="mt-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#9B9590] mb-3">Submitted documents</h2>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#939699] mb-3">Submitted documents</h2>
               {docs.length === 0 ? (
-                <p className="p-5 rounded-2xl bg-[#F5F2ED] text-sm text-[#6B6560]">No documents submitted yet.</p>
+                <p className="p-5 rounded-[5px] bg-[#f4f5f6] text-sm text-[#54595e]">No documents submitted yet.</p>
               ) : (
                 <div className="space-y-2">
                   {docs.map((d) => (
-                    <div key={d.id} className="p-4 bg-[#F5F2ED] rounded-xl flex items-center gap-3">
-                      <FileText size={18} className="text-[#6B6560] shrink-0" />
+                    <div key={d.id} className="p-4 bg-[#f4f5f6] rounded-[3px] flex items-center gap-3">
+                      <FileText size={18} className="text-[#54595e] shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold truncate">{d.fileName}</p>
-                        <p className="text-[10px] text-[#9B9590]">{DOC_TYPES.find((t) => t.value === d.type)?.label || d.type} · {new Date(d.submittedAt).toLocaleString()}</p>
+                        <p className="text-[10px] text-[#939699]">{DOC_TYPES.find((t) => t.value === d.type)?.label || d.type} · {new Date(d.submittedAt).toLocaleString()}</p>
                         {d.status === "rejected" && d.rejectionReason && <p className="text-[11px] text-red-700 mt-1">{d.rejectionReason}</p>}
                       </div>
                       <span className="text-[9px] px-2 py-1 rounded font-bold uppercase bg-white">{d.status}</span>

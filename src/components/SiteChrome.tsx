@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AxiLogo } from "@/components/AxiLogo";
 import { useEffect, useState } from "react";
 import { ChevronDown, Globe, Menu, Smartphone, X } from "lucide-react";
+import { CATEGORIES, INSTRUMENT_INFO, instrumentsIn } from "@/lib/markets-catalogue";
 
 /** The Axi "three stroke" wordmark, rendered as inline SVG (no external asset). */
 export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]" }: { tone?: "red" | "white" | "dark"; className?: string }) {
@@ -15,42 +16,65 @@ export function AxiMark({ tone = "red", className = "h-[26px] w-auto sm:h-[28px]
     </span>
   );
 }
-const NAV: Array<{ label: string; href: string; children?: Array<{ label: string; href: string }> }> = [
+const NAV: Array<{ label: string; href: string; children?: Array<{ label: string; href: string; note?: string }> }> = [
   {
     label: "Markets",
-    href: "/markets/",
+    href: "/trade/markets/",
     children: [
-      { label: "All markets", href: "/markets/" },
-      { label: "Forex", href: "/markets/?category=forex" },
-      { label: "Indices", href: "/markets/?category=indices" },
-      { label: "Commodities", href: "/markets/?category=commodities" },
-      { label: "Crypto", href: "/markets/?category=crypto" },
-      { label: "Shares", href: "/markets/?category=shares" },
+      { label: "All markets", href: "/trade/markets/", note: `${INSTRUMENT_INFO.length} instruments` },
+      ...CATEGORIES.map((category) => ({
+        label: category.label,
+        href: `/trade/markets/${category.slug}/`,
+        note: `${instrumentsIn(category.id).length} ${category.unit}`,
+      })),
+      { label: "Live screener", href: "/markets/" },
     ],
   },
   {
     label: "Trade",
-    href: "/platforms/",
+    href: "/trade/",
     children: [
-      { label: "MetaTrader 4", href: "/platforms/#mt4" },
-      { label: "MetaTrader 5", href: "/platforms/#mt5" },
-      { label: "Axi trading app", href: "/platforms/#app" },
+      { label: "Trade overview", href: "/trade/" },
       { label: "Account types", href: "/trading-accounts/" },
+      { label: "Free demo account", href: "/demo-account/" },
+      { label: "Funded trader program", href: "/funded-trader-program/" },
+      { label: "Trading platforms", href: "/trading-platforms/" },
+      { label: "MetaTrader 4", href: "/trading-platforms/#metatrader-4" },
+      { label: "MetaTrader 5", href: "/trading-platforms/#metatrader-5" },
       { label: "Copy trading", href: "/copy-trading/" },
+      { label: "MCP integration", href: "/trading-platforms/mcp/" },
       { label: "Trading tools", href: "/trading-tools/" },
     ],
   },
-  { label: "Education", href: "/learn/" },
-  { label: "Partnerships", href: "/partnerships/" },
+  {
+    label: "Education",
+    href: "/learn/",
+    children: [
+      { label: "Education tracks", href: "/learn/" },
+      { label: "Blog", href: "/blog/" },
+      { label: "Getting started", href: "/getting-started/" },
+      { label: "Help centre", href: "/helpcenter/" },
+      { label: "Platform tour", href: "/tour/" },
+    ],
+  },
+  {
+    label: "Partnerships",
+    href: "/partnerships/",
+    children: [
+      { label: "Partner programmes", href: "/partnerships/" },
+      { label: "Sponsorship", href: "/company/sponsorship/" },
+      { label: "Contact the team", href: "/contact/" },
+    ],
+  },
   {
     label: "Our Company",
     href: "/about/",
     children: [
       { label: "About Axi", href: "/about/" },
       { label: "Why Axi", href: "/#why" },
+      { label: "Funding methods", href: "/funding/" },
       { label: "Legal documentation", href: "/legal/" },
       { label: "Contact us", href: "/contact/" },
-      { label: "Help centre", href: "/helpcenter/" },
     ],
   },
 ];
@@ -90,10 +114,11 @@ export function SiteHeader({ active }: { active?: string }) {
                   {item.children && <ChevronDown className="h-3 w-3 opacity-50" />}
                 </Link>
                 {item.children && (
-                  <div className="invisible absolute left-0 top-full w-64 translate-y-1 rounded-[8px] border border-[#eef0f1] bg-white p-2 opacity-0 shadow-[0_12px_32px_rgba(9,10,13,.12)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div className="invisible absolute left-0 top-full w-[300px] translate-y-1 rounded-[8px] border border-[#eef0f1] bg-white p-2 opacity-0 shadow-[0_12px_32px_rgba(9,10,13,.12)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                     {item.children.map((child) => (
-                      <Link key={child.href} href={child.href} className="block rounded-[6px] px-3 py-2.5 text-[14px] font-normal text-[#131315] hover:bg-[#f9f9f9]">
-                        {child.label}
+                      <Link key={child.href} href={child.href} className="flex items-center justify-between gap-3 rounded-[6px] px-3 py-2.5 text-[14px] font-normal text-[#131315] hover:bg-[#f9f9f9]">
+                        <span>{child.label}</span>
+                        {child.note && <span className="shrink-0 text-[10px] font-bold tabular-nums text-[#b4b6b6]">{child.note}</span>}
                       </Link>
                     ))}
                   </div>
@@ -131,7 +156,10 @@ export function SiteHeader({ active }: { active?: string }) {
                 {item.children && mobileSub === item.label && (
                   <div className="pb-2 pl-3">
                     {item.children.map((child) => (
-                      <Link key={child.href} href={child.href} onClick={() => setOpen(false)} className="block py-2 text-[13px] text-[#54595e]">{child.label}</Link>
+                      <Link key={child.href} href={child.href} onClick={() => setOpen(false)} className="flex items-center justify-between gap-3 py-2 text-[13px] text-[#54595e]">
+                        <span>{child.label}</span>
+                        {child.note && <span className="text-[10px] font-bold text-[#b4b6b6]">{child.note}</span>}
+                      </Link>
                     ))}
                   </div>
                 )}
@@ -162,21 +190,23 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ label: string; href:
   {
     title: "Trading",
     links: [
-      { label: "Markets", href: "/markets/" },
+      { label: "Trade overview", href: "/trade/" },
+      { label: "All markets", href: "/trade/markets/" },
       { label: "Account Types", href: "/trading-accounts/" },
-      { label: "Platforms", href: "/platforms/" },
+      { label: "Free demo account", href: "/demo-account/" },
+      { label: "Funded trader program", href: "/funded-trader-program/" },
+      { label: "Platforms", href: "/trading-platforms/" },
       { label: "Tools", href: "/trading-tools/" },
-      { label: "Education", href: "/learn/" },
     ],
   },
   {
-    title: "Partnerships",
+    title: "Company",
     links: [
-      { label: "Axi Academy", href: "/learn/#academy" },
-      { label: "Free eBooks", href: "/learn/#ebooks" },
+      { label: "About Axi", href: "/about/" },
+      { label: "Sponsorship", href: "/company/sponsorship/" },
+      { label: "Partner programmes", href: "/partnerships/" },
       { label: "Blog", href: "/blog/" },
-      { label: "Introducing Brokers", href: "/partnerships/" },
-      { label: "Affiliate Programme", href: "/partnerships/" },
+      { label: "Platform tour", href: "/tour/" },
     ],
   },
   {

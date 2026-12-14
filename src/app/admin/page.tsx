@@ -32,7 +32,7 @@ function DocPreview({ doc }: { doc: any }) {
       {isImage && (
         // eslint-disable-next-line @next/next/no-img-element
         <a href={url} target="_blank" rel="noreferrer">
-          <img src={url} alt={doc.fileName} className="max-h-56 rounded-xl border border-axi-border object-contain" />
+          <img src={url} alt={doc.fileName} className="max-h-56 rounded-[3px] border border-axi-border object-contain" />
         </a>
       )}
       <a href={url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#e4002e]">
@@ -167,27 +167,27 @@ export default function AdminPage() {
       </header>
       <div className="px-4 py-3 bg-white border-b border-axi-border overflow-x-auto">
         <div className="flex gap-2 min-w-max">
-          {tabs.map((t) => <button key={t} onClick={() => { setTab(t); if (t !== "users") closeUser(); }} className={`px-4 py-2 rounded-xl text-xs font-bold uppercase ${tab === t ? "bg-axi-red text-white" : "bg-axi-cream text-axi-text-muted"}`}>{t}{badge(t)}</button>)}
+          {tabs.map((t) => <button key={t} onClick={() => { setTab(t); if (t !== "users") closeUser(); }} className={`px-4 py-2 rounded-[3px] text-xs font-bold uppercase ${tab === t ? "bg-axi-red text-white" : "bg-axi-cream text-axi-text-muted"}`}>{t}{badge(t)}</button>)}
         </div>
       </div>
 
       <main className="flex-1 px-4 py-5 pb-24 max-w-5xl w-full mx-auto">
-        {error && <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">{error}</div>}
+        {error && <div className="mb-4 p-3 rounded-[3px] bg-red-50 text-red-700 text-xs font-semibold">{error}</div>}
 
         {tab === "overview" && (
           <div className="grid grid-cols-2 gap-3">
             {[[Users, "Users", users.length, "users"], [Wallet, "Balance", `$${totalBalance.toLocaleString()}`, null], [Clock, "Pending Tx", pendingTx.length, "transactions"], [Shield, "Pending KYC", pendingKyc.length, "kyc"]].map(([Icon, label, value, go]: any) => (
-              <button key={label} onClick={() => go && setTab(go)} className="p-4 bg-white rounded-2xl border border-axi-border text-left">
+              <button key={label} onClick={() => go && setTab(go)} className="p-4 bg-white rounded-[5px] border border-axi-border text-left">
                 <Icon size={18} className="text-axi-red mb-2" /><p className="text-[10px] text-axi-text-muted uppercase font-bold">{label}</p><p className="text-2xl font-black text-axi-text">{value}</p>
               </button>
             ))}
-            <button onClick={() => setTab("funding")} className="p-4 bg-white rounded-2xl border border-axi-border text-left">
+            <button onClick={() => setTab("funding")} className="p-4 bg-white rounded-[5px] border border-axi-border text-left">
               <CreditCard size={18} className="text-axi-red mb-2" /><p className="text-[10px] text-axi-text-muted uppercase font-bold">Funding methods</p><p className="text-2xl font-black text-axi-text">{enabledMethods.length}/{methods.length} on</p>
             </button>
-            <button onClick={() => setTab("activity")} className="p-4 bg-white rounded-2xl border border-axi-border text-left">
+            <button onClick={() => setTab("activity")} className="p-4 bg-white rounded-[5px] border border-axi-border text-left">
               <Activity size={18} className="text-axi-red mb-2" /><p className="text-[10px] text-axi-text-muted uppercase font-bold">Audit events</p><p className="text-2xl font-black text-axi-text">{audit.length}</p>
             </button>
-            <div className="col-span-2 p-4 bg-white rounded-2xl border border-axi-border">
+            <div className="col-span-2 p-4 bg-white rounded-[5px] border border-axi-border">
               <p className="text-sm font-bold mb-3">Pending transactions</p>
               {pendingTx.length === 0 && <p className="text-xs text-axi-text-muted">Nothing awaiting review.</p>}
               {pendingTx.slice(0, 5).map((t) => (
@@ -204,11 +204,11 @@ export default function AdminPage() {
           <section>
             <div className="relative mb-4">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-axi-text-muted" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search users by name or email..." className="w-full pl-9 pr-3 py-3 bg-white rounded-xl border border-axi-border text-sm" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search users by name or email..." className="w-full pl-9 pr-3 py-3 bg-white rounded-[3px] border border-axi-border text-sm" />
             </div>
             <div className="space-y-2">
               {filteredUsers.map((u) => (
-                <button key={u.id} onClick={() => openUser(u.id)} className="w-full p-4 bg-white rounded-xl border border-axi-border text-left hover:shadow-sm">
+                <button key={u.id} onClick={() => openUser(u.id)} className="w-full p-4 bg-white rounded-[3px] border border-axi-border text-left hover:shadow-sm">
                   <div className="flex justify-between">
                     <div><p className="text-sm font-bold">{u.name}</p><p className="text-[10px] text-axi-text-muted">{u.email} · {u.country || "—"} · {u.role}</p></div>
                     <span className={`text-[9px] font-bold uppercase px-2 py-1 rounded h-fit ${u.status === "active" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{u.status}</span>
@@ -231,7 +231,7 @@ export default function AdminPage() {
             {detailLoading && <p className="text-sm text-axi-text-muted py-8 text-center">Loading full profile…</p>}
             {detail && (() => { const u = detail.user; return (
               <div className="space-y-4">
-                <div className="p-5 bg-[#1A1A1A] rounded-2xl text-white">
+                <div className="p-5 bg-[#131315] rounded-[5px] text-white">
                   <div className="flex items-start justify-between gap-3">
                     <div><h2 className="text-xl font-black">{u.name}</h2><p className="text-xs text-white/50">{u.email} · {u.phone || "no phone"}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
@@ -248,14 +248,14 @@ export default function AdminPage() {
                     ))}
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button onClick={() => setAdjust({ open: true, userId: u.id, delta: "", reason: "" })} className="px-4 py-2.5 rounded-xl bg-[#F5C842] text-black text-xs font-bold">Adjust balance</button>
+                    <button onClick={() => setAdjust({ open: true, userId: u.id, delta: "", reason: "" })} className="px-4 py-2.5 rounded-[3px] bg-[#f5c842] text-black text-xs font-bold">Adjust balance</button>
                     {u.status === "active"
-                      ? <button onClick={() => setUserStatus(u.id, "suspended")} className="px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">Suspend account</button>
-                      : <button onClick={() => setUserStatus(u.id, "active")} className="px-4 py-2.5 rounded-xl bg-green-600 text-white text-xs font-bold">Reactivate account</button>}
+                      ? <button onClick={() => setUserStatus(u.id, "suspended")} className="px-4 py-2.5 rounded-[3px] bg-red-600 text-white text-xs font-bold">Suspend account</button>
+                      : <button onClick={() => setUserStatus(u.id, "active")} className="px-4 py-2.5 rounded-[3px] bg-green-600 text-white text-xs font-bold">Reactivate account</button>}
                   </div>
                 </div>
 
-                <div className="p-5 bg-white rounded-2xl border border-axi-border">
+                <div className="p-5 bg-white rounded-[5px] border border-axi-border">
                   <h3 className="font-black mb-3">KYC documents ({detail.documents?.length || 0})</h3>
                   {(detail.documents || []).length === 0 && <p className="text-xs text-axi-text-muted">No documents submitted.</p>}
                   {(detail.documents || []).map((d: any) => (
@@ -267,7 +267,7 @@ export default function AdminPage() {
                   ))}
                 </div>
 
-                <div className="p-5 bg-white rounded-2xl border border-axi-border">
+                <div className="p-5 bg-white rounded-[5px] border border-axi-border">
                   <h3 className="font-black mb-3">Transactions ({detail.transactions?.length || 0})</h3>
                   {(detail.transactions || []).length === 0 && <p className="text-xs text-axi-text-muted">No transactions.</p>}
                   {(detail.transactions || []).slice(0, 15).map((t: any) => (
@@ -278,7 +278,7 @@ export default function AdminPage() {
                   ))}
                 </div>
 
-                <div className="p-5 bg-white rounded-2xl border border-axi-border">
+                <div className="p-5 bg-white rounded-[5px] border border-axi-border">
                   <h3 className="font-black mb-3">Trades ({detail.trades?.length || 0})</h3>
                   {(detail.trades || []).length === 0 && <p className="text-xs text-axi-text-muted">No trades.</p>}
                   {(detail.trades || []).slice(0, 15).map((t: any) => (
@@ -289,14 +289,14 @@ export default function AdminPage() {
                   ))}
                 </div>
 
-                <div className="p-5 bg-white rounded-2xl border border-axi-border">
+                <div className="p-5 bg-white rounded-[5px] border border-axi-border">
                   <h3 className="font-black mb-3">Promotions & bonuses</h3>
                   {(detail.enrollments || []).length === 0 && (detail.bonusLedger || []).length === 0 && <p className="text-xs text-axi-text-muted">None.</p>}
                   {(detail.enrollments || []).map((e: any) => <p key={e.id} className="text-xs py-1.5 border-t border-axi-border first:border-0"><b>{e.promotion?.code}</b> · {e.status}{e.qualifyingDepositId ? " · qualified" : ""}</p>)}
                   {(detail.bonusLedger || []).map((b: any) => <p key={b.id} className="text-xs py-1.5 border-t border-axi-border first:border-0 text-green-700 font-bold">+{b.amount} {b.currency} · {b.promotion?.code} · {b.status}</p>)}
                 </div>
 
-                <div className="p-5 bg-white rounded-2xl border border-axi-border">
+                <div className="p-5 bg-white rounded-[5px] border border-axi-border">
                   <h3 className="font-black mb-3">Account audit trail</h3>
                   {(detail.auditLogs || []).length === 0 && <p className="text-xs text-axi-text-muted">No audit events by this account.</p>}
                   {(detail.auditLogs || []).map((l: any) => <p key={l.id} className="text-xs py-1.5 border-t border-axi-border first:border-0"><b>{l.action}</b> · {l.resource}{l.resourceId ? ` ${String(l.resourceId).slice(0, 8)}…` : ""} · <span className="text-axi-text-muted">{fmtDate(l.createdAt)}</span></p>)}
@@ -313,7 +313,7 @@ export default function AdminPage() {
               const d = parseDetails(t.paymentDetails);
               const open = expandedTx === t.id;
               return (
-                <div key={t.id} className="p-4 bg-white rounded-xl border border-axi-border">
+                <div key={t.id} className="p-4 bg-white rounded-[3px] border border-axi-border">
                   <button onClick={() => setExpandedTx(open ? null : t.id)} className="w-full flex justify-between text-left">
                     <div><p className="text-sm font-bold">{t.user?.name || t.user?.email || t.userId}</p><p className="text-[10px] text-axi-text-muted capitalize">{t.type} · {t.method} · {fmtDate(t.createdAt)}</p></div>
                     <div className="text-right"><p className="text-sm font-black">{t.amount} {t.currency}</p><span className="text-[9px] font-bold uppercase">{t.status}</span></div>
@@ -352,7 +352,7 @@ export default function AdminPage() {
           <section className="space-y-2">
             {documents.length === 0 && <p className="text-sm text-axi-text-muted text-center py-8">No KYC submissions yet.</p>}
             {documents.map((d) => (
-              <div key={d.id} className="p-4 bg-white rounded-xl border border-axi-border">
+              <div key={d.id} className="p-4 bg-white rounded-[3px] border border-axi-border">
                 <div className="flex justify-between gap-3">
                   <div><button onClick={() => d.userId && jumpToUser(d.userId)} className="text-sm font-bold text-left hover:underline">{d.user?.name || d.user?.email || d.userId}</button>
                     <p className="text-[10px] text-axi-text-muted">{d.type} · {d.fileName} · {fmtDate(d.submittedAt)}</p></div>
@@ -376,17 +376,17 @@ export default function AdminPage() {
 
         {tab === "funding" && (
           <section className="space-y-3">
-            <div className="p-5 bg-white rounded-2xl border border-axi-border">
+            <div className="p-5 bg-white rounded-[5px] border border-axi-border">
               <div className="flex items-center gap-2"><CreditCard size={18} className="text-axi-red" /><h2 className="font-bold">Payment methods</h2></div>
               <p className="mt-2 text-xs text-axi-text-muted leading-5">{enabledMethods.length} of {methods.length} methods enabled. Add methods, edit wallet addresses, bank details, limits and regions on the funding page.</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/admin/funding/" className="inline-block px-5 py-3 rounded-xl bg-axi-red text-white text-xs font-bold">Manage payment methods →</Link>
-                <Link href="/admin/integrations/" className="inline-block px-5 py-3 rounded-xl border border-axi-border text-xs font-bold">Integration health →</Link>
-                <Link href="/admin/deposit-details/" className="inline-block px-5 py-3 rounded-xl border border-axi-border text-xs font-bold">Deposit detail requests →</Link>
+                <Link href="/admin/funding/" className="inline-block px-5 py-3 rounded-[3px] bg-axi-red text-white text-xs font-bold">Manage payment methods →</Link>
+                <Link href="/admin/integrations/" className="inline-block px-5 py-3 rounded-[3px] border border-axi-border text-xs font-bold">Integration health →</Link>
+                <Link href="/admin/deposit-details/" className="inline-block px-5 py-3 rounded-[3px] border border-axi-border text-xs font-bold">Deposit detail requests →</Link>
               </div>
             </div>
             {methods.map((m) => (
-              <div key={m.id} className="p-4 bg-white rounded-xl border border-axi-border flex justify-between gap-3">
+              <div key={m.id} className="p-4 bg-white rounded-[3px] border border-axi-border flex justify-between gap-3">
                 <div className="min-w-0"><p className="text-sm font-bold truncate">{m.name}</p><p className="text-[10px] text-axi-text-muted">{m.key} · {m.type} · {m.countries?.trim() ? m.countries : "GLOBAL"} · {m.currencies || "all"}</p>
                   {m.type === "crypto" && <p className="text-[10px] text-axi-text-muted break-all">{m.asset || ""} {m.network || ""} {m.walletAddress || "wallet not set"}</p>}</div>
                 <span className={`h-fit px-2 py-1 rounded-full text-[10px] font-bold ${m.enabled ? "bg-green-100 text-green-700" : "bg-axi-cream text-axi-text-muted"}`}>{m.enabled ? "Enabled" : "Disabled"}</span>
@@ -397,7 +397,7 @@ export default function AdminPage() {
 
         {tab === "promotions" && (
           <section className="space-y-4">
-            <div className="p-5 bg-white rounded-2xl border border-axi-border">
+            <div className="p-5 bg-white rounded-[5px] border border-axi-border">
               <div className="flex items-center gap-2 mb-4"><Gift size={18} className="text-axi-red" /><h2 className="font-bold">Create deposit promotion</h2></div>
               <div className="grid md:grid-cols-2 gap-3">
                 {[["code", "Promo code"], ["name", "Name"], ["description", "Description"], ["bonusPercent", "Bonus %"], ["minDeposit", "Minimum deposit"], ["maxBonus", "Maximum bonus"]].map(([key, label]: any) => (
@@ -410,7 +410,7 @@ export default function AdminPage() {
             </div>
             <div className="space-y-2">
               {promotions.map((p) => (
-                <div key={p.id} className="p-4 bg-white rounded-xl border border-axi-border">
+                <div key={p.id} className="p-4 bg-white rounded-[3px] border border-axi-border">
                   <div className="flex justify-between gap-3">
                     <div><p className="font-bold">{p.name} · {p.code}</p><p className="text-xs text-axi-text-muted">{p.bonusPercent}% · min {p.minDeposit} {p.currency}{p.maxBonus ? ` · max ${p.maxBonus}` : ""}</p><p className="text-xs text-axi-text-muted mt-1">{p.description}</p></div>
                     <button onClick={() => togglePromotion(p)} className={`h-fit px-3 py-2 rounded-lg text-xs font-bold ${p.active ? "bg-axi-success text-white" : "bg-axi-cream text-axi-text-muted"}`}>{p.active ? "Active" : "Inactive"}</button>
@@ -425,7 +425,7 @@ export default function AdminPage() {
           <section className="space-y-2">
             {audit.length === 0 && <p className="text-sm text-axi-text-muted text-center py-8">No audit events yet.</p>}
             {audit.map((l) => (
-              <div key={l.id} className="p-3 bg-white rounded-xl border border-axi-border text-xs">
+              <div key={l.id} className="p-3 bg-white rounded-[3px] border border-axi-border text-xs">
                 <p className="font-bold">{l.action} <span className={`ml-1 px-1.5 py-0.5 rounded text-[9px] uppercase ${l.outcome === "success" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{l.outcome}</span></p>
                 <p className="text-[10px] text-axi-text-muted mt-0.5">{l.actor?.email || "system"} · {l.resource}{l.resourceId ? ` ${String(l.resourceId).slice(0, 8)}…` : ""} · {fmtDate(l.createdAt)}</p>
               </div>
@@ -436,16 +436,16 @@ export default function AdminPage() {
 
       {adjust.open && (
         <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4" onClick={() => setAdjust({ open: false, userId: "", delta: "", reason: "" })}>
-          <div className="w-full max-w-md rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-[5px] bg-white p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-black">Manual balance adjustment</h2>
             <p className="mt-1 text-xs text-axi-text-muted leading-5">Use a positive amount to credit, negative to debit. A ledger transaction and audit record are created automatically — nothing is silent.</p>
             <label className="mt-4 block text-xs font-bold uppercase text-axi-text-muted">Amount (signed)</label>
-            <input type="number" step="0.01" value={adjust.delta} onChange={(e) => setAdjust({ ...adjust, delta: e.target.value })} placeholder="+500.00 or -200.00" className="mt-2 w-full px-4 py-3 rounded-xl border text-sm font-bold" />
+            <input type="number" step="0.01" value={adjust.delta} onChange={(e) => setAdjust({ ...adjust, delta: e.target.value })} placeholder="+500.00 or -200.00" className="mt-2 w-full px-4 py-3 rounded-[3px] border text-sm font-bold" />
             <label className="mt-4 block text-xs font-bold uppercase text-axi-text-muted">Reason (required)</label>
-            <textarea value={adjust.reason} onChange={(e) => setAdjust({ ...adjust, reason: e.target.value })} placeholder="e.g. Goodwill credit for failed deposit TXN-123" className="mt-2 w-full px-4 py-3 rounded-xl border text-sm min-h-24" />
+            <textarea value={adjust.reason} onChange={(e) => setAdjust({ ...adjust, reason: e.target.value })} placeholder="e.g. Goodwill credit for failed deposit TXN-123" className="mt-2 w-full px-4 py-3 rounded-[3px] border text-sm min-h-24" />
             <div className="mt-5 flex gap-2">
-              <button onClick={() => setAdjust({ open: false, userId: "", delta: "", reason: "" })} className="px-5 py-3 rounded-xl border font-bold text-sm">Cancel</button>
-              <button disabled={adjusting} onClick={submitAdjust} className="flex-1 py-3 rounded-xl bg-axi-red text-white font-bold text-sm disabled:opacity-50">{adjusting ? "Applying…" : "Apply adjustment"}</button>
+              <button onClick={() => setAdjust({ open: false, userId: "", delta: "", reason: "" })} className="px-5 py-3 rounded-[3px] border font-bold text-sm">Cancel</button>
+              <button disabled={adjusting} onClick={submitAdjust} className="flex-1 py-3 rounded-[3px] bg-axi-red text-white font-bold text-sm disabled:opacity-50">{adjusting ? "Applying…" : "Apply adjustment"}</button>
             </div>
           </div>
         </div>

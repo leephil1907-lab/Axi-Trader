@@ -21,9 +21,10 @@ export type LiveQuote = {
   source?: string;
 };
 
-type Instrument = { symbol: string; name: string; yahoo: string };
+export type Instrument = { symbol: string; name: string; yahoo: string };
 
-const INSTRUMENTS: Instrument[] = [
+/** The tradable universe. Public pages derive category counts from this list. */
+export const INSTRUMENTS: Instrument[] = [
   // Forex majors & crosses
   { symbol: "EURUSD", name: "Euro / US Dollar", yahoo: "EURUSD=X" },
   { symbol: "GBPUSD", name: "British Pound / US Dollar", yahoo: "GBPUSD=X" },
