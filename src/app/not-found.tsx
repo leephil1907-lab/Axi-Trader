@@ -1,29 +1,42 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowLeft, Home, Search } from "lucide-react";
+import { PublicPage } from "@/components/SiteChrome";
 
-export default function NotFoundPage() {
+/**
+ * 404. Sends people to the places they were most likely trying to reach rather
+ * than a dead end, which matters on a site where every route is a marketing
+ * landing page and a mistyped URL is common.
+ */
+export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#1A1A1A] flex items-center justify-center px-4">
-      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15 }} className="text-8xl font-black text-[#e4002e] mb-4">404</motion.div>
-        <h1 className="text-2xl font-black text-white mb-2">Page Not Found</h1>
-        <p className="text-white/50 text-sm mb-8 max-w-md mx-auto">The page you are looking for does not exist or has been moved.</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/">
-            <motion.button whileTap={{ scale: 0.97 }} className="px-6 py-3 bg-[#F5C842] text-[#1A1A1A] font-bold text-sm rounded-xl flex items-center gap-2">
-              <Home size={16} /> Back to Home
-            </motion.button>
-          </Link>
-          <Link href="/helpcenter/">
-            <motion.button whileTap={{ scale: 0.97 }} className="px-6 py-3 border border-white/20 text-white font-bold text-sm rounded-xl flex items-center gap-2 hover:bg-white/10 transition-colors">
-              <Search size={16} /> Help Center
-            </motion.button>
-          </Link>
+    <PublicPage>
+      <div className="mx-auto max-w-[760px] px-5 py-20 sm:px-8">
+        <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#e4002e]">/// 404</div>
+        <h1 className="mt-5 text-[34px] font-medium leading-[1.08] tracking-[-0.02em] text-[#131315] sm:text-[46px]">
+          That page does not exist
+        </h1>
+        <p className="mt-4 max-w-[520px] text-[15px] leading-7 text-[#54595e]">
+          The link may be out of date, or the page may have moved. Everything below is reachable right now.
+        </p>
+        <div className="mt-9 grid gap-3 sm:grid-cols-2">
+          {[
+            { label: "Trade", href: "/trade/", note: "Spreads, instruments, conditions" },
+            { label: "Markets", href: "/markets/", note: "Live prices across six asset classes" },
+            { label: "Platforms", href: "/platforms/", note: "MT4, MT5, Axi app, web trading" },
+            { label: "Open an account", href: "/register/", note: "Takes a few minutes" },
+            { label: "Funding", href: "/funding/", note: "Deposits and withdrawals" },
+            { label: "Help centre", href: "/help/", note: "Answers and contact routes" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group rounded-[6px] border border-[#e6e8ea] bg-white p-5 transition-colors hover:border-[#131315]"
+            >
+              <div className="text-[15px] font-semibold text-[#131315] group-hover:text-[#e4002e]">{item.label}</div>
+              <div className="mt-1 text-[12.5px] leading-5 text-[#939699]">{item.note}</div>
+            </Link>
+          ))}
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </PublicPage>
   );
 }

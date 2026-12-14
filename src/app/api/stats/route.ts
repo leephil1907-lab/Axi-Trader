@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getLiveQuotes } from "@/lib/market-provider";
+import { getLiveQuotes, INSTRUMENTS } from "@/lib/market-provider";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -38,11 +38,28 @@ export async function GET() {
     ? Array.from(new Set(methodTypes.value.map((m: Row) => m.type)))
     : [];
 
+  // The catalogue is a fact about the platform; a live quote is a fact about
+  // the provider. Reporting only the second as "instruments" made the site say
+  // "0 instruments" whenever the feed was down, which is untrue and looks
+  // broken. Both are returned so the caller can tell the difference.
+  const catalogueCategories = new Set<string>();
+  for (const instrument of INSTRUMENTS) {
+    const symbol = instrument.symbol;
+    if (/^(BTC|ETH|SOL|XRP|LTC|ADA|DOGE|BNB)/.test(symbol)) catalogueCategories.add("crypto");
+    else if (/^(XAU|XAG)/.test(symbol)) catalogueCategories.add("metals");
+    else if (/OIL$/.test(symbol)) catalogueCategories.add("energy");
+    else if (/^(US500|US30|NAS100|GER40|UK100|JPN225)$/.test(symbol)) catalogueCategories.add("indices");
+    else if (/^[A-Z]{6}$/.test(symbol)) catalogueCategories.add("forex");
+    else catalogueCategories.add("shares");
+  }
+
   return NextResponse.json({
     markets: {
       // Live means a provider answered. There is no other kind of price.
       live: quotes.length > 0,
       instruments: quotes.length,
+      catalogueInstruments: INSTRUMENTS.length,
+      catalogueCategories: Array.from(catalogueCategories).sort(),
       categories: Array.from(categories).sort(),
       latestQuoteAt: quotes[0]?.updatedAt ?? null,
     },

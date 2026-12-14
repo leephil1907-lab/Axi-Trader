@@ -4,15 +4,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown, Clock3, Copy, Gift,
-  Globe2, Loader2, ShieldCheck, Wallet,
+  Loader2, ShieldCheck, Wallet,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { BrandMark } from "@/components/BrandMark";
 import { apiFetch } from "@/lib/client-auth";
+import { countryByCode } from "@/lib/countries-data";
+import { CountrySelect } from "@/components/CountrySelect";
 
-const countryCodes = `AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW`.split(" ");
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-const countryName = (code: string) => regionNames.of(code) || code;
+// Country names come from the shared dataset rather than a local list, so the
+// deposit picker offers the same 249 entries (and the same restriction flags) as
+// registration and onboarding. Intl.DisplayNames is not used as the source:
+// it renders "Congo (the Democratic Republic of the)" style strings.
+const countryName = (code: string) => countryByCode(code)?.name || code;
 
 type Method = {
   id: string; key: string; name: string; type: string;
@@ -57,8 +61,6 @@ export default function DepositPage() {
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [countryOpen, setCountryOpen] = useState(false);
-  const [countrySearch, setCountrySearch] = useState("");
 
   // Crypto declaration
   const [txHash, setTxHash] = useState("");
@@ -98,8 +100,6 @@ export default function DepositPage() {
     setCountry(code);
     setMethod(null);
     setStep(1);
-    setCountryOpen(false);
-    setCountrySearch("");
     setError("");
     try {
       const res = await apiFetch("/api/user/funding-profile/", { method: "PATCH", body: JSON.stringify({ country: code }) });
@@ -110,10 +110,6 @@ export default function DepositPage() {
     }
   };
 
-  const countryList = useMemo(
-    () => countryCodes.filter((code) => `${code} ${countryName(code)}`.toLowerCase().includes(countrySearch.toLowerCase())),
-    [countrySearch],
-  );
 
   const value = Number(amount);
   const promo = promotions.find((p) => String(p.currency || "").toUpperCase() === currency.toUpperCase()) as
@@ -276,29 +272,12 @@ export default function DepositPage() {
             {/* ------------------------------------------------ 1. region */}
             {step === 1 && (
               <div>
-                <label className="text-xs font-bold uppercase text-[#817b74]">Country / Region</label>
-                <div className="relative mt-2">
-                  <button type="button" onClick={() => setCountryOpen(!countryOpen)} className="flex w-full items-center gap-3 rounded-[3px] border border-[#dcd7d0] bg-white px-4 py-3.5 text-left">
-                    <Globe2 size={18} className="text-[#817b74]" />
-                    <span className="flex-1 font-semibold">{countryName(country)} <span className="text-xs text-[#817b74]">({country})</span></span>
-                    <ChevronDown size={18} className={`transition ${countryOpen ? "rotate-180" : ""}`} />
-                  </button>
-                  {countryOpen && (
-                    <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-[5px] border border-[#eef0f1] bg-white shadow-xl">
-                      <div className="border-b border-[#eef0f1] p-3">
-                        <input autoFocus value={countrySearch} onChange={(e) => setCountrySearch(e.target.value)} placeholder="Search country or region" className="w-full rounded-lg border border-[#dcd7d0] px-3 py-2.5 outline-none focus:border-[#e4002e]" />
-                      </div>
-                      <div className="max-h-80 overflow-y-auto p-2">
-                        {countryList.map((code) => (
-                          <button type="button" key={code} onClick={() => void chooseCountry(code)} className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left hover:bg-[#faf8f5] ${country === code ? "bg-[#fff4f5] text-[#e4002e]" : ""}`}>
-                            <span className="text-sm font-semibold">{countryName(code)}</span>
-                            <span className="text-[10px] text-[#817b74]">{code}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <CountrySelect
+                  label="Country / Region"
+                  value={country}
+                  onChange={(entry) => void chooseCountry(entry.code)}
+                  className="mt-2"
+                />
                 <p className="mt-2 text-xs text-[#817b74]">Methods are filtered by your region and the payment configuration enabled for it.</p>
                 <button disabled={loading} onClick={() => setStep(2)} className="mt-5 w-full rounded-[3px] bg-[#131315] py-3.5 font-bold text-white disabled:opacity-50">
                   Continue <ArrowRight size={16} className="inline" />

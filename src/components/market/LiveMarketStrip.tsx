@@ -39,8 +39,8 @@ export function LiveMarketStrip({ symbols, limit }: { symbols?: string[]; limit?
     <section aria-label="Live market prices" className="group/strip border-y border-[#eef0f1] bg-white">
       <div className="mx-auto flex max-w-[1320px] items-center gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <p className="flex shrink-0 items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[.16em] text-[#939699]">
-          <span className={`h-1.5 w-1.5 rounded-full ${live ? "animate-pulse bg-[#0f9d58]" : loading ? "bg-[#c4c8cc]" : "bg-[#e4002e]"}`} />
-          {live ? "Live" : loading ? "Loading" : "Offline"}
+          <span className={`h-1.5 w-1.5 rounded-full ${live ? "animate-pulse bg-[#0f9d58]" : "bg-[#e4002e]"}`} />
+          {live ? "Live" : "Offline"}
         </p>
 
         {strip.length > 0 ? (
@@ -75,9 +75,13 @@ export function LiveMarketStrip({ symbols, limit }: { symbols?: string[]; limit?
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-[#54595e]">
             <WifiOff className="h-3.5 w-3.5 shrink-0 text-[#939699]" />
+            {/* The server renders this state too, so it must not claim a
+                connection is in progress: on a deployment with no provider it
+                would sit there saying "Connecting" forever. While the first
+                request is in flight the strip says nothing has arrived yet. */}
             <span className="truncate">
               {loading
-                ? "Connecting to the market data provider…"
+                ? "Prices load from the market provider. Nothing is shown until a quote arrives."
                 : error || "No market data provider is reachable, so no prices are shown."}
             </span>
             {!loading && (

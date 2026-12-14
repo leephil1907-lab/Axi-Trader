@@ -47,11 +47,18 @@ export async function sendEmail(options: { to: string; subject: string; html: st
     console.info(`Email skipped: ${options.to} is a placeholder address and cannot receive mail.`);
     return false;
   }
+  // A hard timeout matters here: on a network that blackholes the provider the
+  // TCP connection opens and then stalls, so an unbounded fetch would hang the
+  // request that triggered the mail (registration, MFA verification) for the
+  // whole socket timeout. Failing after 8s keeps the caller responsive.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8_000);
   try {
     const response = await fetch(RESEND_API_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [options.to], subject: options.subject, html: options.html }),
+      signal: controller.signal,
     });
     if (!response.ok) {
       console.error("Resend email failed:", response.status, await response.text());
@@ -59,8 +66,11 @@ export async function sendEmail(options: { to: string; subject: string; html: st
     }
     return true;
   } catch (error) {
-    console.error("Resend email request failed:", error);
+    const aborted = error instanceof Error && error.name === "AbortError";
+    console.error(aborted ? "Resend email timed out after 8s." : "Resend email request failed:", aborted ? "" : error);
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

@@ -39,6 +39,11 @@ export default function AdminIntegrationsPage() {
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Mail self-test state. Kept separate from the integration rows because it is a
+  // deliberate action with a recipient, not a passive check.
+  const [mailTo, setMailTo] = useState("");
+  const [mailBusy, setMailBusy] = useState(false);
+  const [mailResult, setMailResult] = useState<{ sent: boolean; reason: string; detail: string; to: string; durationMs: number } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,6 +61,29 @@ export default function AdminIntegrationsPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function sendTestEmail() {
+    setMailBusy(true);
+    setMailResult(null);
+    try {
+      const res = await apiFetch("/api/admin/email-test/", {
+        method: "POST",
+        body: JSON.stringify(mailTo.trim() ? { to: mailTo.trim() } : {}),
+      });
+      const body = await res.json();
+      setMailResult({ ...body, sent: Boolean(body.sent) });
+    } catch (err) {
+      setMailResult({
+        sent: false,
+        reason: "REQUEST_FAILED",
+        detail: err instanceof Error ? err.message : "The test could not be started.",
+        to: mailTo,
+        durationMs: 0,
+      });
+    } finally {
+      setMailBusy(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#f9f9f9] text-[#131315]">
@@ -97,6 +125,42 @@ export default function AdminIntegrationsPage() {
                 );
               })}
             </div>
+
+            <section className="mt-8 rounded-[6px] border border-[#eef0f1] bg-white p-5">
+              <h2 className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#939699]">Send a test email</h2>
+              <p className="mt-2 max-w-[560px] text-[12.5px] leading-6 text-[#54595e]">
+                Sends one real message through the configured provider and reports what the provider actually said.
+                Leave the address blank to send it to your own operator inbox.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <input
+                  value={mailTo}
+                  onChange={(e) => setMailTo(e.target.value)}
+                  type="email"
+                  placeholder="recipient@example.com"
+                  className="min-w-[240px] flex-1 rounded-[3px] border border-[#c4c8cc] px-3.5 py-2.5 text-[13px] outline-none focus:border-[#e4002e]"
+                />
+                <button
+                  type="button"
+                  onClick={() => void sendTestEmail()}
+                  disabled={mailBusy}
+                  className="inline-flex items-center gap-2 rounded-[3px] bg-[#e4002e] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#b20024] disabled:opacity-50"
+                >
+                  {mailBusy ? <Loader2 size={14} className="animate-spin" /> : null}
+                  {mailBusy ? "Sending" : "Send test"}
+                </button>
+              </div>
+              {mailResult && (
+                <div className={`mt-4 rounded-[4px] border p-3 text-[12.5px] leading-6 ${mailResult.sent ? "border-[#c8e6d0] bg-[#eef7f0] text-[#16884a]" : "border-[#efc5c8] bg-[#fff5f5] text-[#9f1722]"}`}>
+                  <p className="font-bold">
+                    {mailResult.sent ? "Provider accepted the message" : "Not delivered"} · {mailResult.reason}
+                    {mailResult.durationMs ? ` · ${mailResult.durationMs}ms` : ""}
+                  </p>
+                  <p className="mt-1">{mailResult.detail}</p>
+                  {mailResult.to ? <p className="mt-1 text-[11.5px] opacity-80">Recipient: {mailResult.to}</p> : null}
+                </div>
+              )}
+            </section>
 
             <h2 className="mt-8 text-[11px] font-extrabold uppercase tracking-[.16em] text-[#939699]">Receiving accounts</h2>
             <div className="mt-3 divide-y divide-[#eef0f1] rounded-[6px] border border-[#eef0f1] bg-white">

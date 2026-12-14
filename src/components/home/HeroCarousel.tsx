@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
+import { useViewer } from "@/lib/use-viewer";
 
 /**
  * The reference site's numbered hero carousel (01–05).
@@ -29,6 +30,8 @@ export type HeroSlide = {
   note?: string;
   primary: { label: string; href: string };
   secondary: { label: string; href: string };
+  /** Shown instead once the visitor is signed in: the prospect CTA is wrong for a customer. */
+  signedInPrimary?: { label: string; href: string };
   poster: string;
   /** Optional encode prefix, e.g. `/media/axi/hero/climber` → `-1440.webm`. */
   video?: string;
@@ -37,7 +40,14 @@ export type HeroSlide = {
 
 const SWIPE_THRESHOLD = 60;
 
+/** Where a signed-in visitor is sent instead of the sign-up CTA. */
+const SIGNED_IN_DEFAULT = { label: "Go to dashboard", href: "/dashboard/" };
+
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
+  // Resolved on the client: the page is static, so a signed-in visitor would
+  // otherwise be asked to open an account they already have.
+  const { viewer, ready } = useViewer();
+  const signedIn = ready && Boolean(viewer);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [inView, setInView] = useState(true);
@@ -204,10 +214,10 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               {active.note && <p className="mt-2 text-[10.5px] text-white/35">{active.note}</p>}
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href={active.primary.href}
+                  href={signedIn ? (active.signedInPrimary ?? SIGNED_IN_DEFAULT).href : active.primary.href}
                   className="group inline-flex items-center gap-2 rounded-[6px] bg-[#e4002e] px-6 py-3.5 text-[14px] font-medium text-white transition hover:bg-[#b20024]"
                 >
-                  {active.primary.label}
+                  {signedIn ? (active.signedInPrimary ?? SIGNED_IN_DEFAULT).label : active.primary.label}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>
                 <Link

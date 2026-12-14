@@ -8,16 +8,28 @@ import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { CategoryRail } from "@/components/home/CategoryRail";
 import { LiveMarketStrip } from "@/components/market/LiveMarketStrip";
-import { INSTRUMENT_INFO } from "@/lib/markets-catalogue";
+import { CATEGORIES, INSTRUMENT_INFO } from "@/lib/markets-catalogue";
 import { ARTICLES_SORTED } from "@/lib/articles";
+import { useViewer } from "@/lib/use-viewer";
 
 type PlatformStats = {
-  markets: { live: boolean; instruments: number; categories: string[]; latestQuoteAt: string | null };
+  markets: {
+    live: boolean;
+    instruments: number;
+    catalogueInstruments?: number;
+    catalogueCategories?: string[];
+    categories: string[];
+    latestQuoteAt: string | null;
+  };
   funding: { methodTypes: string[]; regions: string[] };
 };
 
 export default function HomePage() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
+  // A signed-in visitor is a customer, not a prospect: the sign-up CTAs below
+  // resolve to their workspace instead of asking them to register again.
+  const { viewer, ready } = useViewer();
+  const signedIn = ready && Boolean(viewer);
 
   useEffect(() => {
     fetch("/api/stats/", { cache: "no-store" })
@@ -26,8 +38,11 @@ export default function HomePage() {
       .catch(() => setStats(null));
   }, []);
 
-  const instrumentCount = stats?.markets.instruments ?? 0;
-  const categoryCount = stats?.markets.categories.length ?? 0;
+  // The catalogue is compiled in, so these two are known before any request is
+  // made. Rendering them from the fetch meant the first paint showed dashes and
+  // then swapped — the number was never actually unknown.
+  const instrumentCount = INSTRUMENT_INFO.length;
+  const categoryCount = CATEGORIES.length;
   const methodTypeCount = stats?.funding.methodTypes.length ?? 0;
 
   return (
@@ -94,7 +109,7 @@ export default function HomePage() {
           <SectionHeading
             kicker="Trading products"
             title={<>CFDs, crypto perpetuals and spot. All in one account.</>}
-            action={{ label: "Open account", href: "/register/" }}
+            action={signedIn ? { label: "Go to dashboard", href: "/dashboard/" } : { label: "Open account", href: "/register/" }}
           />
           <p className="mt-4 max-w-[680px] text-[14px] leading-7 text-[#54595e]">
             Three ways to take exposure, one balance and one verification. Each product below links to the asset classes
@@ -176,7 +191,9 @@ export default function HomePage() {
               {[["Entry fee", "$0"], ["Stages", "05"], ["Verification", "Required"], ["Statistics", "Published, not invented"]].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-[10px] font-bold uppercase tracking-[.14em] text-white/40">{label}</dt>
-                  <dd className="mt-1 text-[18px] font-extrabold">{value}</dd>
+                  <dd className="mt-1 text-[18px] font-extrabold">
+                    {value ?? <span className="skeleton-bar inline-block h-[18px] w-8 align-middle" aria-hidden="true" />}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -196,10 +213,12 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8">
           <dl className="grid gap-6 sm:grid-cols-4">
             {[
-              { label: "Instruments priced live", value: instrumentCount > 0 ? String(instrumentCount) : "—" },
-              { label: "Asset classes", value: categoryCount > 0 ? String(categoryCount) : "—" },
-              { label: "Funding methods enabled", value: methodTypeCount > 0 ? String(methodTypeCount) : "—" },
-              { label: "Markets with a page", value: String(INSTRUMENT_INFO.length) },
+              { label: "Markets listed", value: String(instrumentCount) },
+              { label: "Asset classes", value: String(categoryCount) },
+              // Configuration, not catalogue: unknown until the API answers, so it
+              // holds a placeholder rather than guessing.
+              { label: "Funding methods enabled", value: stats ? String(methodTypeCount) : null },
+              { label: "Funding regions", value: stats ? String(stats.funding.regions.length) : null },
             ].map((item) => (
               <div key={item.label}>
                 <dt className="text-[10px] font-bold uppercase tracking-[.14em] text-[#939699]">{item.label}</dt>
@@ -356,8 +375,8 @@ export default function HomePage() {
                 <Link href="/legal/#risk" className="inline-flex items-center gap-2 rounded-[3px] border border-[#c4c8cc] px-5 py-3 text-[13px] font-medium hover:border-[#131315]">
                   Read the risk disclosure
                 </Link>
-                <Link href="/register/" className="inline-flex items-center gap-2 rounded-[6px] bg-[#e4002e] px-5 py-3 text-[13px] font-medium text-white hover:bg-[#b20024]">
-                  Open account <ArrowRight className="h-3.5 w-3.5" />
+                <Link href={signedIn ? "/dashboard/" : "/register/"} className="inline-flex items-center gap-2 rounded-[6px] bg-[#e4002e] px-5 py-3 text-[13px] font-medium text-white hover:bg-[#b20024]">
+                  {signedIn ? "Go to dashboard" : "Open account"} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -369,13 +388,28 @@ export default function HomePage() {
       <section className="border-t border-[#eef0f1] bg-white">
         <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#e4002e]">Ready when you are</p>
-            <h2 className="mt-2.5 text-[30px] font-normal tracking-[-.03em] sm:text-[38px]">Open an account and verify your identity.</h2>
-            <p className="mt-3 max-w-[560px] text-[13px] leading-6 text-[#54595e]">Registration takes a few minutes. Live trading stays locked until compliance verifies your documents — that gate cannot be bypassed by design.</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#e4002e]">{signedIn ? "Your workspace" : "Ready when you are"}</p>
+            <h2 className="mt-2.5 text-[30px] font-normal tracking-[-.03em] sm:text-[38px]">
+              {signedIn ? "Pick up where you left off." : "Open an account and verify your identity."}
+            </h2>
+            <p className="mt-3 max-w-[560px] text-[13px] leading-6 text-[#54595e]">
+              {signedIn
+                ? "Your balance, positions, funding requests and verification status are all in the dashboard."
+                : "Registration takes a few minutes. Live trading stays locked until compliance verifies your documents — that gate cannot be bypassed by design."}
+            </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/register/" className="rounded-[6px] bg-[#e4002e] px-7 py-4 text-[14px] font-medium text-white hover:bg-[#b20024]">Open account</Link>
-            <Link href="/login/" className="rounded-[3px] border border-[#c4c8cc] px-7 py-4 text-[14px] font-medium text-[#131315] hover:border-[#131315]">Client login</Link>
+            {signedIn ? (
+              <>
+                <Link href="/dashboard/" className="rounded-[6px] bg-[#e4002e] px-7 py-4 text-[14px] font-medium text-white hover:bg-[#b20024]">Go to dashboard</Link>
+                <Link href="/deposit/" className="rounded-[3px] border border-[#c4c8cc] px-7 py-4 text-[14px] font-medium text-[#131315] hover:border-[#131315]">Deposit funds</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/register/" className="rounded-[6px] bg-[#e4002e] px-7 py-4 text-[14px] font-medium text-white hover:bg-[#b20024]">Open account</Link>
+                <Link href="/login/" className="rounded-[3px] border border-[#c4c8cc] px-7 py-4 text-[14px] font-medium text-[#131315] hover:border-[#131315]">Client login</Link>
+              </>
+            )}
           </div>
         </div>
       </section>
