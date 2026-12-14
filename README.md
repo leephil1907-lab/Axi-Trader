@@ -141,6 +141,7 @@ See `.env.example`. Required for a working deployment:
 | `APP_ALLOWED_ORIGINS` | optional comma-separated extra CORS origins |
 | `MARKET_DATA_URL` | optional custom market data endpoint |
 | `BROKER_EXECUTION_URL`, `BROKER_API_KEY`, `BROKER_API_SECRET` | enables trading |
+| `MT_SERVER_NAME` | platform server printed in the welcome email (omitted when blank) |
 | `COPY_TRADING_URL`, `COPY_TRADING_API_KEY` | enables copy trading |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | transactional email |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | card funding |

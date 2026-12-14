@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-14 — recovery that survives a stolen password
+
+Sign-up and sign-in already carried the compliance weight; password recovery was
+the weak link left. It now passes the same bar as sign-in.
+
+### Changed
+- **Password reset is a three-stage flow.** The emailed 6-digit code is only
+  stage one. Before a password can change, the browser must also pass a second
+  factor — authenticator code, a saved backup code, or a separate emailed
+  step-up code. The stage reached is carried in a signed, httpOnly ticket
+  (`axi_reset`) whose HMAC covers the reset row, the user and the expiry; the
+  `set-password` branch refuses anything but `mfa_ok`, so a stolen `axi_reset`
+  cookie or a guessed URL still cannot finish a reset.
+- **Completion signs everything out.** A successful reset revokes every live
+  session and every trusted device, and clears a brute-force lockout (the owner
+  proves control with the mailbox and the factor, not the forgotten password).
+  The password-changed email records the revocation counts in the audit trail.
+- **Both recovery pages rebuilt** on the sign-in shell: split screen, brand
+  panel with three numbered steps, a 3-dot progress row, live strength meter,
+  show/hide, and the same flag-gated preview code echo used by sign-in. The
+  emailed reset link now carries the code so it is one tap, and the code is
+  still printed for anyone reading mail elsewhere.
+- **Account enumeration copy is explicit**: the request page states, and the API
+  guarantees, that an unknown address gets the same answer as a known one.
+
+### Added
+- Dashboard resume banner: a half-finished application is pointed back at the
+  wizard from any page, and sign-in always lands on the wizard while steps remain.
+- Welcome email at first MFA enrolment, carrying platform, account type and the
+  configured MT server name (`MT_SERVER_NAME`, blank = row omitted, never invented).
+- "Try demo" on the success screen; `/trading/?demo=1` is an explicit read-only
+  tour that names itself and blocks orders rather than pretending to fill them.
+- Contract tests for the reset gates (62 total) plus live checks that set-password
+  is unreachable before MFA (52 auth checks); journey and smoke suites unchanged.
+
 ## 2026-12-14 — visual audit, offline-capable runtime, full-product tour
 
 A start-to-finish pass over every screen, with two goals: the site must render
